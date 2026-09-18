@@ -12,6 +12,8 @@ import { logger } from './core/Logger.js';
 import { orchestrator } from './core/TrinityOrchestrator.js';
 import { playbookEngine } from './core/PlaybookEngine.js';
 import { TokenEconomizer } from './core/TokenEconomizer.js';
+import { environmentPresetManager } from './core/EnvironmentPresetManager.js';
+import { dynamicPortManager } from './core/DynamicPortManager.js';
 import { runDoctorAudit } from './doctor.js';
 
 const isMcpMode = process.argv.includes('--mcp') || !process.stdin.isTTY;
@@ -53,6 +55,35 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
+        name: 'omni_env_get',
+        description: 'Retrieves the complete preconfigured host environment profile (OS, resolution, DPI, virtual desktops, active ports, Python venv, and markdown representation).',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            refresh: { type: 'boolean', description: 'Force a live hardware/network re-probe' },
+          },
+        },
+      },
+      {
+        name: 'omni_env_save',
+        description: 'Saves the active environment profile as a named preset (e.g., "office_erick_pc") for fast auto-recall.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            name: { type: 'string', description: 'Name identifier for the preset' },
+          },
+          required: ['name'],
+        },
+      },
+      {
+        name: 'omni_env_list',
+        description: 'Lists all available saved host environment presets in .hyperion/learned_skills/environments/.',
+        inputSchema: {
+          type: 'object',
+          properties: {},
+        },
+      },
+      {
         name: 'omni_button_press',
         description: 'Push-Button Automation ("Como aplastar botones"). Executes a pre-compiled, deterministic macro with zero exploratory tokens and sub-250ms latency.',
         inputSchema: {
@@ -80,7 +111,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: 'omni_set_ports',
-        description: 'Dynamically configure and hot-reconnect ports for Chrome CDP, Win32 Desktop Bridge, Android ADB, or Mission Control UI without restarting.',
+        description: 'Dynamically configure and hot-reconnect ports for Chrome CDP, Win32 Desktop Bridge, Android ADB, or Mission Control UI without restarting, syncing live to host profile.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -159,6 +190,71 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
+      case 'omni_env_get': {
+        const forceRefresh = Boolean(args?.refresh);
+        const profile = await environmentPresetManager.getActiveProfile(forceRefresh);
+        const markdown = await environmentPresetManager.getActiveProfileMarkdown();
+        const fingerprint = environmentPresetManager.getHostFingerprint();
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                {
+                  fingerprint,
+                  profile,
+                  markdown,
+                },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
+
+      case 'omni_env_save': {
+        const presetName = (args?.name as string) || 'default_preset';
+        const profile = await environmentPresetManager.getActiveProfile();
+        const savedPath = environmentPresetManager.saveNamedPreset(presetName, profile);
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                {
+                  success: true,
+                  name: presetName,
+                  saved_path: savedPath,
+                  message: `Preset "${presetName}" saved successfully.`,
+                },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
+
+      case 'omni_env_list': {
+        const presets = environmentPresetManager.listPresets();
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                {
+                  presets,
+                  count: presets.length,
+                },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
+
       case 'omni_button_press': {
         const buttonName = (args?.button as string) || '';
         const params = (args?.params as Record<string, any>) || {};
@@ -187,10 +283,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
       case 'omni_set_ports': {
         const { config } = await import('./core/Config.js');
-        if (args?.chrome_port) config.ports.chrome_cdp_primary = args.chrome_port as number;
-        if (args?.bridge_port) config.ports.desktop_bridge_primary = args.bridge_port as number;
-        if (args?.android_target) config.android.wireless_fallback = args.android_target as string;
-        if (args?.ui_port) config.ports.mission_control_primary = args.ui_port as number;
+        if (args?.chrome_port) {
+          await dynamicPortManager.setCustomPort('chrome_cdp', args.chrome_port as number);
+        }
+        if (args?.bridge_port) {
+          await dynamicPortManager.setCustomPort('desktop_bridge', args.bridge_port as number);
+        }
+        if (args?.ui_port) {
+          await dynamicPortManager.setCustomPort('mission_control', args.ui_port as number);
+        }
+        if (args?.android_target) {
+          config.android.wireless_fallback = args.android_target as string;
+        }
+
+        const activeProfile = await environmentPresetManager.getActiveProfile();
+
         return {
           content: [
             {
@@ -198,13 +305,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               text: JSON.stringify(
                 {
                   success: true,
-                  message: 'Ports successfully updated in hot-reconnect memory',
+                  message: 'Ports successfully updated in dynamic memory & host profile',
                   active_ports: {
                     chrome_cdp: config.ports.chrome_cdp_primary,
                     desktop_bridge: config.ports.desktop_bridge_primary,
                     android_target: config.android.wireless_fallback,
                     mission_control: config.ports.mission_control_primary,
                   },
+                  profile_status: activeProfile.ports,
                 },
                 null,
                 2
@@ -249,7 +357,7 @@ server.setRequestHandler(ListPromptsRequestSchema, async () => {
     prompts: [
       {
         name: 'hyperion_guide',
-        description: 'Master guidelines and setup onboarding for AI coding agents connecting to Hyperion V5.',
+        description: 'Master guidelines and live preconfigured host environment profile for AI coding agents connecting to Hyperion V5.',
       },
     ],
   };
@@ -257,14 +365,13 @@ server.setRequestHandler(ListPromptsRequestSchema, async () => {
 
 server.setRequestHandler(GetPromptRequestSchema, async (request) => {
   if (request.params.name === 'hyperion_guide') {
-    return {
-      description: 'Guidelines for operating Hyperion V5 with Push-Button efficiency and Dynamic UI Ports',
-      messages: [
-        {
-          role: 'user',
-          content: {
-            type: 'text',
-            text: `# ⚡ HYPERION V5: REGLAS MAESTRAS Y OPERACIÓN PUSH-BUTTON
+    const liveProfileMd = await environmentPresetManager.getActiveProfileMarkdown();
+
+    const masterPromptText = `${liveProfileMd}
+
+---
+
+# ⚡ HYPERION V5: REGLAS MAESTRAS Y OPERACIÓN PUSH-BUTTON
 
 1. 🎛️ PUERTOS 100% DINÁMICOS — EL USUARIO ELIGE EN LA UI CON QUÉ PUERTO SE CONECTA CADA HERRAMIENTA:
    - En Hyperion V5 NINGÚN puerto es estático ni asumido por defecto.
@@ -286,7 +393,16 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 4. 🛑 LEYES DE SEGURIDAD:
    - JAMÁS ejecutes 'taskkill /f /im chrome.exe'.
    - Respeta los escritorios virtuales de Windows (ventanas con coordenadas -32000 o DWMWA_CLOAKED están vivas en el otro escritorio virtual; usa 'omni_switch_desktop').
-   - Mantén stdout reservado 100% para JSON-RPC 2.0 en Stdio.`,
+   - Mantén stdout reservado 100% para JSON-RPC 2.0 en Stdio.`;
+
+    return {
+      description: 'Master guidelines and live host preconfiguration profile for Hyperion V5',
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: masterPromptText,
           },
         },
       ],

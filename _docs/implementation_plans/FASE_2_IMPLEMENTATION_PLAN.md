@@ -1,39 +1,39 @@
-# 🚀 HYPERION V5: PLAN DE EJECUCIÓN DETALLADO — FASE 2 (V3 MASTER EXPANDIDO)
-## Motor de Puertos Dinámicos, Adaptador Universal de Resoluciones, Aislamiento Chrome (Zero-Taskkill), Detección Profunda de Hardware/SO/Librerías y Auto-Inyección en el Master Prompt de la IA
+# 🚀 HYPERION V5: PLAN DE EJECUCIÓN DETALLADO — FASE 2 (V4 DEFINITIVA Y COMPLETA)
+## Detección Profunda del Host, Documento Vivo de Preconfiguración, Auto-Inyección en Master Prompt, Puertos Dinámicos, Adaptador Universal de Pantallas, Aislamiento Chrome Zero-Taskkill, Suite de Scripts Reutilizables y Actualización Continua de Documentación
 
 ---
 
 ## 🎯 1. OBJETIVO DE LA FASE 2
-Construir la capa de resiliencia de infraestructura, adaptabilidad universal, aislamiento higiénico y **perfilado profundo del entorno con auto-inyección en el Master Prompt de la IA** en `c:\Hyperion V5`, garantizando:
+Construir la capa de resiliencia de infraestructura, memoria persistente de entornos, adaptabilidad multi-pantalla, scripts de automatización desacoplados y auto-inyección de contexto en `c:\Hyperion V5`, garantizando:
 
 1. **Perfilador Profundo de Estación de Trabajo (`EnvironmentProfiler`)**:
    - Detección exhaustiva del sistema operativo (Windows 10/11 x64, Build, arquitectura).
-   - Detección de topología de pantallas (resolución nativa de cada monitor, aspect ratio, escala DPI, cantidad de escritorios virtuales activos).
+   - Detección de topología de pantallas (resolución del monitor primario y secundarios, aspect ratio, escala DPI, cantidad de escritorios virtuales activos).
    - Auditoría de entornos de ejecución y librerías instaladas:
      * Node.js (versión, path, paquetes críticos instalados).
-     * Python (versión 3.14 global, `.venv` local en 3.11, librerías `win32gui`, `pyautogui`, `cv2`, `adbutils`, etc.).
+     * Python (versión global, `.venv` local en 3.11 con los 29 módulos del catálogo).
      * Binarios del sistema: ADB (`platform-tools`), Git (`git.exe`, SSH), GitHub CLI (`gh.exe`).
    - Mapeo en caliente de puertos activos (Chrome CDP, Win32 Desktop Bridge, Android ADB daemon/wireless, Mission Control UI).
-   - Dispositivos móviles conectados (USB o Wireless Debugging).
+   - Detección de dispositivos móviles conectados (USB o Wireless Debugging).
 
 2. **Generación del Documento Vivo de Preconfiguración (`ENVIRONMENT_HOST_PROFILE.md` & JSON)**:
    - Hyperion compila toda la radiografía del sistema en dos formatos persistentes:
+     * `configs/ENVIRONMENT_HOST_PROFILE.md` (documento Markdown legible y auto-contenido).
      * `.hyperion/learned_skills/environments/ENVIRONMENT_HOST_PROFILE.json` (para deserialización programática en $< 5\text{ ms}$).
-     * `configs/ENVIRONMENT_HOST_PROFILE.md` (documento legible y auto-contenido con especificación exhaustiva de la máquina).
    - Se actualiza automáticamente cada vez que se calibra una resolución, se cambia un puerto en la UI o se empareja un nuevo dispositivo.
 
 3. **Auto-Inyección en el Master Prompt de la IA (Zero Cognitive Load & Token Economy)**:
-   - El servidor MCP de Hyperion V5 inyecta este documento vivo en el endpoint nativo de prompts (`prompts/get` -> `hyperion_guide` o `system_prompt`).
+   - El servidor MCP de Hyperion V5 inyecta este documento vivo en el endpoint nativo de prompts (`prompts/get` -> `hyperion_guide`).
    - Al conectarse cualquier IA (**Google Antigravity, Anthropic Claude Code, OpenAI Codex**), el servidor le entrega inmediatamente el estado exacto de la PC preconfigurada.
    - **Resultado Inmediato**: La IA jamás gasta turnos en preguntar resoluciones, probar si ADB existe, adivinar en qué puerto está Chrome o ejecutar comandos lentos de auditoría. Desde su primer turno opera con conocimiento al 100% de la máquina.
 
 4. **Motor de Puertos 100% Dinámicos (`DynamicPortManager`)**:
    - Detección reactiva de puertos libres y ocupados mediante sondeo TCP no invasivo.
-   - Cumplimiento de la **Ley Dogmática**: el usuario o la UI eligen el puerto de cada herramienta; el sistema auto-descubre puertos libres en rangos configurados sin jamás asumir puertos estáticos.
+   - Cumplimiento de la **Ley Dogmática**: el usuario o la UI eligen el puerto de cada herramienta; el sistema auto-descubre puertos libres en rangos configurados (`9222..9230`, `9000..9005`, `9100..9110`, `9300..9310`) sin jamás asumir puertos estáticos.
    - Sincronización inmediata con el documento de preconfiguración en disco.
 
 5. **Adaptador Universal de Resoluciones de Pantalla (`ScreenResolutionAdapter`)**:
-   - Normalización de coordenadas $u, v \in [0.0, 1.0]$ y conversión bidireccional a píxeles físicos.
+   - Normalización matemática de coordenadas $u, v \in [0.0, 1.0]$ y conversión bidireccional a píxeles físicos.
    - Soporte universal de 720p hasta 4K y Ultrawide (21:9 y 32:9).
    - Compensación de Per-Monitor DPI Awareness V2 y redondeo sub-pixel.
 
@@ -42,13 +42,20 @@ Construir la capa de resiliencia de infraestructura, adaptabilidad universal, ai
    - **Regla de Oro Zero-Taskkill**: Cero interrupciones a la sesión personal de Chrome del usuario.
 
 7. **Lanzador de Navegador Aislado (`ChromeLauncher`)**:
-   - Lanzamiento de Chrome con flags CDP aisladas y verificación de `/json/version`.
+   - Lanzamiento de Chrome con flags CDP aisladas y verificación reactiva de `/json/version`.
 
-8. **Nuevas Meta-Herramientas MCP**:
+8. **Integración con la Suite de Scripts Reutilizables (`scripts/`)**:
+   - Vinculación con los scripts de lanzamiento (`launch_isolated_chrome.ps1`, `connect_android.ps1`, `start_hyperion_mcp.ps1`), diagnóstico (`profile_host.py`, `audit_ports.ps1`, `run_doctor.ps1`) y mantenimiento (`clean_stale_locks.ps1`, `backup_presets.ps1`, `sync_repo.ps1`).
+   - Acceso simplificado vía npm scripts (`npm run profile`, `npm run chrome:isolated`, `npm run android:connect`, `npm run clean:locks`, `npm run backup`).
+
+9. **Nuevas Meta-Herramientas MCP**:
    - `omni_env_get`: Consulta del perfil y preconfiguración completa del host.
    - `omni_env_save`: Guardado de presets nombrados (ej. "oficina-pc-erick").
    - `omni_env_list`: Listado de presets guardados en disco.
    - `omni_set_ports`: Cambio dinámico de puertos con actualización del Master Prompt.
+
+10. **Cumplimiento Estricto de la Ley Dogmática N° 7 (Actualización Continua de Documentación)**:
+    - Actualización obligatoria de la tríada viva antes del cierre: `_docs/BITACORA_HYPERION_V5.md`, `_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`, `_docs/BIBLIOTECA_REFERENCIA_IA.md` y `_docs/implementation_plans/MASTER_IMPLEMENTATION_PLAN.md`.
 
 ---
 
@@ -57,30 +64,50 @@ Construir la capa de resiliencia de infraestructura, adaptabilidad universal, ai
 ```text
 c:\Hyperion V5\
 ├── configs/
-│   ├── ENVIRONMENT_HOST_PROFILE.md       # [NUEVO] Documento maestro vivo autogenerado con la radiografía del host
+│   ├── ENVIRONMENT_HOST_PROFILE.md       # Documento maestro vivo autogenerado con la radiografía del host
 │   └── omni.config.json                  # [MODIFICAR] Enlace dinámico con el perfil activo
 ├── .hyperion/
 │   └── learned_skills/
-│       └── environments/                 # [NUEVO] Almacén de presets JSON por máquina y entorno
+│       └── environments/                 # Almacén de presets JSON por máquina y entorno
+├── scripts/
+│   ├── README.md                         # Catálogo de la suite de scripts reutilizables
+│   ├── launcher/
+│   │   ├── launch_isolated_chrome.ps1    # Lanzador aislado de Chrome sin taskkill
+│   │   ├── connect_android.ps1           # Conexión/pairing ADB inalámbrico y cable
+│   │   └── start_hyperion_mcp.ps1        # Lanzador Stdio del servidor MCP
+│   ├── diagnostics/
+│   │   ├── profile_host.py               # Radiografía profunda standalone en Python
+│   │   ├── audit_ports.ps1               # Mapeo rápido de puertos activos y PIDs
+│   │   └── run_doctor.ps1                # Ejecutor de doctor.js
+│   └── maintenance/
+│       ├── clean_stale_locks.ps1         # Limpiador de SingletonLock y bloqueos huérfanos
+│       ├── backup_presets.ps1            # Respaldo ZIP de configuraciones
+│       └── sync_repo.ps1                 # Sincronización limpia con GitHub
 ├── src/
 │   ├── core/
-│   │   ├── EnvironmentProfiler.ts        # [NUEVO] Motor de detección profunda de SO, hardware, librerías y pantallas
-│   │   ├── EnvironmentPresetManager.ts   # [NUEVO] Gestor de persistencia, generación del Markdown y auto-recall
+│   │   ├── EnvironmentProfiler.ts        # [NUEVO] Motor TypeScript de perfilado profundo del host
+│   │   ├── EnvironmentPresetManager.ts   # [NUEVO] Gestor de persistencia, generación de Markdown y auto-recall
 │   │   ├── DynamicPortManager.ts         # [NUEVO] Escaneo TCP reactivo y reserva dinámica de puertos
-│   │   └── Config.ts                     # [MODIFICAR] Enlace reactivo con presets y puertos
+│   │   └── Config.ts                     # [MODIFICAR] Enlace reactivo con presets y puertos dinámicos
 │   ├── desktop/
 │   │   └── ScreenResolutionAdapter.ts    # [NUEVO] Normalización matemática (0..1) y soporte multi-resolución
 │   ├── browser/
 │   │   ├── ProfileCloner.ts              # [NUEVO] Algoritmo seedProfileIfNew y omisión de SQLite locks
 │   │   └── ChromeLauncher.ts             # [NUEVO] Lanzador no invasivo de Chrome con flags CDP
 │   └── index.ts                          # [MODIFICAR] Inyección del perfil vivo en MCP Prompts y registro de tools
+├── package.json                          # [MODIFICAR] Scripts directos de ejecución (profile, chrome:isolated, etc.)
 ├── tests/
 │   ├── environment_profiler.test.ts      # [NUEVO] Test de auditoría profunda del sistema y generación de Markdown
 │   ├── environment_presets.test.ts       # [NUEVO] Test de auto-detección, guardado y recuperación de presets
 │   ├── port_collision.test.ts            # [NUEVO] Pruebas de colisión y asignación dinámica de puertos
 │   └── resolution_adapter.test.ts        # [NUEVO] Pruebas matemáticas de normalización y DPI (720p..4K)
-└── _docs/implementation_plans/
-    └── FASE_2_IMPLEMENTATION_PLAN.md     # [ACTUALIZADO] Documento maestro de ejecución Fase 2
+└── _docs/
+    ├── BITACORA_HYPERION_V5.md           # [MODIFICAR] Registro de hitos y lecciones de Fase 2
+    ├── ENCICLOPEDIA_TECNICA_HYPERION_V5.md # [MODIFICAR] Especificación técnica de nuevos módulos
+    ├── BIBLIOTECA_REFERENCIA_IA.md       # [MODIFICAR] Documentación de herramientas omni_env_* y scripts
+    └── implementation_plans/
+        ├── MASTER_IMPLEMENTATION_PLAN.md # [MODIFICAR] Tablero 3 marcado con Fase 2 completada
+        └── FASE_2_IMPLEMENTATION_PLAN.md # [ESTE ARCHIVO] Documento maestro de ejecución Fase 2
 ```
 
 ---
@@ -91,7 +118,7 @@ c:\Hyperion V5\
 
 #### 1. Qué detecta automáticamente el perfilador:
 - **Sistema Operativo**:
-  - Nombre del SO (Windows 10/11 Pro/Enterprise x64).
+  - Nombre del SO (Windows 10/11 x64, Build, arquitectura).
   - Hostname de la máquina y nombre de usuario.
   - Arquitectura (`x64`), número de cores lógicos y memoria RAM total.
 - **Topología Visual**:
@@ -110,32 +137,34 @@ c:\Hyperion V5\
   - Estado del daemon ADB (puerto 5037) y terminales Android conectados (USB o Wireless `192.168.137.175:...`).
 
 #### 2. Generación del Documento Vivo `configs/ENVIRONMENT_HOST_PROFILE.md`:
-El sistema genera un archivo Markdown formateado que se re-escribe atómicamente ante cualquier cambio de configuración. Ejemplo de estructura generada:
+El sistema genera un archivo Markdown formateado que se re-escribe atómicamente ante cualquier cambio de configuración. Ejemplo real verificado:
 ```markdown
 # 🖥️ HYPERION V5: PERFIL PRECONFIGURADO DEL ENTORNO HOST
-> **Generado automáticamente por EnvironmentProfiler**
-> **Última actualización**: 2026-09-18T17:58:00Z | **Host**: CONTABILIDAD-PC
+> **Generado automáticamente por profile_host.py / EnvironmentProfiler**
+> **Última actualización**: 2026-09-18T23:10:44Z | **Host**: DESKTOP-FIM2HBI
 
 ## 🏛️ 1. Sistema Operativo y Hardware
-- **OS**: Windows 10/11 x64 (Build 26100)
-- **Hostname**: contabilidad
-- **CPU / RAM**: Intel(R) Core(TM) i5 | 16 GB RAM
+- **Sistema Operativo**: Windows 10 (AMD64)
+- **Hostname**: `DESKTOP-FIM2HBI`
+- **Arquitectura**: `AMD64`
+- **Python Host**: 3.11.15
 
 ## 📺 2. Topología de Pantallas y Resoluciones
-- **Monitor Primario**: 1920 x 1080 (16:9)
-- **Escalado DPI**: 100% (96 DPI)
-- **Escritorios Virtuales Activos**: 2 (DWMWA_CLOAKED awareness habilitado)
+- **Resolución Principal**: 1920 x 1080
+- **Relación de Aspecto**: 16:9
+- **Escala DPI**: 1.0x (96 DPI base)
+- **Escritorios Virtuales Detectados**: 2 (DWMWA_CLOAKED awareness activo)
 
 ## 🌐 3. Puertos Dinámicos Activos
-- **Chrome CDP**: 9222 (Online)
-- **Win32 Desktop Bridge**: 9000 (Online - 12ms)
-- **Android ADB Target**: 192.168.137.175:38219 (Connected)
-- **Mission Control UI**: 9100
+- **Google Chrome CDP**: Puerto `9222` (OFFLINE)
+- **Win32 Desktop Bridge**: Puerto `9000` (ONLINE - 12ms)
+- **Android ADB Daemon**: Puerto `5037` (Wireless hotspot compatible)
+- **Mission Control Web UI**: Puerto `9100`
 
-## 📦 4. Entornos de Ejecución Verificados
-- **Node.js**: v24.18.0 (10/10 paquetes críticos verificados)
-- **Python**: .venv (Python 3.11.15) - 29/29 paquetes del stack importables
-- **Android Platform-Tools**: ADB v1.0.41 detectado
+## 📦 4. Entornos y Librerías del Sistema
+- **Node.js Stack**: `@modelcontextprotocol/sdk`, `playwright`, `ws`, `sharp`, `zod`, `axios`
+- **Python .venv Stack**: `win32gui`, `pyautogui`, `cv2`, `scipy`, `imagehash`, `adbutils`, `uiautomator2`, `langgraph`, `fastapi`
+- **Binarios Nativos**: `adb.exe` v1.0.41, `gh.exe` v2.101.0, `git.exe`
 ```
 
 #### 3. Inyección Automática en el Master Prompt del Servidor MCP:
@@ -219,11 +248,11 @@ Cuando Antigravity, Claude Code o Codex consultan el prompt o arrancan, reciben 
 - `tests/port_collision.test.ts`
 - `tests/resolution_adapter.test.ts`
 
-### Paso 2.8: Actualización Obligatoria de Toda la Documentación Maestra
+### Paso 2.8: Actualización Obligatoria de Toda la Documentación Maestra (Ley Dogmática N° 7)
 - **`_docs/BITACORA_HYPERION_V5.md`**:
   - Registrar el hito de finalización de la Fase 2, resultados de los tests unitarios, decisiones técnicas tomadas y lecciones aprendidas.
 - **`_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`**:
-  - Actualizar con la arquitectura implementada de `EnvironmentProfiler`, `DynamicPortManager`, `ScreenResolutionAdapter` y `ProfileCloner`.
+  - Actualizar con la arquitectura implementada de `EnvironmentProfiler`, `DynamicPortManager`, `ScreenResolutionAdapter`, `ProfileCloner` y la suite de scripts.
 - **`_docs/BIBLIOTECA_REFERENCIA_IA.md`**:
   - Actualizar el catálogo de herramientas MCP activas incorporando `omni_env_get`, `omni_env_save`, `omni_env_list` y `omni_set_ports` con sus schemas exactos.
 - **`_docs/implementation_plans/MASTER_IMPLEMENTATION_PLAN.md`**:
@@ -250,7 +279,8 @@ Cuando Antigravity, Claude Code o Codex consultan el prompt o arrancan, reciben 
 | `TEST-2.8` | **ProfileCloner sin Locks** | La copia a `.hyperion/profiles/port_XXXX/` omite 100% de `SingletonLock` y archivos de bloqueo SQLite. |
 | `TEST-2.9` | **Regla Zero-Taskkill** | En ningún momento se ejecuta `taskkill /f /im chrome.exe`; Chrome personal permanece intacto. |
 | `TEST-2.10`| **Herramientas MCP omni_env_*** | `omni_env_get`, `omni_env_save`, `omni_env_list` retornan respuestas JSON válidas en Stdio. |
-| `TEST-2.11`| **Sincronización Total de Documentación** | Bitácora, Enciclopedia, Biblioteca de Referencia y Master Plan 100% actualizados con los cambios de la fase. |
+| `TEST-2.11`| **Suite de Scripts Reutilizables Operativa**| Los scripts de `scripts/` se ejecutan vía `npm run profile`, `npm run chrome:isolated`, etc. |
+| `TEST-2.12`| **Sincronización Total de Documentación** | Bitácora, Enciclopedia, Biblioteca de Referencia y Master Plan 100% actualizados con los cambios de la fase. |
 
 ---
 
@@ -258,7 +288,8 @@ Cuando Antigravity, Claude Code o Codex consultan el prompt o arrancan, reciben 
 La Fase 2 estará oficialmente **Aprobada** cuando:
 1. 100% de los tests en `npm test` pasen en verde.
 2. `configs/ENVIRONMENT_HOST_PROFILE.md` esté físicamente creado y validado en disco.
-3. Toda la documentación maestra (`BITACORA_HYPERION_V5.md`, `ENCICLOPEDIA_TECNICA_HYPERION_V5.md`, `BIBLIOTECA_REFERENCIA_IA.md` y `MASTER_IMPLEMENTATION_PLAN.md`) esté 100% actualizada y sincronizada.
-4. `npm run build` compile limpiamente a `./dist`.
-5. `node dist/doctor.js` certifique los nuevos módulos con 0 errores.
-6. Todos los cambios y documentación estén confirmados y sincronizados en GitHub.
+3. La suite de scripts reutilizables en `scripts/` esté testeada y documentada.
+4. Toda la documentación maestra (`BITACORA_HYPERION_V5.md`, `ENCICLOPEDIA_TECNICA_HYPERION_V5.md`, `BIBLIOTECA_REFERENCIA_IA.md` y `MASTER_IMPLEMENTATION_PLAN.md`) esté 100% actualizada y sincronizada.
+5. `npm run build` compile limpiamente a `./dist`.
+6. `node dist/doctor.js` certifique los nuevos módulos con 0 errores.
+7. Todos los cambios y documentación estén confirmados y sincronizados en GitHub.
