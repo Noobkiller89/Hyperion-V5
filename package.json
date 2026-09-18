@@ -1,0 +1,70 @@
+{
+  "name": "hyperion-v5",
+  "version": "5.0.0",
+  "description": "Hyperion V5: Omni-Control Trinity Engine (Chrome CDP + Win32 Desktop + Android Mobile Artemis)",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "hyperion-v5": "dist/index.js"
+  },
+  "scripts": {
+    "build": "rimraf dist && tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "doctor": "tsx src/doctor.ts",
+    "setup": "node -e \"console.log('Running automated setup...');\" && npm install && tsc",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "hyperion",
+    "automation",
+    "cdp",
+    "chrome",
+    "win32",
+    "desktop",
+    "android",
+    "adb",
+    "artemis",
+    "playwright",
+    "token-economy",
+    "agentic-ai"
+  ],
+  "author": "Erick Ricaurte / Hyperion Team",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "axios": "^1.7.9",
+    "chalk": "^5.4.1",
+    "clipboardy": "^4.0.0",
+    "commander": "^13.1.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "fast-json-patch": "^3.1.1",
+    "imghash": "^1.1.4",
+    "jpeg-js": "^0.4.4",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "playwright": "^1.50.1",
+    "pngjs": "^7.0.0",
+    "puppeteer-core": "^24.2.1",
+    "sharp": "^0.33.5",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "ws": "^8.18.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "@types/pngjs": "^6.0.5",
+    "@types/ws": "^8.5.13",
+    "rimraf": "^6.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
