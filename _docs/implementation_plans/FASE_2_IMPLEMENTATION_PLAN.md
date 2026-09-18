@@ -219,10 +219,20 @@ Cuando Antigravity, Claude Code o Codex consultan el prompt o arrancan, reciben 
 - `tests/port_collision.test.ts`
 - `tests/resolution_adapter.test.ts`
 
-### Paso 2.8: Compilación, Doctor y Sincronización Git
+### Paso 2.8: Actualización Obligatoria de Toda la Documentación Maestra
+- **`_docs/BITACORA_HYPERION_V5.md`**:
+  - Registrar el hito de finalización de la Fase 2, resultados de los tests unitarios, decisiones técnicas tomadas y lecciones aprendidas.
+- **`_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`**:
+  - Actualizar con la arquitectura implementada de `EnvironmentProfiler`, `DynamicPortManager`, `ScreenResolutionAdapter` y `ProfileCloner`.
+- **`_docs/BIBLIOTECA_REFERENCIA_IA.md`**:
+  - Actualizar el catálogo de herramientas MCP activas incorporando `omni_env_get`, `omni_env_save`, `omni_env_list` y `omni_set_ports` con sus schemas exactos.
+- **`_docs/implementation_plans/MASTER_IMPLEMENTATION_PLAN.md`**:
+  - Actualizar el Tablero 3 (Backlog Maestro) marcando la Fase 2 como `[COMPLETADA]`.
+
+### Paso 2.9: Compilación, Doctor y Sincronización Git
 - Compilar con `npm run build`.
 - Verificar con `node dist/doctor.js`.
-- Commit Git de la Fase 2 y `git push origin main`.
+- Commit Git de la Fase 2 y push a GitHub: `git push origin main`.
 
 ---
 
@@ -240,6 +250,7 @@ Cuando Antigravity, Claude Code o Codex consultan el prompt o arrancan, reciben 
 | `TEST-2.8` | **ProfileCloner sin Locks** | La copia a `.hyperion/profiles/port_XXXX/` omite 100% de `SingletonLock` y archivos de bloqueo SQLite. |
 | `TEST-2.9` | **Regla Zero-Taskkill** | En ningún momento se ejecuta `taskkill /f /im chrome.exe`; Chrome personal permanece intacto. |
 | `TEST-2.10`| **Herramientas MCP omni_env_*** | `omni_env_get`, `omni_env_save`, `omni_env_list` retornan respuestas JSON válidas en Stdio. |
+| `TEST-2.11`| **Sincronización Total de Documentación** | Bitácora, Enciclopedia, Biblioteca de Referencia y Master Plan 100% actualizados con los cambios de la fase. |
 
 ---
 
@@ -247,6 +258,7 @@ Cuando Antigravity, Claude Code o Codex consultan el prompt o arrancan, reciben 
 La Fase 2 estará oficialmente **Aprobada** cuando:
 1. 100% de los tests en `npm test` pasen en verde.
 2. `configs/ENVIRONMENT_HOST_PROFILE.md` esté físicamente creado y validado en disco.
-3. `npm run build` compile limpiamente a `./dist`.
-4. `node dist/doctor.js` certifique los nuevos módulos con 0 errores.
-5. Los cambios estén confirmados y sincronizados en GitHub.
+3. Toda la documentación maestra (`BITACORA_HYPERION_V5.md`, `ENCICLOPEDIA_TECNICA_HYPERION_V5.md`, `BIBLIOTECA_REFERENCIA_IA.md` y `MASTER_IMPLEMENTATION_PLAN.md`) esté 100% actualizada y sincronizada.
+4. `npm run build` compile limpiamente a `./dist`.
+5. `node dist/doctor.js` certifique los nuevos módulos con 0 errores.
+6. Todos los cambios y documentación estén confirmados y sincronizados en GitHub.
