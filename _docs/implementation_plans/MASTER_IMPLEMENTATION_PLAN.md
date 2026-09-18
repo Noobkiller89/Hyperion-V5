@@ -96,6 +96,7 @@ Para que **HYPERION V5** sea publicado y destacado en **GitHub** como un proyect
 4. **LA LEY DE LA CAPA MANUS**: Prohibido hacer click o escribir en el navegador sin que la Capa Manus esté activa, visible y verificada en su bucle reactivo de 250ms con badges `[1..N]`.
 5. **VERIFICACIÓN VISUAL ANTI-AUTOENGAÑO**: Ninguna acción se da por exitosa porque la API retorne `200 OK`. Se toma un snapshot previo, se ejecuta la acción, se esperan 400-800ms y se audita visualmente que el DOM mutó (aparición de `✓✓`, cambio a "Enviado", cierre de modal).
 6. **RESILIENCIA AL ARRANQUE**: El servidor MCP debe levantar en $< 500\text{ ms}$ respondiendo `initialize` y `tools/list` aunque Chrome esté cerrado o el teléfono apagado. Las conexiones a superficies son 100% *lazy / on-demand*.
+7. **ACTUALIZACIÓN CONTINUA Y OBLIGATORIA DE LA DOCUMENTACIÓN MAESTRA**: Al finalizar cada fase de desarrollo, es requisito inquebrantable de la compuerta de salida (*Exit Gate*) sincronizar y actualizar la tríada viva de documentación: [`_docs/BITACORA_HYPERION_V5.md`](file:///c:/Hyperion%20V5/_docs/BITACORA_HYPERION_V5.md) (hitos y lecciones), [`_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`](file:///c:/Hyperion%20V5/_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md) (arquitectura y módulos) y [`_docs/BIBLIOTECA_REFERENCIA_IA.md`](file:///c:/Hyperion%20V5/_docs/BIBLIOTECA_REFERENCIA_IA.md) (tools MCP y recetas).
 
 ### 🔍 Estado de Conexiones Vivas (Verificado en Host)
 - **Chrome CDP (`:9222`)**: ✅ `PID 11176` activo. Pestaña activa: `aera.odoo.com/odoo`.
