@@ -1,0 +1,44 @@
+# ==============================================================================
+# HYPERION V5: REQUISITOS MAESTROS DE PYTHON
+# Win32 API + PyAutoGUI + Computer Vision + Google Artemis Android Automation
+# ==============================================================================
+
+# Win32 Native Desktop & Automation
+pywin32>=306
+pyautogui>=0.9.54
+keyboard>=0.13.5
+mouse>=0.7.1
+pyperclip>=1.9.0
+
+# Screen Capture, Framebuffer & Vision
+mss>=9.0.1
+pillow>=10.0.0
+opencv-python>=4.9.0.80
+imagehash>=4.3.1
+imageio-ffmpeg>=0.5.1
+numpy>=1.26.0,<2.0.0
+scipy>=1.13.0
+
+# Android Mobile Automation (Google Artemis Subsystem)
+adbutils>=2.12.0
+uiautomator2>=3.5.0
+playwright>=1.40.0
+
+# Agentic Orchestration & Closed-Loop Graph
+langchain-core>=0.3.0
+langgraph>=0.2.0
+
+# Networking, Streaming & WebSockets
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.1
+httpx>=0.27.0
+requests>=2.31.0
+websockets>=12.0
+sseclient-py>=1.8.0
+
+# Diagnostics, Models & CLI
+psutil>=5.9.0
+pydantic>=2.7.0
+rich>=13.7.0
+typer>=0.12.0
+python-dotenv>=1.0.1
