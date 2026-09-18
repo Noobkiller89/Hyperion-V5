@@ -153,12 +153,35 @@ const mobile = status.find(s => s.surface === 'mobile');
 
 ---
 
-## 🚨 4. PROTOCOLOS DE RECUPERACIÓN ANTE ERRORES
-
-| Error Reportado | Causa Raíz | Solución Automática para la IA |
-| :--- | :--- | :--- |
-| `EADDRINUSE: 9222` | Chrome nativo de Erick ya ocupa el puerto 9222 | Usar `omni_set_ports({ chrome_port: 9223 })` para levantar una instancia aislada vía `seedProfileIfNew`. Jamás llamar a `taskkill`. |
-| `Window coords: (-32000, -32000)` | Ventana en el otro escritorio virtual de Windows | No asumir que la ventana cerró. Enviar `POST /switch_desktop` o invocar `SwitchToThisWindow`. |
-| `doctor: module not found` | Entorno virtual `.venv` no tiene una dependencia | Ejecutar `uv pip install -r requirements.txt` o consultar `SETUP_AND_DEPENDENCIES.md`. |
-| `CDP timeout: /json/version` | Chrome no ha levantado el socket de depuración | Invocar `ChromeLauncher` con `--remote-debugging-port` y verificar que el firewall de Windows no bloquee localhost. |
 | `ADB device offline` | El hotspot de Windows o la IP del celular cambió | Consultar la nueva IP y puerto en la pantalla del teléfono y actualizar con `omni_set_ports({ android_target: "IP:PUERTO" })`. |
+
+---
+
+## 🛠️ 5. SUITE DE SCRIPTS REUTILIZABLES (`c:\Hyperion V5\scripts\`)
+
+Cualquier IA o usuario puede invocar directamente estos scripts pre-fabricados para tareas recurrentes sin gastar tokens de razonamiento ni re-exploración:
+
+### 🚀 A. Lanzadores (`scripts/launcher/`)
+- **`launch_isolated_chrome.ps1 -Port 9223`**:
+  Lanza una instancia secundaria de Chrome con remote debugging CDP en puerto 9223 y perfil en `.hyperion/profiles/port_9223`. Respeta la **Regla Zero-Taskkill**.
+- **`connect_android.ps1 -Target "IP:PUERTO"`**:
+  Conecta y empareja terminales Android vía ADB inalámbrico o por cable.
+- **`start_hyperion_mcp.ps1 [-Dev]`**:
+  Arranca el servidor MCP de Hyperion V5 sobre transporte Stdio-Pure.
+
+### 🩺 B. Diagnóstico y Auditoría (`scripts/diagnostics/`)
+- **`profile_host.py`**:
+  Ejecuta la radiografía profunda de la PC (SO, monitores, resoluciones, librerías, puertos) y regenera `configs/ENVIRONMENT_HOST_PROFILE.md`.
+- **`audit_ports.ps1`**:
+  Mapea en 1 segundo los puertos 9222..9230, 9000, 5037, 9100 mostrando su estado, PID y proceso propietario.
+- **`run_doctor.ps1`**:
+  Ejecuta la auditoría integral `doctor.js` reportando el estado del stack de Node, Python `.venv`, ADB y superficies.
+
+### 🧹 C. Mantenimiento y Respaldo (`scripts/maintenance/`)
+- **`clean_stale_locks.ps1`**:
+  Elimina de forma segura bloqueos SQLite huérfanos (`SingletonLock`, `LOCK-journal`) en perfiles aislados.
+- **`backup_presets.ps1`**:
+  Genera un archivo ZIP con timestamp de todos los presets de entorno y configuraciones en `.hyperion/backups/`.
+- **`sync_repo.ps1 -Message "..."`**:
+  Sincroniza limpiamente cambios locales con GitHub.
+

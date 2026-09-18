@@ -12,6 +12,11 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "doctor": "tsx src/doctor.ts",
+    "profile": "python scripts/diagnostics/profile_host.py",
+    "chrome:isolated": "powershell -ExecutionPolicy Bypass -File scripts/launcher/launch_isolated_chrome.ps1",
+    "android:connect": "powershell -ExecutionPolicy Bypass -File scripts/launcher/connect_android.ps1",
+    "clean:locks": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/clean_stale_locks.ps1",
+    "backup": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/backup_presets.ps1",
     "setup": "node -e \"console.log('Running automated setup...');\" && npm install && tsc",
     "test": "vitest run"
   },
