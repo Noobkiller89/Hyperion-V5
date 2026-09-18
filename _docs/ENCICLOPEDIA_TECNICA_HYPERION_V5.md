@@ -1,0 +1,281 @@
+# 🏛️ ENCICLOPEDIA TÉCNICA DE ARQUITECTURA E INFRAESTRUCTURA: HYPERION V5
+## Compendio Dogmático, Fórmulas Matemáticas, Protocolos de Comunicación y Especificaciones de Bajo Nivel
+
+---
+
+## 📑 ÍNDICE DE MATERIAS
+1. [La Trinidad del Omni-Control (Trinity Engine Architecture)](#1-la-trinidad-del-omni-control-trinity-engine-architecture)
+2. [Las 6 Leyes Dogmáticas Inquebrantables](#2-las-6-leyes-dogmáticas-inquebrantables)
+3. [Motor de Puertos 100% Dinámicos y Topología de Red](#3-motor-de-puertos-100-dinámicos-y-topología-de-red)
+4. [Adaptador Universal de Resoluciones de Pantalla y DPI](#4-adaptador-universal-de-resoluciones-de-pantalla-y-dpi)
+5. [Gestor de Escritorios Virtuales y Resolución de Cloaked Windows](#5-gestor-de-escritorios-virtuales-y-resolución-de-cloaked-windows)
+6. [Aislamiento Quirúrgico de Perfiles Chrome (Zero-Taskkill)](#6-aislamiento-quirúrgico-de-perfiles-chrome-zero-taskkill)
+7. [La Ley Inquebrantable de la Capa Manus (DOM Overlay V5)](#7-la-ley-inquebrantable-de-la-capa-manus-dom-overlay-v5)
+8. [Pipeline Anti-Autoengaño (Visual State Mutation Verifier)](#8-pipeline-anti-autoengaño-visual-state-mutation-verifier)
+9. [Perfilador Profundo del Host y Auto-Inyección en Master Prompt](#9-perfilador-profundo-del-host-y-auto-inyección-en-master-prompt)
+10. [Motor de Auto-Aprendizaje, Playbooks y Token Economizer](#10-motor-de-auto-aprendizaje-playbooks-y-token-economizer)
+11. [Matriz de Fallbacks en Cascada de 3 Niveles](#11-matriz-de-fallbacks-en-cascada-de-3-niveles)
+
+---
+
+## 1. LA TRINIDAD DEL OMNI-CONTROL (TRINITY ENGINE ARCHITECTURE)
+
+HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol (MCP)** sobre transporte **Stdio-Pure** tres superficies de interacción física y virtual:
+
+```
+                      ┌─────────────────────────────────────────┐
+                      │         CLIENTE DE IA UNIVERSAL         │
+                      │  [Antigravity | Claude Code | Codex]    │
+                      └────────────────────┬────────────────────┘
+                                           │ JSON-RPC 2.0 (Stdio)
+                                           ▼
+                      ┌─────────────────────────────────────────┐
+                      │    HYPERION V5 MCP TRINITY GATEWAY      │
+                      │       SafeLogger (Pure Stdio / Stderr)  │
+                      └────┬───────────────┼───────────────┬────┘
+                           │               │               │
+        ┌──────────────────┘               │               └──────────────────┐
+        ▼                                  ▼                                  ▼
+┌──────────────────┐             ┌──────────────────┐             ┌──────────────────┐
+│  MOTOR WEB (CDP) │             │ MOTOR DESKTOP    │             │ MOTOR MÓVIL (ADB)│
+│  Chrome DevTools │             │ Win32 Superbridge│             │ Google Artemis   │
+│  Capa Manus V5   │             │ N-Escritorios    │             │ Android Subsystem│
+│  Badges [1..N]   │             │ DirectInput Scan │             │ Dual Flash/Pro   │
+└──────────────────┘             └──────────────────┘             └──────────────────┘
+```
+
+### Superficie 1: Web (Chrome CDP Engine V2)
+- **Protocolo**: WebSocket nativo sobre Chrome DevTools Protocol (`ws://127.0.0.1:{CHROME_PORT}/devtools/page/{TARGET_ID}`).
+- **Mapeo Visual**: Capa Manus con inyección reactiva de Badges `[1..N]` en el DOM activo.
+- **Interacción**: Clics en 3 fases (`mouseMoved` $\rightarrow$ `mousePressed` $\rightarrow$ `mouseReleased`), tecleo sintético con `Input.dispatchKeyEvent` e intercepción nativa de diálogos de archivos con `Page.setInterceptFileChooserDialog`.
+
+### Superficie 2: Desktop (Win32 Superbridge Puerto 9000 Dinámico)
+- **Protocolo**: HTTP REST + invocación API Win32 (`user32.dll`, `gdi32.dll`, `dwmapi.dll`).
+- **Capacidades**: Inyección física de clics (`SendInput`), atajos de teclado globales, simulación hardware de scancodes para juegos/emuladores, lectura de portapapeles y detección de cloaking en escritorios virtuales.
+
+### Superficie 3: Mobile (Google Artemis Android Subsystem)
+- **Protocolo**: TCP binario sobre daemon ADB (`127.0.0.1:5037`) por cable USB o WiFi Debugging.
+- **Capacidades**: Inspección dinámica de jerarquía XML con `UIAutomator2`, clics por resource-id / bounds, OCR fallback, interceptor de SMS / OTP y extracción de archivos de almacenamiento `/sdcard/`.
+
+---
+
+## 2. LAS 6 LEYES DOGMÁTICAS INQUEBRANTABLES
+
+1. **STDIO PURITY ABSOLUTA**:
+   - `process.stdout` está reservado de forma sagrada e indivisible para tramas JSON-RPC 2.0.
+   - Cualquier intento de escribir texto plano, trazas de depuración o llamadas a `console.log` en stdout destruye el handshake del protocolo MCP y es interceptado por `SafeLogger` canalizándolo a `process.stderr`.
+
+2. **PROHIBICIÓN TOTAL DE TASKKILL EN CHROME**:
+   - Está terminantemente prohibido ejecutar `taskkill /f /im chrome.exe`.
+   - Si el puerto predeterminado está en uso o el navegador personal del usuario está abierto, Hyperion clona el perfil de forma aislada a `.hyperion/profiles/port_{PORT}/` con el algoritmo `seedProfileIfNew` y levanta una instancia secundaria en un puerto libre.
+
+3. **RESPETO DOGMÁTICO A LOS ESCRITORIOS VIRTUALES DE WINDOWS**:
+   - Erick trabaja con múltiples escritorios virtuales. Cuando una ventana devuelve coordenadas `(-32000, -32000)` o tiene la bandera `DWMWA_CLOAKED` activa, **no está cerrada ni colgada**: está viva en el otro escritorio.
+   - Se prohíbe forzar el cierre o considerarla inexistente. Debe conmutarse el escritorio con `SwitchToThisWindow` o `POST /switch_desktop`.
+
+4. **LA LEY DE LA CAPA MANUS**:
+   - Prohibido hacer clics a ciegas en el navegador.
+   - La Capa Manus debe estar activa, visible y verificada con badges `[1..N]` en su bucle reactivo de 250ms antes de ejecutar cualquier acción web.
+
+5. **VERIFICACIÓN VISUAL ANTI-AUTOENGAÑO**:
+   - Ninguna acción se da por exitosa porque la API retorne un código HTTP `200 OK`.
+   - Se toma una captura previa, se ejecuta la acción, se esperan 400-800ms y se audita visual y programáticamente que el DOM o la pantalla mutó (aparición de ticks `✓✓`, cambio de texto, desaparición de modales).
+
+6. **PUERTOS 100% DINÁMICOS Y AUTO-ADAPTABILIDAD**:
+   - Ningún componente asume puertos fijos (ni 9222, ni 9000, ni 5037).
+   - El usuario elige los puertos en la UI, o el sistema auto-descubre puertos disponibles dentro de los rangos configurados.
+
+---
+
+## 3. MOTOR DE PUERTOS 100% DINÁMICOS Y TOPOLOGÍA DE RED
+
+### Jerarquía de Asignación de Puertos (3 Niveles):
+```
+[Nivel 1: Selección Explícita en UI / MCP (omni_set_ports)]
+               │ (Tiene prioridad absoluta)
+               ▼ (Si no hay selección manual)
+[Nivel 2: Puerto Memorizado en configs/ENVIRONMENT_HOST_PROFILE.md]
+               │ (Restaura el último puerto exitoso)
+               ▼ (Si el puerto memorizado está ocupado)
+[Nivel 3: Auto-Escaneo Reactivo TCP en Rango Configurado]
+```
+
+### Rangos Dinámicos Predeterminados:
+| Superficie | Puerto Base | Rango Dinámico | Timeout Conexión |
+| :--- | :---: | :---: | :---: |
+| **Chrome CDP** | `9222` | `9222 - 9230` | 3,000 ms |
+| **Win32 Bridge** | `9000` | `9000 - 9005` | 1,500 ms |
+| **Mission Control UI** | `9100` | `9100 - 9110` | 1,000 ms |
+| **SSE MCP Gateway** | `9300` | `9300 - 9310` | Instantáneo |
+| **ADB Daemon** | `5037` | `5037 + Wireless Targets` | 4,000 ms |
+
+### Algoritmo de Sondeo TCP No Bloqueante:
+```typescript
+export async function isPortAvailable(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const tester = net.createServer()
+      .once('error', (err: any) => {
+        resolve(err.code !== 'EADDRINUSE');
+      })
+      .once('listening', () => {
+        tester.close(() => resolve(true));
+      })
+      .listen(port, '127.0.0.1');
+  });
+}
+```
+
+---
+
+## 4. ADAPTADOR UNIVERSAL DE RESOLUCIONES DE PANTALLA Y DPI
+
+Para garantizar que un click o una macro funcione de forma idéntica en cualquier monitor (desde una laptop de 720p hasta una estación de 4K o Ultrawide de 32:9):
+
+### Normalización Matemática ($0.0 \rightarrow 1.0$):
+Dado un punto físico $(X, Y)$ en una pantalla con dimensiones $(W, H)$:
+$$u = \frac{X}{W}, \quad v = \frac{Y}{H} \quad \text{donde } u, v \in [0.0, 1.0]$$
+
+### Desnormalización a Píxeles Físicos de Destino:
+$$X_{\text{target}} = \text{round}(u \cdot W_{\text{target}}), \quad Y_{\text{target}} = \text{round}(v \cdot H_{\text{target}})$$
+
+### Compensación de Per-Monitor DPI Awareness:
+Si Windows tiene aplicado un factor de escala DPI $S \in \{1.0, 1.25, 1.5, 2.0\}$:
+$$X_{\text{dpi}} = \text{round}(X_{\text{target}} \cdot S), \quad Y_{\text{dpi}} = \text{round}(Y_{\text{target}} \cdot S)$$
+
+### Catálogo de Resoluciones Estándar Soportadas:
+- **16:9 Estándar**: 1280x720 (HD), 1920x1080 (FHD), 2560x1440 (2K QHD), 3840x2160 (4K UHD).
+- **16:10 Laptop**: 1920x1200, 2560x1600.
+- **21:9 Ultrawide**: 2560x1080, 3440x1440, 5120x2160.
+- **32:9 Super Ultrawide**: 3840x1080, 5120x1440.
+
+---
+
+## 5. GESTOR DE ESCRITORIOS VIRTUALES Y RESOLUCIÓN DE CLOAKED WINDOWS
+
+En Windows 10 y 11, las ventanas situadas en escritorios virtuales inactivos no se destruyen: el Desktop Window Manager (DWM) las oculta mediante *cloaking*.
+
+### Diagnóstico de Ventanas Cloaked:
+1. **Coordenadas Centinela**: `rect: [-32000, -32000, -31840, -31960]`.
+2. **Atributo DWM**:
+   ```c
+   DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, &isCloaked, sizeof(isCloaked));
+   // Si isCloaked != 0, la ventana está oculta en otro escritorio virtual.
+   ```
+
+### Protocolo de Activación Limpia sin Dañar Procesos:
+1. Se consulta el endpoint `GET /windows` del Puente Win32.
+2. Si la ventana deseada está marcada con `is_cloaked = true`:
+   - Se envía `POST /switch_desktop` con el ID del escritorio correspondiente.
+   - Se ejecuta `SwitchToThisWindow(hwnd, TRUE)`.
+   - Se espera un ciclo de refresco (150ms) y se verifica que las coordenadas retornen al espacio visible ($X \ge 0, Y \ge 0$).
+
+---
+
+## 6. AISLAMIENTO QUIRÚRGICO DE PERFILES CHROME (ZERO-TASKKILL)
+
+Para evitar colisiones de `SingletonLock` y permitir que el usuario mantenga su Chrome personal abierto mientras Hyperion opera de fondo:
+
+### Algoritmo `seedProfileIfNew`:
+1. **Directorio Destino**: `.hyperion/profiles/port_{PORT}/`.
+2. **Directorio Origen**: `%LOCALAPPDATA%\Google\Chrome\User Data\Default`.
+3. **Lista Negra Estricta de Bloqueos Excluidos**:
+   ```text
+   LOCK
+   LOCK-journal
+   SingletonLock
+   SingletonCookie
+   SingletonSocket
+   *-wal
+   *-shm
+   Crashpad/
+   Cache/
+   Code Cache/
+   GPUCache/
+   ```
+4. **Archivos Esenciales Preservados**: `Cookies`, `Network/Cookies`, `Preferences`, `Secure Preferences`, `Local Storage/`.
+5. **Resultado**: La instancia secundaria levanta en sub-2s con las sesiones activas (WhatsApp, Odoo, Gmail) sin que Chrome proteste por bloqueo de base de datos.
+
+---
+
+## 7. LA LEY INQUEBRANTABLE DE LA CAPA MANUS (DOM OVERLAY V5)
+
+La Capa Manus es un motor inyectado en el navegador que convierte el árbol DOM invisible en una matriz visual interactiva para la IA.
+
+### Características del Motor:
+- **Singleton Global**: `window.__HY_MANUS_SINGLETON`. Si ya existe una instancia previa, ejecuta `.destroy()` limpiando `MutationObserver`, listeners y el nodo contenedor `#hyperion-overlay-root`.
+- **Bucle Reactivo de 250ms**: Actualiza la posición y visibilidad de los badges ante eventos de scroll, resize o mutaciones dinámicas de frameworks (React, Vue, Owl Odoo).
+- **Paleta Cromática Semántica de 10 Colores**:
+  1. `#FF3366` (Rosa Neón): Botones de acción primaria y submit.
+  2. `#33CCFF` (Azul Cian): Inputs de texto, textareas y contenteditables.
+  3. `#33FF66` (Verde Neón): Checkboxes, toggles y radio buttons.
+  4. `#FFCC00` (Amarillo Ámbar): Enlaces de navegación (`<a>`).
+  5. `#CC33FF` (Púrpura Neón): Menús desplegables y `<select>`.
+  6. `#FF6600` (Naranja): Pestañas (*tabs*) y acordeones.
+  7. `#00FFCC` (Turquesa): Íconos interactivos y botones SVG.
+  8. `#FF0066` (Magenta): Alertas, toasts y badges de estado.
+  9. `#99FF33` (Lima): Modales y cabeceras de diálogo.
+  10. `#FFFFFF` (Blanco Puro): Elementos interactivos genéricos.
+- **Perforación de Shadow DOM**: Recorre recursivamente `element.shadowRoot` para etiquetar botones embebidos en Web Components.
+- **Formato del Badge**: Caja flotante en esquina superior izquierda con tipografía bold monospace de 10px, mostrando el identificador `[sid]` asignado.
+
+---
+
+## 8. PIPELINE ANTI-AUTOENGAÑO (VISUAL STATE MUTATION VERIFIER)
+
+Previene falsos positivos donde la IA reporta una tarea como "completada" cuando la interfaz no cambió:
+
+```mermaid
+graph TD
+    A[Pre-Acción: Snapshot Visual + SID State] --> B[Ejecución de Acción CDP: Click / Type]
+    B --> C[Espera Táctica Adaptativa: 400 - 800 ms]
+    C --> D[Post-Acción: Nuevo Snapshot + Diff Semántico]
+    D --> E{¿Hubo Mutación Real?}
+    E -->|Sí: Badge cambió, Toast apareció, Modal cerró| F[✓ ACCIÓN CONFIRMADA COMO EXITOSA]
+    E -->|No: Cero mutación en DOM y pHash idéntico| G[⚠️ FALLO DE AUTOENGAÑO DETECTADO -> REINTENTO / FALLBACK]
+```
+
+---
+
+## 9. PERFILADOR PROFUNDO DEL HOST Y AUTO-INYECCIÓN EN MASTER PROMPT
+
+Hyperion V5 elimina los turnos de preguntas y diagnósticos ciegos mediante el escaneo de hardware y su persistencia en [`configs/ENVIRONMENT_HOST_PROFILE.md`](file:///c:/Hyperion%20V5/configs/ENVIRONMENT_HOST_PROFILE.md):
+
+### Flujo de Auto-Inyección:
+1. Al arrancar el servidor MCP, `EnvironmentProfiler.ts` inspecciona:
+   - OS, CPU, RAM, hostname.
+   - Monitores activos, resolución, DPI y escritorios virtuales.
+   - Rutas de Node.js, Python `.venv`, `adb.exe`, `gh.exe`.
+   - Puertos activos en escucha.
+2. Escribe el reporte consolidado en `configs/ENVIRONMENT_HOST_PROFILE.md` y `.hyperion/learned_skills/environments/HOST_{hash}.json`.
+3. Cuando la IA se conecta, el manejador `prompts/get` (`hyperion_guide`) inyecta este texto en el prompt del sistema.
+4. **La IA inicia la sesión sabiendo exactamente todo sobre la máquina en el Turno 0**.
+
+---
+
+## 10. MOTOR DE AUTO-APRENDIZAJE, PLAYBOOKS Y TOKEN ECONOMIZER
+
+### A. Filosofía Push-Button ("Como Aplastar Botones"):
+- Si una tarea es recurrente (ej. enviar balance en Odoo o abrir WhatsApp), la IA la ejecuta mediante:
+  ```typescript
+  await use_tool("omni_button_press", { button: "odoo:send_statement", params: { ... } });
+  ```
+  - **Latencia**: $< 250\text{ ms}$.
+  - **Gasto de Tokens**: **0 tokens** de re-exploración de pantallas.
+
+### B. Token Economizer (Ahorro > 90%):
+1. **Compresión Semántica de DOM**: Poda estilos inline, SVGs gigantes, nodos invisibles y contenedores decorativos, transformando volcados de 150 KB en listas de 3.5 KB.
+2. **Caché Visual Perceptual (`pHash` Delta)**:
+   - Calcula el hash de 64 bits de la pantalla.
+   - Si el cambio visual es $< 2.0\%$, retorna el token `unchanged` en vez de transmitir una imagen base64 de 1,600 tokens.
+
+---
+
+## 11. MATRIZ DE FALLBACKS EN CASCADA DE 3 NIVELES
+
+| Superficie | Operación | Nivel 1 (Primario) | Nivel 2 (Secundario) | Nivel 3 (Rescate) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Web** | Clic en Elemento | `Input.dispatchMouseEvent` en 3 fases | `Element.click()` sintético vía JS | Clic físico Win32 por coordenadas absolutas |
+| **Web** | Escribir Texto | `Input.dispatchKeyEvent` emulando teclado | Asignación de `.value` + evento `input` | Pegado atómico vía Portapapeles (`Ctrl+V`) |
+| **Desktop** | Enfocar Ventana | `SetForegroundWindow` Win32 | `SwitchToThisWindow` con bypass cloaked | Conmutación forzada de escritorio virtual |
+| **Mobile** | Tocar Botón | XML UIAutomator por `resource-id` | OCR Text Bounding Box | Toque físico por coordenadas de pantalla |
+| **Universal** | Ejecutar Tarea | Playbook compilado (`omni_button_press`) | Reparación Delta con Capa Manus | Exploración asistida paso a paso |
