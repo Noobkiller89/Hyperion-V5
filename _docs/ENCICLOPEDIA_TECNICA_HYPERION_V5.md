@@ -59,7 +59,7 @@ HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol 
 
 ---
 
-## 2. LAS 6 LEYES DOGMÁTICAS INQUEBRANTABLES
+## 2. LAS 7 LEYES DOGMÁTICAS INQUEBRANTABLES
 
 1. **STDIO PURITY ABSOLUTA**:
    - `process.stdout` está reservado de forma sagrada e indivisible para tramas JSON-RPC 2.0.
@@ -84,6 +84,9 @@ HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol 
 6. **PUERTOS 100% DINÁMICOS Y AUTO-ADAPTABILIDAD**:
    - Ningún componente asume puertos fijos (ni 9222, ni 9000, ni 5037).
    - El usuario elige los puertos en la UI, o el sistema auto-descubre puertos disponibles dentro de los rangos configurados.
+
+7. **ACTUALIZACIÓN CONTINUA DE TODA LA DOCUMENTACIÓN (LEY DE MEMORIA VIVA)**:
+   - Ninguna fase de desarrollo se considera cerrada sin actualizar en su totalidad la **Bitácora**, la **Enciclopedia Técnica**, la **Biblioteca de Referencia** y el **Backlog Maestro**, asegurando que cualquier agente de IA o humano cuente siempre con documentación al 100% veraz y sincronizada.
 
 ---
 

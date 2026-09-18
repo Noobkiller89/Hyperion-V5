@@ -147,16 +147,18 @@ gantt
     title HYPERION V5 - RUTA CRÍTICA DE DESARROLLO (GITHUB READY)
     dateFormat  X
     axisFormat %d
-    section Fase 1
-    DEV-01 Setup Git, CI & TS Monorepo      :active, 0, 1
-    DEV-02 Stdio Purity Logger Engine       :active, 1, 2
-    DEV-03 Catálogo Total Dependencias      :active, 2, 3
-    section Fase 2
-    DEV-04 Dynamic Port Scanner Engine      :3, 5
-    DEV-05 Screen Resolution & DPI Adapter  :3, 5
-    DEV-06 Profile Cloner (seedProfileIfNew):4, 6
-    section Fase 3
-    DEV-07 Capa Manus Core Singleton V5     :6, 8
+    section Fase 1 [COMPLETADA]
+    DEV-01 Setup Git, CI & TS Monorepo      :done, 0, 1
+    DEV-02 Stdio Purity Logger Engine       :done, 1, 2
+    DEV-03 Catálogo Total Dependencias      :done, 2, 3
+    section Fase 2 [COMPLETADA]
+    DEV-04 Dynamic Port Scanner Engine      :done, 3, 5
+    DEV-05 Screen Resolution & DPI Adapter  :done, 3, 5
+    DEV-06 Profile Cloner (seedProfileIfNew):done, 4, 6
+    DEV-24 EnvironmentProfiler & Prompt Inj :done, 4, 6
+    DEV-25 Reusable Scripts Suite (scripts/):done, 4, 6
+    section Fase 3 [SIGUIENTE]
+    DEV-07 Capa Manus Core Singleton V5     :active, 6, 8
     DEV-08 Deep Shadow DOM Traversal        :7, 9
     DEV-09 Anti-Self-Deception Assertion    :8, 10
     section Fase 4
@@ -182,15 +184,17 @@ gantt
     DEV-20 GitHub Open-Source Release       :29, 30
 ```
 
-| ID | Fase | Módulo | Entregable Clave | Dependencias | Criterio de Aceptación |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `DEV-01` | F1 | `infra` | Repositorio Git, CI workflows, `.gitignore`, TS 5 | Ninguna | `git status` y CI check preliminar OK |
-| `DEV-02` | F1 | `core` | `SafeLogger.ts` con blindaje total a `stderr` | DEV-01 | 0 bytes extraños en `stdout` durante piping |
-| `DEV-03` | F1 | `infra` | Instalación total paquetes JS y entorno Python | DEV-01 | `npm ls` sin faltantes e imports de Python OK |
-| `DEV-04` | F2 | `net` | `DynamicPortManager.ts` con escaneo TCP | DEV-02 | Detección de puerto ocupado y salto a siguiente |
-| `DEV-05` | F2 | `desktop` | `ScreenResolutionAdapter.ts` (normalización $0..1$) | DEV-01 | Coordenadas escalables de 720p a 4K |
-| `DEV-06` | F2 | `browser` | `ProfileCloner.ts` con aislamiento de perfil | DEV-04 | Chrome abre en 9223 sin tocar datos de 9222 |
-| `DEV-07` | F3 | `overlay` | `OverlayEngine.ts` con Singleton y bucle 250ms | DEV-06 | Badges `[1..N]` estables tras scroll |
+| ID | Fase | Módulo | Entregable Clave | Dependencias | Estado | Criterio de Aceptación |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `DEV-01` | F1 | `infra` | Repositorio Git, CI workflows, `.gitignore`, TS 5 | Ninguna | ✅ **COMPLETADO** | `git status` y CI check preliminar OK |
+| `DEV-02` | F1 | `core` | `SafeLogger.ts` con blindaje total a `stderr` | DEV-01 | ✅ **COMPLETADO** | 0 bytes extraños en `stdout` durante piping |
+| `DEV-03` | F1 | `infra` | Instalación total paquetes JS y entorno Python | DEV-01 | ✅ **COMPLETADO** | `npm ls` sin faltantes e imports de Python OK |
+| `DEV-04` | F2 | `net` | `DynamicPortManager.ts` con escaneo TCP | DEV-02 | ✅ **COMPLETADO** | Detección de puerto ocupado y salto a siguiente |
+| `DEV-05` | F2 | `desktop` | `ScreenResolutionAdapter.ts` (normalización $0..1$) | DEV-01 | ✅ **COMPLETADO** | Coordenadas escalables de 720p a 4K |
+| `DEV-06` | F2 | `browser` | `ProfileCloner.ts` con aislamiento de perfil | DEV-04 | ✅ **COMPLETADO** | Chrome abre en 9223 sin tocar datos de 9222 |
+| `DEV-24` | F2 | `core` | `EnvironmentProfiler.ts` & Auto-Inyección en Master Prompt | DEV-04 | ✅ **COMPLETADO** | `configs/ENVIRONMENT_HOST_PROFILE.md` generado e inyectado en `prompts/get` |
+| `DEV-25` | F2 | `scripts`| Suite de 9 scripts reutilizables en `scripts/` y npm runners | DEV-01 | ✅ **COMPLETADO** | `npm run profile`, `npm run clean:locks`, etc. funcionales |
+| `DEV-07` | F3 | `overlay` | `OverlayEngine.ts` con Singleton y bucle 250ms | DEV-06 | ⚪ PENDIENTE | Badges `[1..N]` estables tras scroll |
 | `DEV-08` | F3 | `overlay` | Perforador recursivo de Shadow DOM | DEV-07 | Elementos de Lit/Polymer mapeados con badge |
 | `DEV-09` | F3 | `core` | `AntiSelfDeception.ts` con diff de estado | DEV-07 | Falla si el DOM no muta tras la acción |
 | `DEV-10` | F4 | `browser` | Las 20+ herramientas nativas CDP | DEV-07 | Navegación, clicks y types completados |

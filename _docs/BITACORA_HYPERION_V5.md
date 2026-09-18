@@ -131,3 +131,35 @@ Erick definió el salto cualitativo de la Fase 2: memoria persistente de cada m�
 ### 4. Nombre Real de Import de PyWin32 en Python
 - **Problema**: En Python el paquete `pywin32` no se importa como `import pywin32`, sino como `import win32gui`. `doctor.ts` reportaba advertencia falsa.
 - **Solución Dogmática**: Se corrigió el target de import a `win32gui`, logrando verificación limpia en el test suite.
+
+### Hito 2: Fase 2 Implementada, Auditada y Aprobada al 100% (26 de 26 Tests Pasados)
+1. **Perfilador Profundo de Host (`EnvironmentProfiler`)**:
+   - Detección precisa de Windows 10 x64, 4 núcleos, 11.9 GB RAM.
+   - Detección de resolución 1920x1080 (16:9), escala DPI 1.0x y **2 escritorios virtuales** (Regla 18 de Windows con `DWMWA_CLOAKED` awareness).
+   - Generación atómica del documento Markdown vivo [`configs/ENVIRONMENT_HOST_PROFILE.md`](file:///c:/Hyperion%20V5/configs/ENVIRONMENT_HOST_PROFILE.md) y JSON serializado para auto-recall en $< 5\text{ ms}$.
+2. **Auto-Inyección en Master Prompt MCP (`hyperion_guide`)**:
+   - La IA recibe en su primer mensaje la radiografía completa del host preconfigurado: sabe de inmediato puertos, resolución y herramientas instaladas sin gastar un solo token exploratorio.
+3. **Motor de Puertos Dinámicos (`DynamicPortManager`)**:
+   - Sondeo reactivo con `net.createServer()`, auto-descubrimiento en rangos y actualización en caliente con `omni_set_ports`.
+4. **Adaptador Universal de Pantallas (`ScreenResolutionAdapter`)**:
+   - Normalización $u, v \in [0.0, 1.0]$, conversiones sub-pixel, Per-Monitor DPI awareness y soporte para 720p hasta 4K y Ultrawide (21:9 y 32:9).
+5. **Aislamiento Chrome Zero-Taskkill (`ProfileCloner` & `ChromeLauncher`)**:
+   - Algoritmo `seedProfileIfNew` a `.hyperion/profiles/port_{PORT}/` con lista negra estricta de exclusión de locks (`SingletonLock`, SQLite journals).
+   - Cumplimiento estricto de la regla Zero-Taskkill: el Chrome personal de Erick nunca se interrumpe ni se cierra.
+6. **Suite Completa de Scripts Reutilizables (`scripts/`)**:
+   - 9 scripts desacoplados en `launcher/`, `diagnostics/` y `maintenance/` con atajos directos en `package.json`.
+7. **Batería de Pruebas Unitarias Vitest**:
+   - **26 tests pasados de 26 (100% éxito)** en 6 suites (`resolution_adapter`, `phase1_foundations`, `port_collision`, `environment_profiler`, `profile_cloner`, `environment_presets`).
+
+### 5. Tipado Extensible en SafeLogger y Manejo de Módulos Dinámicos
+- **Problema**: `SafeLogger.info` utilizaba un mapa rígido `colorMap` de módulos limitados a 6 claves fijas. Al registrar eventos desde nuevos módulos (`PROFILER`, `PRESETS`, `PORT_MANAGER`), `colorMap[surface]` resultaba `undefined`, arrojando `TypeError: colorMap[surface] is not a function`.
+- **Solución Dogmática**: Se tipó `LogModule` como tipo unión abierto con fallback automático a `chalk.cyan` para cualquier módulo nuevo, y se añadió el método nativo `logger.debug` canalizado a `process.stderr`.
+
+### 6. Orden de Precedencia en Cálculo de Relaciones de Aspecto Ultrawide (32:9 vs 21:9)
+- **Problema**: En `ScreenResolutionAdapter`, la condición `ratio > 2.2` para Ultrawide 21:9 se evaluaba antes de `ratio > 3.0` para Super-Ultrawide 32:9 ($5120/1440 = 3.55$). Como 3.55 > 2.2, la pantalla de 32:9 era clasificada erróneamente como 21:9.
+- **Solución Dogmática**: Se reordenó la evaluación matemática para validar primero el ratio más restrictivo ($32:9$), garantizando clasificación impecable en cualquier monitor.
+
+### 7. Auditoría de Módulos Python sin Dependencia de `pip` en Entornos Virtuales `uv`
+- **Problema**: Los entornos creados con `uv` son ligeros y por diseño no incluyen el módulo `pip` por defecto (`python -m pip` arrojaba error).
+- **Solución Dogmática**: Se utilizó la librería estándar de Python `importlib.metadata.distributions()`, permitiendo auditar e inventariar los 83 paquetes instalados de forma 100% nativa sin depender de la presencia de `pip`.
+

@@ -1,6 +1,20 @@
 import pino from 'pino';
 import chalk from 'chalk';
 
+export type LogModule =
+  | 'WEB'
+  | 'DESKTOP'
+  | 'MOBILE'
+  | 'TRINITY'
+  | 'CORE'
+  | 'TOKEN'
+  | 'PROFILER'
+  | 'PRESETS'
+  | 'PORT_MANAGER'
+  | 'CHROME_LAUNCHER'
+  | 'CLONER'
+  | string;
+
 /**
  * SafeLogger: Absolute Stdio Purity Engine
  * Ensures that process.stdout is 100% reserved for JSON-RPC MCP messages.
@@ -40,16 +54,27 @@ class SafeLogger {
     }
   }
 
-  public info(surface: 'WEB' | 'DESKTOP' | 'MOBILE' | 'TRINITY' | 'CORE' | 'TOKEN', message: string, meta?: any) {
-    const colorMap = {
+  public info(surface: LogModule, message: string, meta?: any) {
+    const colorMap: Record<string, (str: string) => string> = {
       WEB: chalk.blue,
       DESKTOP: chalk.green,
       MOBILE: chalk.magenta,
       TRINITY: chalk.yellow.bold,
       CORE: chalk.cyan,
       TOKEN: chalk.greenBright.bold,
+      PROFILER: chalk.cyanBright,
+      PRESETS: chalk.magentaBright,
+      PORT_MANAGER: chalk.yellowBright,
+      CHROME_LAUNCHER: chalk.blueBright,
+      CLONER: chalk.whiteBright,
     };
-    const tag = colorMap[surface](`[${surface}]`);
+    const colorFn = colorMap[surface] || chalk.cyan;
+    const tag = colorFn(`[${surface}]`);
+    process.stderr.write(`${chalk.gray(new Date().toISOString())} ${tag} ${message}${meta ? ' ' + JSON.stringify(meta) : ''}\n`);
+  }
+
+  public debug(surface: LogModule, message: string, meta?: any) {
+    const tag = chalk.gray(`[${surface}:DEBUG]`);
     process.stderr.write(`${chalk.gray(new Date().toISOString())} ${tag} ${message}${meta ? ' ' + JSON.stringify(meta) : ''}\n`);
   }
 

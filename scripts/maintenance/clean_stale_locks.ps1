@@ -28,4 +28,4 @@ foreach ($pattern in $lockPatterns) {
     }
 }
 
-Write-Host "[HYPERION-MAINTENANCE] ✓ Limpieza finalizada. Total bloqueos eliminados: $deletedCount" -ForegroundColor Green
+Write-Host "[HYPERION-MAINTENANCE] [OK] Limpieza finalizada. Total bloqueos eliminados: $deletedCount" -ForegroundColor Green
