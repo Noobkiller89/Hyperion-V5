@@ -153,6 +153,24 @@ export class Win32Superpowers {
       return [];
     }
   }
+
+  public async screenshot(portOverride?: number): Promise<string> {
+    const url = `${this.getBridgeBaseUrl(portOverride)}/screenshot`;
+    try {
+      const res = await axios.get(url, { timeout: 3000 });
+      if (res.data?.image) return res.data.image;
+      if (res.data?.base64) return res.data.base64;
+    } catch {
+      try {
+        const { PyAutoGuiEngine } = await import('./PyAutoGuiEngine.js');
+        const local = await PyAutoGuiEngine.getInstance().screenshotFast();
+        if (local && local.base64) return local.base64;
+      } catch (err: any) {
+        logger.warn('DESKTOP', `Win32 screenshot fallback failed: ${err.message}`);
+      }
+    }
+    return '';
+  }
 }
 
 export const win32Superpowers = Win32Superpowers.getInstance();

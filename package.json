@@ -8,9 +8,10 @@
     "hyperion-v5": "dist/index.js"
   },
   "scripts": {
-    "build": "rimraf dist && tsc",
+    "build": "rimraf dist && tsc && node -e \"const fs = require('fs'); fs.cpSync('src/ui/public', 'dist/ui/public', { recursive: true });\"",
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
+    "pilot": "tsx src/index.ts --ui",
     "doctor": "tsx src/doctor.ts",
     "profile": "python scripts/diagnostics/profile_host.py",
     "chrome:isolated": "powershell -ExecutionPolicy Bypass -File scripts/launcher/launch_isolated_chrome.ps1",

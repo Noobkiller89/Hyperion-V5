@@ -1,0 +1,183 @@
+# 🚀 HYPERION V5: PLAN DE IMPLEMENTACIÓN MAESTRO DEFINITIVO — FASE 4 (SUPREMA)
+## Suite Universal: Control PyAutoGUI & Visión Windows, Puente de Superpoderes (P9000), Chrome Core V2 (Hyperion Legacy + 25+ CDP), Terminal Coding (OpenCode / Aider / REPLs) y B2B Automation
+
+---
+
+## 🏛️ 1. Visión y Arquitectura de los 5 Pilares de Superpoderes
+Conforme a tu directiva de no dejar nada fuera y dotar a **Hyperion V5** de todas las herramientas históricas de **Hyperion Legacy**, el **Puente de Superpoderes**, controles avanzados de **PyAutoGUI & Visión de Escritorio en Windows**, y los superpoderes de **Terminal para agentes CLI como OpenCode y Aider**, la **Fase 4** se estructura en **5 Pilares Maestros**:
+
+```
+                               ┌──────────────────────────────────────────────────────────┐
+                               │           HYPERION V5 — ARQUITECTURA FASE 4              │
+                               └────────────────────────────┬─────────────────────────────┘
+                                                            │
+         ┌───────────────────────────┬──────────────────────┼─────────────────────────────┬───────────────────────────┐
+         ▼                           ▼                      ▼                             ▼                           ▼
+┌──────────────────┐       ┌──────────────────┐   ┌───────────────────┐         ┌──────────────────┐        ┌──────────────────┐
+│  PILAR 1: CÓDIGO │       │ PILAR 2: TERMINAL│   │  PILAR 3: WINDOWS │         │ PILAR 4: CHROME  │        │   PILAR 5: B2B   │
+│  & AGENTES CLI   │       │ PTY, REPL & TUIS │   │ PYAUTOGUI & PUENTE│         │ CORE V2 + LEGACY │        │   WEB AUTOMATION │
+├──────────────────┤       ├──────────────────┤   ├───────────────────┤         ├──────────────────┤        ├──────────────────┤
+│• File System API │       │• PTY/TTY Session │   │• Smooth Mouse     │         │• 3-Phase Click   │        │• WhatsApp Web    │
+│  (view, edit,    │       │• ANSI Stripper   │   │  (Bezier curves)  │         │• Zero-Popup Files│        │  (aserto ✓✓)     │
+│   grep, diff)    │       │• sendAndWait     │   │• Clicks & Drags   │         │• Live Screencast │        │• Gmail Web       │
+│• Git Superpowers │       │• Signals (Ctrl+C)│   │• Locate Template  │         │  (vision-start)  │        │  (cero retenidos)│
+│• Toolchains (uv, │       │• 2D Screen Buffer│   │  (OpenCV vision)  │         │• Dynamic Manus   │        │• Google Gemini   │
+│  npm, pip, cargo)│       │• Persistent REPL │   │• DirectInput Keys │         │  (overlay loop)  │        │  (scraping IA)   │
+│• OpenCode Runner │       │• OpenCode Runner │   │• Virtual Desktops │         │• 25+ Tools CDP   │        │• TikTok / FB / IG│
+└──────────────────┘       └──────────────────┘   └───────────────────┘         └──────────────────┘        └──────────────────┘
+```
+
+---
+
+## 🏗️ 2. Desglose Arquitectónico de Ficheros a Crear
+
+```text
+c:\Hyperion V5\
+├── src/
+│   ├── code/                             # PILAR 1: SUPERPODERES DE CÓDIGO Y AGENTES CLI
+│   │   ├── CodeFileSystem.ts             # view_file, write_file, edit_file (search-replace), grep_search, find_files, list_dir
+│   │   ├── GitSuperpowers.ts             # git_ops (status, diff, log, commit, branch, checkout, stash)
+│   │   └── RuntimeToolchain.ts           # Ejecutor de toolchains (uv, pip, npm, pnpm, cargo, python, node, docker)
+│   ├── terminal/                         # PILAR 2: TERMINAL INTERACTIVO, PTY, REPL & TUIS
+│   │   ├── InteractiveTerminalSession.ts # PTY/TTY interactivo, ANSI parser, sendAndWait, señales (Ctrl+C, EOF, Escape)
+│   │   ├── TerminalScreenBuffer.ts       # Buffer 2D virtual para lectura estructurada de TUIs (OpenCode, curses, rich)
+│   │   ├── PersistentReplEngine.ts       # REPLs persistentes (Python, Node.js, PowerShell) con estado vivo entre turnos
+│   │   └── CliAgentRunner.ts             # Orquestador para OpenCode, Aider y Claude Code CLI con inyección de API Keys
+│   ├── desktop/                          # PILAR 3: CONTROLES PYAUTOGUI & PUENTE DE SUPERPODERES (P9000)
+│   │   ├── PyAutoGuiEngine.ts            # Movimiento humano (curvas Bezier), clics, drag, scroll, tipeo, hotkeys
+│   │   ├── DesktopVisionEngine.ts        # Template matching OpenCV (locateOnScreen, locateAll), color de píxel, MSS capture
+│   │   ├── DesktopBridgeClient.ts        # Cliente REST para los 10 endpoints de localhost:9000 con fallback Python local
+│   │   └── py_bridge/
+│   │       └── pyautogui_worker.py       # Script Python auxiliar en .venv para ejecución autónoma de PyAutoGUI, OpenCV, MSS
+│   ├── browser/                          # PILAR 4: CHROME CORE V2 & HYPERION LEGACY (CDP NATIVO)
+│   │   ├── ChromeConnection.ts           # WebSocket nativo sobre puerto dinámico con pool y auto-reconexión
+│   │   ├── FileInterceptor.ts            # Zero-popup file upload (setInterceptFileChooserDialog) y descargas silenciosas
+│   │   ├── ScreencastEngine.ts           # vision-start y vision-stop (streaming CDP de frames base64 a 10-30 FPS)
+│   │   ├── tools/
+│   │   │   ├── BrowserNavigationTools.ts # navigate, get_url, wait, wait_for_selector, reload, go_back
+│   │   │   ├── BrowserInputTools.ts      # click (3 fases), type (humano estocástico), hover, scroll, select, drag_and_drop
+│   │   │   ├── BrowserInspectionTools.ts # screenshot, get_text, evaluate, pdf_export, cookies, title, extract
+│   │   │   ├── BrowserOverlayTools.ts    # overlay_inject, overlay_get, overlay_click, layer_detect, overlay_kill
+│   │   │   ├── BrowserMediaTools.ts      # upload_file (zero-popup), handle_dialog, network_mock, console_listen
+│   │   │   └── BrowserEmulationTools.ts  # emulate_device, set_color_scheme, network_requests, clear_cache, metrics
+│   │   ├── b2b/                          # PILAR 5: AUTOMATIZACIONES ESPECIALIZADAS B2B
+│   │   │   └── B2bAutomationEngine.ts    # WhatsApp Web (✓✓), Gmail (anti-retenidos), Gemini Web, TikTok, Instagram, Facebook
+│   │   └── CdpNativeTools.ts             # Fachada unificada con validación Zod
+├── tests/
+│   ├── code_superpowers.test.ts          # Pruebas de edición de código, grep, git y toolchains
+│   ├── terminal_cli_superpowers.test.ts  # Pruebas de PTY interactivo, REPL persistente y buffer 2D
+│   ├── desktop_pyautogui.test.ts         # Pruebas de PyAutoGUI, template matching OpenCV y puente P9000
+│   └── cdp_native_tools.test.ts          # Pruebas de las herramientas CDP, zero-popup y screencast
+└── _docs/
+    ├── implementation_plans/
+    │   └── FASE_4_IMPLEMENTATION_PLAN.md # Este documento de planificación maestro
+    ├── BITACORA_HYPERION_V5.md           # Sincronización de bitácora
+    ├── ENCICLOPEDIA_TECNICA_HYPERION_V5.md# Especificación exhaustiva
+    └── BIBLIOTECA_REFERENCIA_IA.md       # Catálogo maestro de tools MCP y ejemplos
+```
+
+---
+
+## ⚙️ 3. Catálogo Maestro de Herramientas MCP de la Fase 4
+
+### 📦 PILAR 1: Superpoderes de Código para Agentes de IA (7 Herramientas)
+1. `code_view_file`: Lectura de archivos locales con rangos de líneas 1-indexed, numeración exacta y control de byte offset.
+2. `code_write_file`: Creación y sobrescritura de archivos con generación automática de rutas de carpetas padre.
+3. `code_edit_file`: Edición quirúrgica precisa basada en coincidencia exacta de bloques (`TargetContent` → `ReplacementContent`).
+4. `code_grep_search`: Búsqueda de patrones con expresiones regulares e includes/excludes en milisegundos.
+5. `code_find_files`: Localizador de archivos en el workspace por patrones glob.
+6. `code_list_dir`: Exploración de carpetas con metadatos de tamaño en bytes y conteo de hijos.
+7. `git_ops`: Operaciones atómicas de Git: `status`, `diff`, `log`, `commit`, `branch`, `checkout`, `stash`.
+
+### 💻 PILAR 2: Terminal PTY, Agentes CLI (OpenCode / Aider) & REPLs (8 Herramientas)
+8. `terminal_interactive_start`: Spawnea subprocesos interactivos persistentes para correr OpenCode, Aider, Python REPL o shells.
+9. `terminal_interactive_send`: Envía comandos y espera de forma reactiva al prompt deseado (`sendAndWaitForPrompt` con regex).
+10. `terminal_interactive_signal`: Envía señales de control físico: `CTRL_C` (SIGINT `\x03`), `EOF` (Ctrl+D `\x04`), `ESCAPE` y `ENTER`.
+11. `terminal_interactive_screen`: Captura la matriz de texto 2D de la pantalla virtual (TUI) libre de secuencias ANSI.
+12. `terminal_repl_eval`: Evalúa expresiones en intérpretes persistentes (Python, Node, PowerShell) manteniendo variables y funciones vivas.
+13. `terminal_repl_reset`: Reinicia limpiamente el espacio de nombres de un REPL interactivo.
+14. `terminal_cli_run`: Ejecuta herramientas de desarrollo (`opencode`, `aider`, `gh`, `uv`, `docker`, `npm`, `cargo`) con detección de binarios.
+15. `terminal_env_exec`: Ejecución con inyección segura de variables de entorno y API Keys en subproceso aislado.
+
+### 🖥️ PILAR 3: Controles PyAutoGUI & Puente de Superpoderes Windows (12 Herramientas)
+16. `desktop_mouse_move`: Movimiento suave del cursor con curvas Bezier y duración biomecánica a coordenadas físicas o normalizadas $(u, v)$.
+17. `desktop_mouse_click`: Clic físico personalizable (botón izquierdo, derecho, central, doble clic, triple clic) con intervalos realistas.
+18. `desktop_mouse_drag`: Arrastre físico fluido entre coordenadas de origen y destino con botón sostenido.
+19. `desktop_mouse_scroll`: Desplazamiento de rueda de ratón (vertical y horizontal) con número de clics.
+20. `desktop_mouse_position`: Consulta inmediata de las coordenadas actuales del cursor en pantalla.
+21. `desktop_keyboard_type`: Tipeo estocástico en cualquier ventana activa de Windows emulando cadencia humana.
+22. `desktop_keyboard_hotkey`: Envío de combinaciones complejas de teclas (`ctrl+c`, `alt+tab`, `win+d`, `ctrl+shift+esc`).
+23. `desktop_locate_image`: **Template matching estilo PyAutoGUI/OpenCV**: Localiza un botón o icono en pantalla por imagen de referencia con nivel de confianza y región opcional.
+24. `desktop_locate_all`: Encuentra todas las ocurrencias de una imagen de referencia en la pantalla retornando sus coordenadas.
+25. `desktop_pixel_color`: Obtiene el color exacto (HEX / RGB) de un píxel en pantalla.
+26. `desktop_window_control`: Control avanzado de ventanas: Minimizar, Maximizar, Restaurar, Mover, Redimensionar y Cerrar limpia o forzadamente.
+27. `desktop_screenshot_fast`: Captura de pantalla de ultra-baja latencia usando `mss` / GDI en sub-15ms en formato base64.
+
+### 🌐 PILAR 4: Suite Chrome Core V2 + Hyperion Legacy CDP (25 Herramientas)
+28. `browser_vision_start`: Inicia transmisión de frames en vivo vía Screencast CDP (Hyperion Legacy `vision-start`).
+29. `browser_vision_stop`: Detiene la transmisión de Screencast (Hyperion Legacy `vision-stop`).
+30. `browser_navigate`: Navegación con neutralización preventiva de `window.onbeforeunload`.
+31. `browser_get_url`: URL actual, título y estado del documento.
+32. `browser_reload`: Recarga de página con opción de ignorar caché.
+33. `browser_go_back`: Retroceso en el historial de navegación.
+34. `browser_wait`: Pausa asíncrona determinista en milisegundos.
+35. `browser_wait_for_selector`: Espera reactiva a la aparición de un selector CSS en el DOM.
+36. `browser_click`: Clic físico biomecánico en 3 fases (`mouseMoved` → espera → `mousePressed` → espera → `mouseReleased`).
+37. `browser_type`: Tipeo estocástico emulando cadencia humana tecla a tecla.
+38. `browser_hover`: Mueve el puntero para activar hovers, flyouts y tooltips.
+39. `browser_scroll`: Envía eventos suaves de `mouseWheel` con deltas X/Y.
+40. `browser_select`: Selección de valores en menús desplegables `<select>`.
+41. `browser_drag_and_drop`: Secuencia fluida de arrastrar y soltar entre coordenadas.
+42. `browser_screenshot`: Captura de pantalla (viewport, fullPage o elemento recortado) en base64.
+43. `browser_get_text`: Extracción de texto plano visible de un selector o de toda la página.
+44. `browser_extract`: Extracción semántica estructurada de tablas, formularios y texto del DOM.
+45. `browser_evaluate`: Evaluación arbitraria de JavaScript con retorno por valor y manejo de errores.
+46. `browser_pdf_export`: Generación de PDF de la página mediante `Page.printToPDF`.
+47. `browser_cookies_get`: Extracción de cookies activas de la sesión.
+48. `browser_cookies_set`: Inyección de cookies personalizadas.
+49. `browser_cookies_clear`: Limpieza de cookies de la sesión.
+50. `browser_overlay_click`: Clic sobre badge numérico `[1..N]` de la Capa Manus con aserto anti-autoengaño.
+51. `browser_layer_detect`: Detección de capas Z-Index y elemento superior en coordenadas $(x, y)$.
+52. `browser_upload_file`: Subida de archivos **Zero-Popup** vía `Page.setInterceptFileChooserDialog` + `DOM.setFileInputFiles`.
+
+### 🏢 PILAR 5: Automatizaciones Especializadas B2B (6 Herramientas)
+53. `b2b_whatsapp_send`: Búsqueda de chat, tipeo biomecánico, adjunto de archivo y verificación obligatoria de doble check `✓✓`.
+54. `b2b_gmail_send`: Redactor de correo, validación de destinatarios, adjuntos y auditoría estricta de bandeja de salida sin colas retenidas.
+55. `b2b_gemini_prompt`: Inyección de prompt en la web de Google Gemini y extracción limpia de respuesta en markdown.
+56. `b2b_facebook_post`: Publicación automática en Feed y Reels con perforación de Shadow DOM.
+57. `b2b_instagram_post`: Publicación de Reels y Posts con hashtags y descripción adaptada.
+58. `b2b_tiktok_post`: Subida en TikTok Studio con bypass de privacidad y descripción optimizada.
+
+---
+
+## 🧪 4. Batería de Pruebas y Criterios de Aceptación (TEST-4.1 a TEST-4.10)
+
+1. **`TEST-4.1` (Code Superpowers & Git)**:
+   - Lectura por rangos, edición search-and-replace atómica y ejecución de `git status`/`diff`.
+2. **`TEST-4.2` (Interactive Terminal Session & Signals)**:
+   - Spawneo de sesión TTY interactiva, envío de comandos, detección de prompt y envío de señal `CTRL_C`.
+3. **`TEST-4.3` (Persistent REPL Engine)**:
+   - Declaración de variables en Python/Node y persistencia comprobada en turnos posteriores.
+4. **`TEST-4.4` (2D Screen Buffer for TUIs)**:
+   - Renderizado limpio de pantalla TUI libre de secuencias ANSI.
+5. **`TEST-4.5` (PyAutoGUI Smooth Movement & Clicks)**:
+   - Generación de trayectoria Bezier hacia coordenadas con eventos SendInput/PyAutoGUI validados.
+6. **`TEST-4.6` (Desktop Vision Template Matching)**:
+   - Búsqueda de imagen patrón en la captura del framebuffer retornando coordenadas exactas o error controlado.
+7. **`TEST-4.7` (Win32 Superbridge P9000 Integration & Fallback)**:
+   - Comunicación con `http://127.0.0.1:9000` para conmutación de escritorio virtual y resolución de ventanas cloaked; verificación de fallback autónomo en Python.
+8. **`TEST-4.8` (Chrome Core V2 & Zero-Popup)**:
+   - Subida de archivo sin que se abra el Explorador de Windows y ejecución de clic físico en 3 fases.
+9. **`TEST-4.9` (Live Screencast & Overlays)**:
+   - Inicio y parada de Screencast CDP emitiendo frames base64 válidos.
+10. **`TEST-4.10` (Integración MCP & Stdio Purity)**:
+   - Las 58 herramientas registradas y ejecutables a través de JSON-RPC sin emitir texto plano en `stdout`.
+
+---
+
+## 🛡️ 5. Salvaguardas Dogmáticas Inquebrantables
+- **Stdio Purity (Ley 1)**: `stdout` 100% exclusivo para JSON-RPC. Toda traza va a `stderr`.
+- **Zero Taskkill (Ley 2)**: Prohibido matar procesos de Chrome del usuario.
+- **Respeto a Escritorios Virtuales (Ley 3)**: Ventanas cloaked `(-32000, -32000)` se manejan con `switch_desktop`.
+- **Anti-Autoengaño (Ley 5)**: Todo clic y envío verifica la mutación real del DOM o estado visual.
+- **Sincronización de Documentación (Ley 7)**: Actualización obligatoria de Bitácora, Enciclopedia y Biblioteca técnica antes del push a GitHub.

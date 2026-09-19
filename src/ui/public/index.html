@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyperion V5 — Trinity Mission Control Pilot</title>
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/modal.css" />
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <div class="pilot-app">
+    <!-- Header / HUD Bar -->
+    <header class="pilot-header" role="banner">
+      <div class="pilot-header__brand">
+        <div class="pilot-header__logo" aria-hidden="true">H5</div>
+        <div>
+          <h1 class="pilot-header__title">HYPERION V5 MISSION CONTROL</h1>
+          <div style="display: flex; align-items: center; gap: 6px; margin-top: 2px;">
+            <span class="pilot-header__version">v5.0.0-PRO</span>
+            <span style="font-size: 11px; color: var(--text-muted);">OMNI-CONTROL TRINITY ENGINE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetry Quick HUD -->
+      <div class="pilot-header__hud" role="region" aria-label="Métricas del Sistema">
+        <div class="hud-metric">
+          <span class="hud-metric__label">Memoria Heap / RSS</span>
+          <span class="hud-metric__value" id="metric-ram">0 / 0 MB</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-metric__label">Tiempo Activo</span>
+          <span class="hud-metric__value" id="metric-uptime">0m 0s</span>
+        </div>
+        <div class="hud-metric">
+          <span class="hud-metric__label">Ahorro de Tokens</span>
+          <span class="hud-metric__value" id="metric-savings" style="color: var(--accent-emerald);">0 TOKENS</span>
+        </div>
+      </div>
+
+      <!-- Surface Status Indicators & Settings -->
+      <div class="pilot-header__actions">
+        <button id="btn-open-settings" class="btn btn--secondary btn--sm" aria-label="Ajustes de Puertos">
+          ⚙️ Puertos & Ajustes
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="pilot-main" role="main">
+      <!-- 3-Viewport Split Grid -->
+      <section class="pilot-viewport-grid" aria-label="Superficies de Trinity">
+        <!-- 1. Chrome CDP + Capa Manus V5 -->
+        <article class="pilot-viewport-card" id="card-chrome">
+          <div class="pilot-viewport-card__header">
+            <div class="pilot-viewport-card__title-box">
+              <span class="pilot-viewport-card__icon">🌐</span>
+              <span class="pilot-viewport-card__title">Chrome CDP (Capa Manus V5)</span>
+            </div>
+            <div id="status-pill-chrome" class="status-pill status-pill--connecting">
+              <span class="status-dot"></span>
+              <span>CONECTANDO</span>
+            </div>
+          </div>
+          <div class="pilot-viewport-card__screen-wrapper" id="wrapper-chrome">
+            <img id="img-chrome" class="pilot-viewport-card__image" alt="Chrome Viewport Stream" />
+            <div id="overlay-chrome" class="pilot-viewport-card__overlay"></div>
+          </div>
+          <div class="pilot-viewport-card__footer">
+            <span id="meta-chrome">1280x720 px • Standby</span>
+            <span style="color: var(--accent-cyan);">Click en Badges Activo</span>
+          </div>
+        </article>
+
+        <!-- 2. Desktop Win32 Superbridge -->
+        <article class="pilot-viewport-card" id="card-desktop">
+          <div class="pilot-viewport-card__header">
+            <div class="pilot-viewport-card__title-box">
+              <span class="pilot-viewport-card__icon">🖥️</span>
+              <span class="pilot-viewport-card__title">Desktop Win32 (:9000)</span>
+            </div>
+            <div id="status-pill-desktop" class="status-pill status-pill--connecting">
+              <span class="status-dot"></span>
+              <span>CONECTANDO</span>
+            </div>
+          </div>
+          <div class="pilot-viewport-card__screen-wrapper" id="wrapper-desktop">
+            <img id="img-desktop" class="pilot-viewport-card__image" alt="Win32 Desktop Stream" />
+            <div id="overlay-desktop" class="pilot-viewport-card__overlay"></div>
+          </div>
+          <div class="pilot-viewport-card__footer">
+            <span id="meta-desktop">1920x1080 px • Standby</span>
+            <span style="color: var(--accent-purple);">PyAutoGUI & DirectInput</span>
+          </div>
+        </article>
+
+        <!-- 3. Google Artemis Mobile Android -->
+        <article class="pilot-viewport-card" id="card-mobile">
+          <div class="pilot-viewport-card__header">
+            <div class="pilot-viewport-card__title-box">
+              <span class="pilot-viewport-card__icon">📱</span>
+              <span class="pilot-viewport-card__title">Android Artemis (:5037)</span>
+            </div>
+            <div id="status-pill-mobile" class="status-pill status-pill--connecting">
+              <span class="status-dot"></span>
+              <span>CONECTANDO</span>
+            </div>
+          </div>
+          <div class="pilot-viewport-card__screen-wrapper pilot-viewport-card__screen-wrapper--mobile" id="wrapper-mobile">
+            <img id="img-mobile" class="pilot-viewport-card__image" alt="Android Artemis Stream" />
+            <div id="overlay-mobile" class="pilot-viewport-card__overlay"></div>
+          </div>
+          <div class="pilot-viewport-card__footer">
+            <span id="meta-mobile">1080x2400 px • Standby</span>
+            <span style="color: var(--accent-emerald);">UIAutomator & ADB</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Split Section: Macros & Terminal Logs -->
+      <section class="pilot-bottom-section">
+        <!-- Tactical Buttons Palette -->
+        <div class="pilot-panel">
+          <div class="pilot-panel__header">
+            <div class="pilot-panel__title">
+              <span>⚡</span>
+              <span>Botonera Táctica & Playbooks Macro</span>
+            </div>
+            <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">0-TOKEN EXECUTION TIER</span>
+          </div>
+          <div class="pilot-panel__body">
+            <div class="macro-grid" id="macro-grid">
+              <!-- Dynamically rendered macro cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Telemetry & Log Console -->
+        <div class="pilot-panel">
+          <div class="pilot-panel__header">
+            <div class="pilot-panel__title">
+              <span>📟</span>
+              <span>Terminal de Eventos & Telemetría Viva</span>
+            </div>
+            <span style="font-size: 11px; color: var(--accent-cyan); font-family: var(--font-mono);">LIVE STREAM</span>
+          </div>
+          <div class="pilot-panel__body">
+            <div class="terminal-box" id="terminal-logs" role="log" aria-live="polite">
+              <!-- Dynamically populated log entries -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Port Settings Modal -->
+    <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-settings-title">⚙️ Configuración Dinámica de Puertos</h2>
+          <button class="modal-close" id="btn-close-settings" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <form id="form-ports">
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label" for="input-chrome-port">
+                <span>Puerto Chrome CDP (Rango 9222..9230)</span>
+                <span style="color: var(--accent-cyan);">Zero-Taskkill</span>
+              </label>
+              <input type="number" id="input-chrome-port" class="form-input" min="9222" max="9230" value="9222" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="input-bridge-port">
+                <span>Puerto Desktop Superbridge (Rango 9000..9005)</span>
+                <span style="color: var(--accent-purple);">Win32 REST</span>
+              </label>
+              <input type="number" id="input-bridge-port" class="form-input" min="9000" max="9005" value="9000" required />
+            </div>
+            <div style="background: hsla(220, 39%, 8%, 0.8); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted);">
+              💡 <strong>Reconexión en Caliente</strong>: Los cambios de puerto se aplican de inmediato en memoria y presets sin reiniciar Antigravity ni tumbar los navegadores personales del usuario.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn--primary">Guardar & Reconectar en Caliente</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container" aria-live="assertive"></div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -186,3 +186,52 @@ Erick definió el salto cualitativo de la Fase 2: memoria persistente de cada m�
 5. **Batería de Pruebas Unitarias Vitest**:
    - **40 tests pasados de 40 (100% éxito)** en 12 suites de prueba.
 
+---
+
+### Hito 4: Suite de 58+ Herramientas Nativas MCP, Terminal PTY/REPL, PyAutoGUI, Games Bridge y Enterprise Vault
+1. **Pilar 1: Código Quirúrgico y Toolchains (`CodeFileSystem`, `GitSuperpowers`, `RuntimeToolchain`)**:
+   - `code_view_file`, `code_write_file`, `code_edit_file` (reemplazo no contiguo con preservación de whitespace).
+   - `code_grep_search` con ripgrep integrado y `code_list_dir`.
+   - `git_ops` (status, diff, log, commit) y detección de toolchains (`uv`, `npm`, `cargo`, `docker`, `opencode`).
+2. **Pilar 2: Terminal PTY, Screen Buffer 2D y REPLs Persistentes (`InteractiveTerminalSession`, `PersistentReplEngine`, `CliAgentRunner`)**:
+   - Sesiones TTY interactivas con prompts regex, señales (`CTRL_C`, `EOF`, `ESCAPE`).
+   - Virtual Screen Buffer 80x24 para parsear TUIs de agentes CLI (OpenCode, Aider, Claude Code CLI).
+   - REPLs stateful en Node.js, Python y PowerShell preservando variables entre turnos.
+3. **Pilar 3: Windows PyAutoGUI, OpenCV y Games Superbridge (`PyAutoGuiEngine`, `GamesSuperbridge`)**:
+   - Movimientos Bezier con easing humano, drag-and-drop, scroll suave, template matching OpenCV (`locate_image`), inspección de píxeles (`pixel_color`).
+   - Captura rápida MSS (<15ms) con salvaguarda de escritorio virtual cloaked (Regla 18).
+   - Cliente Puerto 9000 y suite de parches binarios en memoria para GTA San Andreas Mixed (Vinewood NOP, NULL directshow, AddDamageAtomic NOP).
+4. **Pilar 4: Chrome Core V2 CDP & Screencast (`CdpNativeTools`, `ScreencastEngine`)**:
+   - Clics biomecánicos en 3 fases, tipeo estocástico, screencast live frame streaming, exportación a PDF, extracción semántica.
+5. **Pilar 5: B2B Web Automations (`B2bAutomationEngine`)**:
+   - WhatsApp Web con verificación obligatoria de doble check (`✓✓`).
+   - Automatización y scraping de Google Gemini Web y redes sociales.
+6. **Pilar 6: Enterprise Workflow y Asset Vault (`OutlookSuperpowers`, `OdooSuperpowers`, `AeraSystemBridge`, `AssetVaultManager`, `WorkflowArchiver`, `WorkflowDocSync`)**:
+   - Outlook Desktop COM respetando Reglas 12 y 13: `.Reply()` en hilo, prohibición de `.Save()` antes de `.Send()`, verificación de Outbox == 0.
+   - Odoo 18 ERP JSON-RPC autenticado (`search_read`, `partner`, `invoices`).
+   - AERA SYSTEM Bridge en puerto 3001.
+   - Bóveda de assets (`.hyperion/vault/`) y diario JSONL (`.hyperion/workflows/`) con sincronizador autónomo a `MASTER_PROMPT_WORKFLOW_AERA.md`.
+
+---
+
+### Hito 5: Trinity Mission Control Pilot UI (Web Dashboard Modular en Puerto 9100+)
+1. **Requerimiento del Usuario**:
+   > **Erick Ricaurte (Verbatim)**:
+   > *"mas tecnico mi bro y recuerda tambien buenas practicas de codigo, divs, organiza carpetas modulariza piloto ahi"*
+2. **Decisiones de Arquitectura y Modularización de Carpetas**:
+   - Se diseñó e implementó la arquitectura modular del Piloto en `src/ui/`:
+     - `src/ui/types/MissionControlTypes.ts`: Contratos DTO, eventos Socket.IO, telemetría y payloads tipados.
+     - `src/ui/controllers/`: `StreamController`, `PortsController`, `MacroController`, `VaultController`.
+     - `src/ui/services/`: `FramebufferStreamer`, `TelemetryBroadcaster`.
+     - `src/ui/MissionControlServer.ts`: Servidor Express + Socket.IO con ciclo de vida limpio y graceful shutdown.
+     - `src/ui/public/`:
+       - `index.html`: Estructura HTML5 semántica y jerarquía de `div`s con roles accesibles y maquetación glassmorphism dark cyber.
+       - `css/tokens.css`, `css/layout.css`, `css/components.css`, `css/modal.css`: Diseño con variables HSL, CSS Grid de 3 columnas responsivo, badges interactivos, terminal de logs en tiempo real.
+       - `js/state.js`, `js/socket-client.js`, `js/viewport-renderer.js`, `js/badge-interactor.js`, `js/tactical-hud.js`, `js/app.js`: Módulos ES6 desacoplados.
+3. **Poderes Expuestos en MCP y CLI**:
+   - Nuevas herramientas MCP: `omni_pilot_start`, `omni_pilot_status`, `omni_pilot_stop`.
+   - Soporte CLI directo: `node dist/index.js --ui` o `npm run pilot`.
+4. **Batería de Pruebas Vitest**:
+   - **69 tests pasados de 69 (100% éxito)** en 18 suites de prueba completas.
+
+

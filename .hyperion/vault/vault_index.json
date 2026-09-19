@@ -1,0 +1,85 @@
+{
+  "updatedAt": 1789779782924,
+  "assets": [
+    {
+      "id": "ast_e2339684",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_e2339684_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789779012409,
+      "updatedAt": 1789779012409
+    },
+    {
+      "id": "ast_7e0dc5b3",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_7e0dc5b3_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789779159975,
+      "updatedAt": 1789779159975
+    },
+    {
+      "id": "ast_3199f2cc",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_3199f2cc_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789779782923,
+      "updatedAt": 1789779782923
+    }
+  ],
+  "mailTemplates": [
+    {
+      "id": "netlife_cancellation",
+      "name": "Cancelación Oficial de Servicio Netlife",
+      "to": "evbravo@netlife.net.ec",
+      "cc": "mrosero@netlife.net.ec; cuentasvipuio@netlife.net.ec; EstevesRA@state.gov; msuarez@netlife.net.ec",
+      "subject": "Cancelar servicio Netlife [LOGIN]",
+      "body": "Estimados,\n\nFavor su ayuda cancelando el servicio de internet el dia de hoy [DD/MM/YYYY]:\n\n[LOGIN]\n[APELLIDO, NOMBRE DEL TITULAR]\n\nSaludos Cordiales,\n\nErick Ricaurte\nAERA Contabilidad",
+      "tags": [
+        "netlife",
+        "cancelacion",
+        "servicios",
+        "aera"
+      ]
+    },
+    {
+      "id": "voucher_notification",
+      "name": "Notificación de Comprobante de Pago AERA",
+      "to": "[DESTINATARIO]",
+      "cc": "EstevesRA@state.gov",
+      "subject": "Comprobante de Pago AERA - [REFERENCIA]",
+      "body": "Estimado(a),\n\nAdjunto remitimos el comprobante de pago correspondiente a [CONCEPTO].\n\nCualquier duda por favor hacérnosla saber.\n\nSaludos Cordiales,\n\nErick Ricaurte\nAERA Contabilidad",
+      "tags": [
+        "voucher",
+        "pago",
+        "contabilidad"
+      ]
+    }
+  ]
+}
