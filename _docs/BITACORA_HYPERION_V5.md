@@ -163,3 +163,26 @@ Erick definió el salto cualitativo de la Fase 2: memoria persistente de cada m�
 - **Problema**: Los entornos creados con `uv` son ligeros y por diseño no incluyen el módulo `pip` por defecto (`python -m pip` arrojaba error).
 - **Solución Dogmática**: Se utilizó la librería estándar de Python `importlib.metadata.distributions()`, permitiendo auditar e inventariar los 83 paquetes instalados de forma 100% nativa sin depender de la presencia de `pip`.
 
+### Hito 3: Fase 3 Implementada — Los 4 Motores de Superpoderes (40 de 40 Tests Pasados)
+1. **Superpoderes de Terminal (`TerminalEngine` & `ProcessManager`)**:
+   - Ejecución síncrona y asíncrona de shells (PowerShell, CMD, Bash) con timeouts y captura atómica de códigos de retorno.
+   - Manejo de demonios y tareas en segundo plano (`spawn`, `status`, `logs`, `input`, `kill`).
+   - Terminación de árboles de procesos (*process tree termination*) para evitar procesos zombies.
+2. **Superpoderes de Chrome Dev & Capa Manus V5 (`ManusOverlayEngine` & `CdpSuperpowers`)**:
+   - Capa Manus V5 Core Singleton (`window.__HY_MANUS_SINGLETON`) con autodestrucción estricta (`.destroy()`) previa y z-index `2147483647`.
+   - Paleta de 10 colores semánticos rotativos (botones rosa, inputs cian, checkboxes verde, links amarillo, selects púrpura, tabs naranja, iconos turquesa, alertas magenta, modales lima y genéricos blanco).
+   - Perforación recursiva de `shadowRoot` en Web Components modernos.
+   - Pipeline Anti-Autoengaño (`AntiSelfDeception`) con validación de 4 vectores de mutación tras espera táctica de 400-800ms.
+   - Cero popups de archivos (`DOM.setFileInputFiles`) y descargas desatendidas (`Page.setDownloadBehavior`).
+   - Manipulación de Cookies y LocalStorage.
+3. **Superpoderes de Windows Win32 (`Win32Superpowers`)**:
+   - Cliente HTTP a Puerto 9000 para gestión de ventanas (HWND, títulos, rects y estado *cloaked* en escritorios virtuales).
+   - Inyección física de hardware `SendInput` con scancodes DirectInput para juegos, emuladores y apps legacy.
+   - Portapapeles atómico y OCR en escritorio.
+4. **Superpoderes de Artemis Android (`ArtemisSuperpowers`)**:
+   - Extracción de árbol XML y bounds de elementos con UIAutomator2.
+   - Arquitectura "Dynamic-First, Coordinate-Fallback".
+   - Bypass de almacenamiento (`adb pull /sdcard/...`) e intercepción de códigos 2FA/SMS desde notificaciones.
+5. **Batería de Pruebas Unitarias Vitest**:
+   - **40 tests pasados de 40 (100% éxito)** en 12 suites de prueba.
+

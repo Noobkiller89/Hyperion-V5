@@ -79,6 +79,137 @@ Paso 4: Buscar si existe un botón táctico -> omni_button_list
 
 ---
 
+### 💻 Superpoderes de Terminal (Universal Shell & Background Daemons)
+
+#### `omni_terminal_exec`
+- **Descripción**: Ejecuta comandos síncronos o asíncronos en PowerShell 7, CMD o Bash con control de timeout y cwd.
+- **Input Schema**:
+  ```json
+  { "command": "git status", "shell": "powershell", "timeout_ms": 10000 }
+  ```
+
+#### `omni_terminal_spawn`
+- **Descripción**: Lanza un demonio o proceso en background y devuelve un `task_id` gestionable.
+- **Input Schema**:
+  ```json
+  { "command": "npm run dev", "cwd": "c:\\mi-proyecto" }
+  ```
+
+#### `omni_terminal_input`
+- **Descripción**: Envía texto a `stdin` de un proceso en ejecución.
+- **Input Schema**:
+  ```json
+  { "task_id": "task_123456", "input": "y" }
+  ```
+
+#### `omni_terminal_logs`
+- **Descripción**: Lee las últimas $N$ líneas de stdout/stderr del buffer circular en memoria.
+- **Input Schema**:
+  ```json
+  { "task_id": "task_123456", "lines": 50 }
+  ```
+
+#### `omni_terminal_kill`
+- **Descripción**: Termina limpiamente el árbol completo de procesos de una tarea sin dejar zombies.
+- **Input Schema**:
+  ```json
+  { "task_id": "task_123456" }
+  ```
+
+---
+
+### 🌐 Superpoderes de Chrome Dev (CDP V2 & Capa Manus V5)
+
+#### `omni_overlay_inject`
+- **Descripción**: Inyecta la Capa Manus V5 en la pestaña activa con 10 colores semánticos y bucle reactivo de 250ms.
+- **Input Schema**:
+  ```json
+  { "port": 9222 }
+  ```
+
+#### `omni_overlay_get`
+- **Descripción**: Devuelve la lista de badges `[sid]` con coordenadas físicas y relativas normalizadas ($0..1$).
+- **Input**: `{}`
+
+#### `omni_overlay_clear`
+- **Descripción**: Desmonta y destruye la Capa Manus del navegador liberando memoria.
+- **Input**: `{}`
+
+#### `omni_verify_mutation`
+- **Descripción**: Validador Anti-Autoengaño: Compara estado pre/post acción y alerta si la interfaz no mutó.
+- **Input Schema**:
+  ```json
+  { "pre_state": { ... }, "post_state": { ... } }
+  ```
+
+#### `omni_chrome_storage_get`
+- **Descripción**: Extrae cookies y LocalStorage de la sesión activa de Chrome.
+- **Input**: `{}`
+
+---
+
+### 🖥️ Superpoderes de Windows (Win32 Bridge Puerto 9000)
+
+#### `omni_windows_list`
+- **Descripción**: Lista ventanas con HWND, rects y estado *cloaked* en escritorios virtuales (Regla 18).
+- **Input**: `{}`
+
+#### `omni_windows_focus`
+- **Descripción**: Trae al frente y enfoca una ventana nativa por HWND.
+- **Input Schema**:
+  ```json
+  { "hwnd": 65824 }
+  ```
+
+#### `omni_windows_press`
+- **Descripción**: Inyecta scancodes de hardware DirectInput (`SendInput`) para juegos, emuladores y apps legacy.
+- **Input Schema**:
+  ```json
+  { "key": "Enter", "modifiers": ["ctrl"] }
+  ```
+
+#### `omni_windows_clipboard`
+- **Descripción**: Lee o escribe de forma atómica en el portapapeles de Windows.
+- **Input Schema**:
+  ```json
+  { "text": "Texto a copiar (opcional, si se omite lee el portapapeles)" }
+  ```
+
+#### `omni_switch_desktop`
+- **Descripción**: Conmuta limpiamente entre escritorios virtuales de Windows sin matar aplicaciones.
+- **Input Schema**:
+  ```json
+  { "desktop_id": 1 }
+  ```
+
+---
+
+### 📱 Superpoderes de Artemis (Android Mobile)
+
+#### `omni_mobile_dump_ui`
+- **Descripción**: Extrae el árbol XML completo y calcula bounds interactuables con UIAutomator2.
+- **Input**: `{}`
+
+#### `omni_mobile_click`
+- **Descripción**: Toca un elemento por resource-id o texto con fallback automático a coordenadas.
+- **Input Schema**:
+  ```json
+  { "resource_id": "com.whatsapp:id/send", "text": "Enviar", "x": 540, "y": 960 }
+  ```
+
+#### `omni_mobile_pull_file`
+- **Descripción**: Extrae archivos directo desde `/sdcard/` hacia la PC del host.
+- **Input Schema**:
+  ```json
+  { "device_path": "/sdcard/Download/recibo.pdf", "local_path": "c:\\recibos\\recibo.pdf" }
+  ```
+
+#### `omni_mobile_get_otp`
+- **Descripción**: Lee y extrae el último código SMS / 2FA recibido desde las notificaciones del sistema.
+- **Input**: `{}`
+
+---
+
 ### 🔘 Filosofía Push-Button (Macros Deterministas)
 
 #### `omni_button_press`
