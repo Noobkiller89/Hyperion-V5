@@ -1,35 +1,35 @@
 # 🚀 HYPERION V5: PLAN DE IMPLEMENTACIÓN MAESTRO DEFINITIVO — FASE 4 (SUPREMA)
-## Suite Universal: Control PyAutoGUI & Visión Windows, Puente de Superpoderes (P9000), Chrome Core V2 (Hyperion Legacy + 25+ CDP), Terminal Coding (OpenCode / Aider / REPLs) y B2B Automation
+## Suite Universal: Control PyAutoGUI & Visión Windows, Puente de Superpoderes (P9000), Chrome Core V2 (Hyperion Legacy + 25+ CDP), Terminal Coding (OpenCode / Aider / REPLs), B2B Automation y Vectorización Semántica & Visión Foveada (SOM-V)
 
 ---
 
-## 🏛️ 1. Visión y Arquitectura de los 5 Pilares de Superpoderes
-Conforme a tu directiva de no dejar nada fuera y dotar a **Hyperion V5** de todas las herramientas históricas de **Hyperion Legacy**, el **Puente de Superpoderes**, controles avanzados de **PyAutoGUI & Visión de Escritorio en Windows**, y los superpoderes de **Terminal para agentes CLI como OpenCode y Aider**, la **Fase 4** se estructura en **5 Pilares Maestros**:
+## 🏛️ 1. Visión y Arquitectura de los 6 Pilares de Superpoderes
+Conforme a tu directiva de no dejar nada fuera y dotar a **Hyperion V5** de todas las herramientas históricas de **Hyperion Legacy**, el **Puente de Superpoderes**, controles avanzados de **PyAutoGUI & Visión de Escritorio en Windows**, los superpoderes de **Terminal para agentes CLI como OpenCode y Aider**, y la **Vectorización Semántica & Visión Foveada (SOM-V)** para lectura nítida de interfaces sin pérdida de fuentes pequeñas y ahorro de >70% de tokens, la **Fase 4** se estructura en **6 Pilares Maestros**:
 
 ```
-                               ┌──────────────────────────────────────────────────────────┐
-                               │           HYPERION V5 — ARQUITECTURA FASE 4              │
-                               └────────────────────────────┬─────────────────────────────┘
-                                                            │
-         ┌───────────────────────────┬──────────────────────┼─────────────────────────────┬───────────────────────────┐
-         ▼                           ▼                      ▼                             ▼                           ▼
-┌──────────────────┐       ┌──────────────────┐   ┌───────────────────┐         ┌──────────────────┐        ┌──────────────────┐
-│  PILAR 1: CÓDIGO │       │ PILAR 2: TERMINAL│   │  PILAR 3: WINDOWS │         │ PILAR 4: CHROME  │        │   PILAR 5: B2B   │
-│  & AGENTES CLI   │       │ PTY, REPL & TUIS │   │ PYAUTOGUI & PUENTE│         │ CORE V2 + LEGACY │        │   WEB AUTOMATION │
-├──────────────────┤       ├──────────────────┤   ├───────────────────┤         ├──────────────────┤        ├──────────────────┤
-│• File System API │       │• PTY/TTY Session │   │• Smooth Mouse     │         │• 3-Phase Click   │        │• WhatsApp Web    │
-│  (view, edit,    │       │• ANSI Stripper   │   │  (Bezier curves)  │         │• Zero-Popup Files│        │  (aserto ✓✓)     │
-│   grep, diff)    │       │• sendAndWait     │   │• Clicks & Drags   │         │• Live Screencast │        │• Gmail Web       │
-│• Git Superpowers │       │• Signals (Ctrl+C)│   │• Locate Template  │         │  (vision-start)  │        │  (cero retenidos)│
-│• Toolchains (uv, │       │• 2D Screen Buffer│   │  (OpenCV vision)  │         │• Dynamic Manus   │        │• Google Gemini   │
-│  npm, pip, cargo)│       │• Persistent REPL │   │• DirectInput Keys │         │  (overlay loop)  │        │  (scraping IA)   │
-│• OpenCode Runner │       │• OpenCode Runner │   │• Virtual Desktops │         │• 25+ Tools CDP   │        │• TikTok / FB / IG│
-└──────────────────┘       └──────────────────┘   └───────────────────┘         └──────────────────┘        └──────────────────┘
+                                ┌────────────────────────────────────────────────────────────────────────┐
+                                │                  HYPERION V5 — ARQUITECTURA FASE 4                     │
+                                └───────────────────────────────────┬────────────────────────────────────┘
+                                                                    │
+          ┌───────────────────┬───────────────────┬─────────────────┴───┬───────────────────┬───────────────────┐
+          ▼                   ▼                   ▼                     ▼                   ▼                   ▼
+ ┌──────────────────┐┌──────────────────┐┌───────────────────┐ ┌──────────────────┐┌──────────────────┐┌──────────────────┐
+ │  PILAR 1: CÓDIGO ││ PILAR 2: TERMINAL││  PILAR 3: WINDOWS │ │ PILAR 4: CHROME  ││   PILAR 5: B2B   ││PILAR 6: VECTOR   │
+ │  & AGENTES CLI   ││ PTY, REPL & TUIS ││ PYAUTOGUI & PUENTE│ │ CORE V2 + LEGACY ││  WEB AUTOMATION  ││VISION & FOVEATED │
+ ├──────────────────┤├──────────────────┤├───────────────────┤ ├──────────────────┤├──────────────────┤├──────────────────┤
+ │• File System API ││• PTY/TTY Session ││• Smooth Mouse     │ │• 3-Phase Click   ││• WhatsApp Web    ││• SOM-V Tree      │
+ │  (view, edit,    ││• ANSI Stripper   ││  (Bezier curves)  │ │• Zero-Popup Files││  (aserto ✓✓)     ││  (DOM + Win32)   │
+ │   grep, diff)    ││• sendAndWait     ││• Clicks & Drags   │ │• Live Screencast ││• Gmail Web       ││• SVG Wireframes  │
+ │• Git Superpowers ││• Signals (Ctrl+C)││• Locate Template  │ │  (vision-start)  ││  (cero retenidos)││  (<18KB crisp)   │
+ │• Toolchains (uv, ││• 2D Screen Buffer││  (OpenCV vision)  │ │• Dynamic Manus   ││• Google Gemini   ││• Macro Overview  │
+ │  npm, pip, cargo)││• Persistent REPL ││• DirectInput Keys │ │  (overlay loop)  ││  (scraping IA)   ││  (512px thumb)   │
+ │• OpenCode Runner ││• OpenCode Runner ││• Virtual Desktops │ │• 25+ Tools CDP   ││• TikTok / FB / IG││• Micro RoI Crop  │
+ └──────────────────┘└──────────────────┘└───────────────────┘ └──────────────────┘└──────────────────┘└──────────────────┘
 ```
 
 ---
 
-## 🏗️ 2. Desglose Arquitectónico de Ficheros a Crear
+## 🏗️ 2. Desglose Arquitectónico de Ficheros
 
 ```text
 c:\Hyperion V5\
@@ -63,11 +63,20 @@ c:\Hyperion V5\
 │   │   ├── b2b/                          # PILAR 5: AUTOMATIZACIONES ESPECIALIZADAS B2B
 │   │   │   └── B2bAutomationEngine.ts    # WhatsApp Web (✓✓), Gmail (anti-retenidos), Gemini Web, TikTok, Instagram, Facebook
 │   │   └── CdpNativeTools.ts             # Fachada unificada con validación Zod
+│   ├── vision/                           # PILAR 6: VECTORIZACIÓN SEMÁNTICA Y VISIÓN FOVEADA (SOM-V)
+│   │   ├── types/VectorVisionTypes.ts    # Contratos DTO: VectorElement, SemanticVectorSnapshot, FoveatedCaptureResult
+│   │   ├── SvgWireframeGenerator.ts      # Generador de wireframe SVG crisp (<18KB, <text> nativo, badges [sid])
+│   │   ├── FoveatedVisionPipeline.ts     # Macro-Overview (512px) + Micro-Crop RoI 1:1 con sharp en memoria
+│   │   └── SemanticVectorVisionEngine.ts # Orquestador omni-superficie (Chrome DOM, Desktop Win32, Android Artemis)
+│   └── ui/
+│       └── controllers/
+│           └── VisionController.ts       # Endpoints REST: /api/vision/vector, /api/vision/svg, /api/vision/foveated
 ├── tests/
 │   ├── code_superpowers.test.ts          # Pruebas de edición de código, grep, git y toolchains
 │   ├── terminal_cli_superpowers.test.ts  # Pruebas de PTY interactivo, REPL persistente y buffer 2D
 │   ├── desktop_pyautogui.test.ts         # Pruebas de PyAutoGUI, template matching OpenCV y puente P9000
-│   └── cdp_native_tools.test.ts          # Pruebas de las herramientas CDP, zero-popup y screencast
+│   ├── cdp_native_tools.test.ts          # Pruebas de las herramientas CDP, zero-popup y screencast
+│   └── semantic_vector_vision.test.ts    # Pruebas de SOM-V, SVG wireframe y visión foveada (macro/micro)
 └── _docs/
     ├── implementation_plans/
     │   └── FASE_4_IMPLEMENTATION_PLAN.md # Este documento de planificación maestro
@@ -148,9 +157,14 @@ c:\Hyperion V5\
 57. `b2b_instagram_post`: Publicación de Reels y Posts con hashtags y descripción adaptada.
 58. `b2b_tiktok_post`: Subida en TikTok Studio con bypass de privacidad y descripción optimizada.
 
+### 👁️ PILAR 6: Vectorización Semántica & Visión Foveada SOM-V (3 Herramientas)
+59. `vision_capture_vectorized`: Extracción semántica multi-superficie (Chrome DOM, Desktop Win32 UIAutomation, Android Artemis) que transforma la pantalla en una matriz estructurada de controles y textos computables (`VectorElement[]`), eliminando alucinaciones OCR y reduciendo el consumo de tokens en >70%.
+60. `vision_capture_svg`: Generación y exportación de wireframe vectorial SVG ultraligero (<18KB) donde cada tipografía se conserva como etiqueta `<text>` nativa nítida e interactiva con badges de la paleta Manus, legible por LLMs a cualquier resolución sin pérdida de calidad.
+61. `vision_capture_roi`: Visión foveada de doble canal (Macro-Overview de 512px para contexto global + Micro-Crop RoI 1:1 en píxeles reales sin compresión ni reescalado) para lectura infalible de números de cuentas, tablas contables y modales.
+
 ---
 
-## 🧪 4. Batería de Pruebas y Criterios de Aceptación (TEST-4.1 a TEST-4.10)
+## 🧪 4. Batería de Pruebas y Criterios de Aceptación (TEST-4.1 a TEST-4.13)
 
 1. **`TEST-4.1` (Code Superpowers & Git)**:
    - Lectura por rangos, edición search-and-replace atómica y ejecución de `git status`/`diff`.
@@ -171,7 +185,13 @@ c:\Hyperion V5\
 9. **`TEST-4.9` (Live Screencast & Overlays)**:
    - Inicio y parada de Screencast CDP emitiendo frames base64 válidos.
 10. **`TEST-4.10` (Integración MCP & Stdio Purity)**:
-   - Las 58 herramientas registradas y ejecutables a través de JSON-RPC sin emitir texto plano en `stdout`.
+    - Las 61 herramientas registradas y ejecutables a través de JSON-RPC sin emitir texto plano en `stdout`.
+11. **`TEST-4.11` (SVG Wireframe Syntax & Text Node Integrity)**:
+    - Verificación de serialización XML/SVG válida con presencia de etiquetas `<text>` reales, estilos tipográficos limpios y badges `[sid]`.
+12. **`TEST-4.12` (Foveated Vision Macro-Overview & Micro-Crop RoI 1:1)**:
+    - Generación en memoria con `sharp` de thumbnail macro (512px) y micro-crop RoI sin degradación ni pérdida de píxeles en sub-20ms.
+13. **`TEST-4.13` (Semantic Vector Tree SOM-V Multi-Surface Extraction)**:
+    - Extracción de árbol vectorial en Chrome y Win32 con cálculo de coordenadas normalizadas `(u, v, uw, vh)` y métrica de ahorro de tokens calculada (>70%).
 
 ---
 
@@ -179,5 +199,6 @@ c:\Hyperion V5\
 - **Stdio Purity (Ley 1)**: `stdout` 100% exclusivo para JSON-RPC. Toda traza va a `stderr`.
 - **Zero Taskkill (Ley 2)**: Prohibido matar procesos de Chrome del usuario.
 - **Respeto a Escritorios Virtuales (Ley 3)**: Ventanas cloaked `(-32000, -32000)` se manejan con `switch_desktop`.
-- **Anti-Autoengaño (Ley 5)**: Todo clic y envío verifica la mutación real del DOM o estado visual.
+- **Anti-Autoengaño (Ley 4)**: Todo clic y envío verifica la mutación real del DOM o estado visual.
+- **Economía de Tokens y Visión Foveada (Ley 6)**: Priorizar árboles vectoriales SOM-V y SVG antes de enviar bitmaps pesados. Usar micro-recortes RoI 1:1 para evitar alucinaciones en tipografías pequeñas.
 - **Sincronización de Documentación (Ley 7)**: Actualización obligatoria de Bitácora, Enciclopedia y Biblioteca técnica antes del push a GitHub.
