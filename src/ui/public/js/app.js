@@ -3,6 +3,11 @@ import { initSocketClient } from './socket-client.js';
 import { fetchSurfaceFrame } from './viewport-renderer.js';
 import { setupBadgeInteractor, showToast } from './badge-interactor.js';
 import { loadTacticalMacros, renderLogs } from './tactical-hud.js';
+import { setupTabs } from './tabs-controller.js';
+import { setupInteractiveTerminal } from './interactive-terminal.js';
+import { setupPlaybookStudio } from './playbook-studio.js';
+import { setupVaultAndJournal } from './vault-journal.js';
+import { setupCredentialsModal } from './credentials-modal.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Initialize State Subscriptions
@@ -18,6 +23,11 @@ document.addEventListener('DOMContentLoaded', () => {
   setupBadgeInteractor();
   loadTacticalMacros();
   setupSettingsModal();
+  setupTabs();
+  setupInteractiveTerminal();
+  setupPlaybookStudio();
+  setupVaultAndJournal();
+  setupCredentialsModal();
 
   // 4. Initial Frame Load & Polling Loop
   refreshAllViewports();

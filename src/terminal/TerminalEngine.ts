@@ -29,14 +29,12 @@ export class TerminalEngine {
     return TerminalEngine.instance;
   }
 
-  public resolveShell(preferred?: 'powershell' | 'cmd' | 'bash' | 'default'): string {
+  public resolveShell(preferred?: 'powershell' | 'cmd' | 'bash' | 'default'): string | undefined {
     if (process.platform === 'win32') {
       if (preferred === 'cmd') return 'cmd.exe';
-      if (preferred === 'bash') {
-        return 'bash.exe';
-      }
-      // Prefer powershell.exe or pwsh.exe
-      return 'powershell.exe';
+      if (preferred === 'bash') return 'bash.exe';
+      if (preferred === 'powershell') return 'powershell.exe';
+      return undefined;
     }
     return '/bin/bash';
   }

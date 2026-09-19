@@ -384,4 +384,30 @@ src/ui/
 3. **Manejo de Errores Defensivo**: Fallbacks visuales SVG cuando las superficies están offline, reconexión automática en WebSocket/Socket.IO y salvaguardas de timeouts en subprocesos.
 4. **Semántica de Maquetación**: Estructura limpia de contenedores `div` con BEM, diseño accesible y variables CSS centralizadas.
 
+---
+
+## 16. BÓVEDA DE CREDENCIALES DINÁMICAS Y ZERO-POPUP FILE INTERCEPTOR
+
+### A. Dynamic Credentials Vault (`DynamicCredentialManager.ts`)
+- **Cero Hardcoding**: Ninguna contraseña, llave API o token confidencial se almacena en archivos rastreados por Git.
+- **Cifrado AES-256-GCM**: La bóveda almacena secretos en formato binario cifrado en `.hyperion/vault/credentials.enc`.
+- **Carga Local Desacoplada**: Al inicializarse, lee `configs/credentials.local.json` si existe, registrando credenciales en memoria y cifrándolas.
+- **Aislamiento en `.gitignore`**: Exclusión estricta de `configs/credentials.local.json`, `*.local.json`, `*.secret.*` y `.hyperion/vault/`.
+- **Resolución en Tiempo de Ejecución**:
+  - `OdooSuperpowers`: Resuelve credenciales dinámicamente (`odoo:username`, `odoo:password`) o descubre la cookie `session_id` del Chrome activo vía CDP.
+  - `AeraSystemBridge`: Resuelve token de autenticación dinámico (`aera:api_token`).
+  - `OutlookSuperpowers`: Auto-descubre cuentas MAPI activas vía Python COM (`quito@aera.ec`).
+- **Enmascaramiento Visual**: La función `maskValue` formatea secretos como `Dy****6!` o `Su****45` para proteger la privacidad en logs y Mission Control.
+- **HUD Modal en Mission Control UI**: Permite al usuario consultar, ingresar o actualizar credenciales dinámicas en caliente sin reiniciar servicios ni tocar archivos.
+
+### B. Chrome Core V2 Zero-Popup FileInterceptor (`FileInterceptor.ts`)
+- **Problema de Automatización Tradicional**: Al hacer clic en un `<input type="file">`, el sistema operativo levanta un diálogo Win32 modal (`GetOpenFileNameW`) que bloquea el hilo del navegador y congela a los agentes autónomos.
+- **Solución Nativa CDP**: `FileInterceptor` activa `Page.setInterceptFileChooserDialog({ enabled: true })`.
+- **Flujo de Intercepción Asíncrona**:
+  1. La IA llama a `BrowserMediaTools.uploadFileZeroPopup(selector, [filePaths])`.
+  2. Si el diálogo del explorador se dispara, el evento `Page.fileChooserOpened` lo intercepta en el backend.
+  3. Hyperion inyecta la lista de archivos directamente en el nodo DOM mediante `DOM.setFileInputFiles({ files, backendNodeId })` sin mostrar interfaz gráfica en Windows.
+  4. Si no se abre diálogo modal, Hyperion resuelve el selector CSS y asigna los archivos directamente en el nodo de entrada.
+- **Compatibilidad Garantizada**: Funciona con subidas directas y drag-and-drop en Odoo 18, Gmail Web, Facebook Creator Studio, TikTok Studio e Instagram Web.
+
 

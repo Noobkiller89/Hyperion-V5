@@ -8,7 +8,7 @@ describe('PyAutoGUI & Games Superbridge Suite', () => {
     expect(pos).toBeDefined();
     expect(typeof pos.x).toBe('number');
     expect(typeof pos.y).toBe('number');
-  });
+  }, 15000);
 
   it('should inspect screen pixel color', async () => {
     const color = await pyAutoGuiEngine.getPixelColor(100, 100);

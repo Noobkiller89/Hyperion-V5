@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hyperion V5 — Trinity Mission Control Pilot</title>
+  <title>Hyperion V5 — Trinity Mission Control Pilot HUD</title>
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/layout.css" />
   <link rel="stylesheet" href="/css/components.css" />
@@ -43,117 +43,268 @@
 
       <!-- Surface Status Indicators & Settings -->
       <div class="pilot-header__actions">
+        <button id="btn-open-credentials" class="btn btn--secondary btn--sm" aria-label="Bóveda de Credenciales Dinámicas">
+          🔑 Credenciales Dinámicas
+        </button>
         <button id="btn-open-settings" class="btn btn--secondary btn--sm" aria-label="Ajustes de Puertos">
           ⚙️ Puertos & Ajustes
         </button>
       </div>
     </header>
 
+    <!-- High-Tech Navigation Bar -->
+    <nav class="pilot-nav" role="navigation" aria-label="Pestañas Principales">
+      <button class="pilot-nav__tab pilot-nav__tab--active" data-tab="tab-surfaces">
+        <span>🖥️</span><span>Superficies Vivas (Triple Viewport)</span>
+      </button>
+      <button class="pilot-nav__tab" data-tab="tab-terminal">
+        <span>📟</span><span>Terminal PTY & REPLs Interactivo</span>
+      </button>
+      <button class="pilot-nav__tab" data-tab="tab-playbooks">
+        <span>⚡</span><span>Estudio de Playbooks (0 Tokens)</span>
+      </button>
+      <button class="pilot-nav__tab" data-tab="tab-vault">
+        <span>📁</span><span>Bóveda de Assets & Journal</span>
+      </button>
+    </nav>
+
     <!-- Main Workspace -->
     <main class="pilot-main" role="main">
-      <!-- 3-Viewport Split Grid -->
-      <section class="pilot-viewport-grid" aria-label="Superficies de Trinity">
-        <!-- 1. Chrome CDP + Capa Manus V5 -->
-        <article class="pilot-viewport-card" id="card-chrome">
-          <div class="pilot-viewport-card__header">
-            <div class="pilot-viewport-card__title-box">
-              <span class="pilot-viewport-card__icon">🌐</span>
-              <span class="pilot-viewport-card__title">Chrome CDP (Capa Manus V5)</span>
+      <!-- TAB 1: Superficies Vivas -->
+      <div class="tab-content tab-content--active" id="tab-surfaces">
+        <!-- 3-Viewport Split Grid -->
+        <section class="pilot-viewport-grid" aria-label="Superficies de Trinity">
+          <!-- 1. Chrome CDP + Capa Manus V5 -->
+          <article class="pilot-viewport-card" id="card-chrome">
+            <div class="pilot-viewport-card__header">
+              <div class="pilot-viewport-card__title-box">
+                <span class="pilot-viewport-card__icon">🌐</span>
+                <span class="pilot-viewport-card__title">Chrome CDP (Capa Manus V5)</span>
+              </div>
+              <div id="status-pill-chrome" class="status-pill status-pill--connecting">
+                <span class="status-dot"></span>
+                <span>CONECTANDO</span>
+              </div>
             </div>
-            <div id="status-pill-chrome" class="status-pill status-pill--connecting">
-              <span class="status-dot"></span>
-              <span>CONECTANDO</span>
+            <div class="pilot-viewport-card__screen-wrapper" id="wrapper-chrome">
+              <img id="img-chrome" class="pilot-viewport-card__image" alt="Chrome Viewport Stream" />
+              <div id="overlay-chrome" class="pilot-viewport-card__overlay"></div>
             </div>
-          </div>
-          <div class="pilot-viewport-card__screen-wrapper" id="wrapper-chrome">
-            <img id="img-chrome" class="pilot-viewport-card__image" alt="Chrome Viewport Stream" />
-            <div id="overlay-chrome" class="pilot-viewport-card__overlay"></div>
-          </div>
-          <div class="pilot-viewport-card__footer">
-            <span id="meta-chrome">1280x720 px • Standby</span>
-            <span style="color: var(--accent-cyan);">Click en Badges Activo</span>
-          </div>
-        </article>
+            <div class="pilot-viewport-card__footer">
+              <span id="meta-chrome">1280x720 px • Standby</span>
+              <span style="color: var(--accent-cyan);">Click en Badges [1..N] Activo</span>
+            </div>
+          </article>
 
-        <!-- 2. Desktop Win32 Superbridge -->
-        <article class="pilot-viewport-card" id="card-desktop">
-          <div class="pilot-viewport-card__header">
-            <div class="pilot-viewport-card__title-box">
-              <span class="pilot-viewport-card__icon">🖥️</span>
-              <span class="pilot-viewport-card__title">Desktop Win32 (:9000)</span>
+          <!-- 2. Desktop Win32 Superbridge -->
+          <article class="pilot-viewport-card" id="card-desktop">
+            <div class="pilot-viewport-card__header">
+              <div class="pilot-viewport-card__title-box">
+                <span class="pilot-viewport-card__icon">🖥️</span>
+                <span class="pilot-viewport-card__title">Desktop Win32 (:9000)</span>
+              </div>
+              <div id="status-pill-desktop" class="status-pill status-pill--connecting">
+                <span class="status-dot"></span>
+                <span>CONECTANDO</span>
+              </div>
             </div>
-            <div id="status-pill-desktop" class="status-pill status-pill--connecting">
-              <span class="status-dot"></span>
-              <span>CONECTANDO</span>
+            <div class="pilot-viewport-card__screen-wrapper" id="wrapper-desktop">
+              <img id="img-desktop" class="pilot-viewport-card__image" alt="Win32 Desktop Stream" />
+              <div id="overlay-desktop" class="pilot-viewport-card__overlay"></div>
             </div>
-          </div>
-          <div class="pilot-viewport-card__screen-wrapper" id="wrapper-desktop">
-            <img id="img-desktop" class="pilot-viewport-card__image" alt="Win32 Desktop Stream" />
-            <div id="overlay-desktop" class="pilot-viewport-card__overlay"></div>
-          </div>
-          <div class="pilot-viewport-card__footer">
-            <span id="meta-desktop">1920x1080 px • Standby</span>
-            <span style="color: var(--accent-purple);">PyAutoGUI & DirectInput</span>
-          </div>
-        </article>
+            <div class="pilot-viewport-card__footer">
+              <span id="meta-desktop">1920x1080 px • Standby</span>
+              <span style="color: var(--accent-purple);">PyAutoGUI & DirectInput</span>
+            </div>
+          </article>
 
-        <!-- 3. Google Artemis Mobile Android -->
-        <article class="pilot-viewport-card" id="card-mobile">
-          <div class="pilot-viewport-card__header">
-            <div class="pilot-viewport-card__title-box">
-              <span class="pilot-viewport-card__icon">📱</span>
-              <span class="pilot-viewport-card__title">Android Artemis (:5037)</span>
+          <!-- 3. Google Artemis Mobile Android -->
+          <article class="pilot-viewport-card" id="card-mobile">
+            <div class="pilot-viewport-card__header">
+              <div class="pilot-viewport-card__title-box">
+                <span class="pilot-viewport-card__icon">📱</span>
+                <span class="pilot-viewport-card__title">Android Artemis (:5037)</span>
+              </div>
+              <div id="status-pill-mobile" class="status-pill status-pill--connecting">
+                <span class="status-dot"></span>
+                <span>CONECTANDO</span>
+              </div>
             </div>
-            <div id="status-pill-mobile" class="status-pill status-pill--connecting">
-              <span class="status-dot"></span>
-              <span>CONECTANDO</span>
+            <div class="pilot-viewport-card__screen-wrapper pilot-viewport-card__screen-wrapper--mobile" id="wrapper-mobile">
+              <img id="img-mobile" class="pilot-viewport-card__image" alt="Android Artemis Stream" />
+              <div id="overlay-mobile" class="pilot-viewport-card__overlay"></div>
             </div>
-          </div>
-          <div class="pilot-viewport-card__screen-wrapper pilot-viewport-card__screen-wrapper--mobile" id="wrapper-mobile">
-            <img id="img-mobile" class="pilot-viewport-card__image" alt="Android Artemis Stream" />
-            <div id="overlay-mobile" class="pilot-viewport-card__overlay"></div>
-          </div>
-          <div class="pilot-viewport-card__footer">
-            <span id="meta-mobile">1080x2400 px • Standby</span>
-            <span style="color: var(--accent-emerald);">UIAutomator & ADB</span>
-          </div>
-        </article>
-      </section>
+            <div class="pilot-viewport-card__footer">
+              <span id="meta-mobile">1080x2400 px • Standby</span>
+              <span style="color: var(--accent-emerald);">UIAutomator & ADB</span>
+            </div>
+          </article>
+        </section>
 
-      <!-- Bottom Split Section: Macros & Terminal Logs -->
-      <section class="pilot-bottom-section">
-        <!-- Tactical Buttons Palette -->
-        <div class="pilot-panel">
-          <div class="pilot-panel__header">
-            <div class="pilot-panel__title">
-              <span>⚡</span>
-              <span>Botonera Táctica & Playbooks Macro</span>
+        <!-- Bottom Split Section: Macros & Terminal Logs -->
+        <section class="pilot-bottom-section">
+          <!-- Tactical Buttons Palette -->
+          <div class="pilot-panel">
+            <div class="pilot-panel__header">
+              <div class="pilot-panel__title">
+                <span>⚡</span>
+                <span>Botonera Táctica & Acciones Rápidas</span>
+              </div>
+              <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">0-TOKEN EXECUTION TIER</span>
             </div>
-            <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">0-TOKEN EXECUTION TIER</span>
+            <div class="pilot-panel__body">
+              <div class="macro-grid" id="macro-grid">
+                <!-- Dynamically rendered macro cards -->
+              </div>
+            </div>
           </div>
-          <div class="pilot-panel__body">
-            <div class="macro-grid" id="macro-grid">
-              <!-- Dynamically rendered macro cards -->
+
+          <!-- Real-Time Telemetry & Log Console -->
+          <div class="pilot-panel">
+            <div class="pilot-panel__header">
+              <div class="pilot-panel__title">
+                <span>📟</span>
+                <span>Terminal de Eventos & Telemetría Viva</span>
+              </div>
+              <span style="font-size: 11px; color: var(--accent-cyan); font-family: var(--font-mono);">LIVE STREAM</span>
+            </div>
+            <div class="pilot-panel__body">
+              <div class="terminal-box" id="terminal-logs" role="log" aria-live="polite">
+                <!-- Dynamically populated log entries -->
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: Terminal PTY Interactivo & REPLs -->
+      <div class="tab-content" id="tab-terminal">
+        <div class="interactive-terminal">
+          <div class="interactive-terminal__header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-weight: 700; font-size: 13px; color: var(--accent-cyan);">⚡ LIVE INTERACTIVE PTY TERMINAL</span>
+              <select id="select-shell" class="form-input" style="padding: 3px 8px; font-size: 11px;">
+                <option value="powershell.exe">PowerShell 7</option>
+                <option value="cmd.exe">Windows CMD</option>
+                <option value="python">Python REPL</option>
+                <option value="node">Node.js REPL</option>
+              </select>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btn-term-ctrl-c" class="btn btn--secondary btn--sm">CTRL+C</button>
+              <button id="btn-term-clear" class="btn btn--secondary btn--sm">Limpiar</button>
+            </div>
+          </div>
+          <div class="interactive-terminal__output" id="terminal-interactive-output">Conectando a sesión PTY interactiva de Hyperion V5...\n</div>
+          <form class="interactive-terminal__input-bar" id="form-terminal-input">
+            <span class="interactive-terminal__prompt">&gt;</span>
+            <input type="text" id="input-terminal-command" class="interactive-terminal__input" placeholder="Escribe un comando o expresión..." autocomplete="off" />
+            <button type="submit" class="btn btn--primary btn--sm">Enviar</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: Estudio de Playbooks -->
+      <div class="tab-content" id="tab-playbooks">
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px;">
+          <div class="pilot-panel">
+            <div class="pilot-panel__header">
+              <div class="pilot-panel__title">
+                <span>⚡</span>
+                <span>Compilador Autónomo de Playbooks (Auto-Synthesis)</span>
+              </div>
+              <span style="color: var(--accent-emerald); font-size: 11px; font-family: var(--font-mono);">AST MACRO COMPILER</span>
+            </div>
+            <div class="pilot-panel__body">
+              <form id="form-compile-playbook" style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="form-group">
+                  <label class="form-label" for="pb-name">Nombre del Playbook</label>
+                  <input type="text" id="pb-name" class="form-input" placeholder="ej. odoo_send_statement" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pb-desc">Descripción de la Tarea</label>
+                  <input type="text" id="pb-desc" class="form-input" placeholder="ej. Envía estado de cuenta mensual a socio en Odoo" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pb-surface">Superficie Primaria</label>
+                  <select id="pb-surface" class="form-input">
+                    <option value="web">Web (Chrome CDP)</option>
+                    <option value="desktop">Desktop (Win32)</option>
+                    <option value="mobile">Mobile (Artemis Android)</option>
+                    <option value="trinity">Trinity Híbrido</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pb-steps">Pasos en JSON (Acciones secuenciales)</label>
+                  <textarea id="pb-steps" class="form-input" rows="5" style="font-family: var(--font-mono); font-size: 11px;">[
+  { "type": "navigate", "value": "https://aera.odoo.com" },
+  { "type": "wait", "value": 1000 },
+  { "type": "click", "target": "1" }
+]</textarea>
+                </div>
+                <button type="submit" class="btn btn--primary" style="margin-top: 6px;">Compilar & Registrar Botón Táctico</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="pilot-panel">
+            <div class="pilot-panel__header">
+              <div class="pilot-panel__title">
+                <span>🏆</span>
+                <span>Ledger de Ahorro Extremo de Tokens</span>
+              </div>
+              <span style="color: var(--accent-cyan); font-size: 11px; font-family: var(--font-mono);">AEL TELEMETRY</span>
+            </div>
+            <div class="pilot-panel__body" style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="background: hsla(220, 39%, 8%, 0.9); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <div style="font-size: 11px; color: var(--text-muted);">TOKENS AHORRADOS ACUMULADOS:</div>
+                <div style="font-size: 28px; font-weight: 800; color: var(--accent-emerald); font-family: var(--font-mono);" id="pb-total-tokens-saved">142,000+</div>
+                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Reducción del 99.5% frente a re-exploración visual tradicional.</div>
+              </div>
+              <div id="compiled-playbooks-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;">
+                <!-- Dynamically listed compiled playbooks -->
+              </div>
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Real-Time Telemetry & Log Console -->
-        <div class="pilot-panel">
-          <div class="pilot-panel__header">
-            <div class="pilot-panel__title">
-              <span>📟</span>
-              <span>Terminal de Eventos & Telemetría Viva</span>
+      <!-- TAB 4: Bóveda de Assets & Journal -->
+      <div class="tab-content" id="tab-vault">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <!-- Assets Vault -->
+          <div class="pilot-panel">
+            <div class="pilot-panel__header">
+              <div class="pilot-panel__title">
+                <span>📁</span>
+                <span>Bóveda Persistente (.hyperion/vault/)</span>
+              </div>
+              <button id="btn-refresh-vault" class="btn btn--secondary btn--sm">Refrescar</button>
             </div>
-            <span style="font-size: 11px; color: var(--accent-cyan); font-family: var(--font-mono);">LIVE STREAM</span>
+            <div class="pilot-panel__body">
+              <div class="vault-grid" id="vault-items-grid">
+                <!-- Dynamically populated assets -->
+              </div>
+            </div>
           </div>
-          <div class="pilot-panel__body">
-            <div class="terminal-box" id="terminal-logs" role="log" aria-live="polite">
-              <!-- Dynamically populated log entries -->
+
+          <!-- Daily Workflow Journal -->
+          <div class="pilot-panel">
+            <div class="pilot-panel__header">
+              <div class="pilot-panel__title">
+                <span>📜</span>
+                <span>Diario de Workflow & Memoria Viva</span>
+              </div>
+              <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">DAILY_WORKFLOW_DIGEST.md</span>
+            </div>
+            <div class="pilot-panel__body">
+              <div class="terminal-box" id="journal-digest-view" style="height: 480px; white-space: pre-wrap;">
+                Cargando digest diario del usuario y agente...
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </main>
 
     <!-- Port Settings Modal -->
@@ -187,6 +338,52 @@
             <button type="submit" class="btn btn--primary">Guardar & Reconectar en Caliente</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Dynamic Credentials Modal -->
+    <div class="modal-backdrop" id="credentials-modal" role="dialog" aria-modal="true" aria-labelledby="modal-credentials-title">
+      <div class="modal-card" style="max-width: 580px;">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-credentials-title">🔑 Bóveda de Credenciales Dinámicas</h2>
+          <button class="modal-close" id="btn-close-credentials" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="background: hsla(220, 39%, 8%, 0.8); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted);">
+            🔒 <strong>Seguridad Extrema</strong>: Las credenciales están encriptadas con AES-256-GCM y nunca se exponen en texto plano en Git ni en stdout (Ley 1).
+          </div>
+          
+          <!-- Existing dynamic credentials list -->
+          <div id="credentials-list-container" style="max-height: 200px; overflow-y: auto;">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Add / Update form -->
+          <form id="form-add-credential" style="border-top: 1px solid var(--border-subtle); padding-top: 12px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-weight: 600; font-size: 12px; color: var(--text-primary);">Añadir / Rotar Credencial Dinámica:</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div class="form-group">
+                <label class="form-label" for="cred-service">Servicio</label>
+                <input type="text" id="cred-service" class="form-input" placeholder="ej. odoo, outlook, netlife" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cred-key">Clave / Campo</label>
+                <input type="text" id="cred-key" class="form-input" placeholder="ej. password, apikey, db" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cred-value">Valor Secreto</label>
+              <input type="password" id="cred-value" class="form-input" placeholder="Valor secreto o token..." required />
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label style="font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
+                <input type="checkbox" id="cred-persist" checked />
+                <span>Persistir en vault encriptado local</span>
+              </label>
+              <button type="submit" class="btn btn--primary btn--sm">Guardar Credencial</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
 

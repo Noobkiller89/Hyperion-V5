@@ -182,4 +182,32 @@ export class MacroController {
       res.status(500).json({ error: err.message });
     }
   }
+
+  public static async compilePlaybook(req: Request, res: Response): Promise<void> {
+    const { name, description, surface, steps } = req.body;
+    try {
+      const { playbookSynthesizer } = await import('../../core/PlaybookSynthesizer.js');
+      const parsedSteps = typeof steps === 'string' ? JSON.parse(steps) : steps;
+      const result = await playbookSynthesizer.compilePlaybook({
+        name,
+        description,
+        surface,
+        steps: parsedSteps,
+      });
+      res.json(result);
+    } catch (err: any) {
+      logger.error('MACRO_CONTROLLER', `Playbook synthesis failed: ${err.message}`);
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  public static async listPlaybooks(_req: Request, res: Response): Promise<void> {
+    try {
+      const { playbookSynthesizer } = await import('../../core/PlaybookSynthesizer.js');
+      const playbooks = playbookSynthesizer.listPlaybooks();
+      res.json({ success: true, playbooks });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  }
 }

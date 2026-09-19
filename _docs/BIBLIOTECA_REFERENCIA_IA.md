@@ -334,3 +334,27 @@ Cualquier IA o usuario puede invocar directamente estos scripts pre-fabricados p
 - **`sync_repo.ps1 -Message "..."`**:
   Sincroniza limpiamente cambios locales con GitHub.
 
+---
+
+## 🔐 6. HERRAMIENTAS DE FASE 4 Y GESTIÓN DINÁMICA DE SECRETOS
+
+### Herramientas MCP Nuevas:
+
+#### `desktop_vision_locate_all`
+- **Descripción**: Localiza todas las ocurrencias de una imagen plantilla en pantalla mediante OpenCV y MSS con umbral de confianza y supresión de no máximos.
+- **Input**: `{ "template_path": "assets/templates/boton_ok.png", "confidence": 0.85 }`
+- **Retorno**: `[ { "x": 640, "y": 480, "width": 80, "height": 32, "confidence": 0.94 } ]`
+
+#### `desktop_bridge_call`
+- **Descripción**: Invoca directamente un endpoint REST en el puente Win32 de bajo nivel en puerto 9000 con fallback transparente a PyAutoGUI.
+- **Input**: `{ "action": "focus", "params": { "hwnd": 131248 } }`
+
+#### `b2b_gmail_send`
+- **Descripción**: Envía correos a través de la interfaz web de Gmail utilizando Playwright en primer plano según Regla Dogmática 15 (fallback cuando Outlook Desktop está fuera de servicio), garantizando cero colas en Outbox.
+- **Input**: `{ "to": "cliente@example.com", "subject": "Comprobante", "body": "Estimado socio...", "attachments": ["assets/vouchers/v1.pdf"] }`
+
+#### `omni_credential_get` & `omni_credential_set`
+- **Descripción**: Consulta o actualiza credenciales dinámicas en la bóveda cifrada AES-256 sin escribir secretos en texto plano en archivos de repositorio.
+- **Set Input**: `{ "service": "odoo", "key": "password", "value": "SecretPass123!" }`
+- **Get Input**: `{ "service": "odoo", "key": "password" }` -> Retorna valor enmascarado `Se****3!` para logs o el secreto desencriptado en memoria para las herramientas internas.
+

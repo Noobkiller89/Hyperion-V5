@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { logger } from '../core/Logger.js';
+import { dynamicCredentialManager } from '../core/DynamicCredentialManager.js';
 
 export interface OdooAuthCredentials {
   url?: string;
@@ -13,7 +14,7 @@ export class OdooSuperpowers {
   private url = 'https://aera.odoo.com';
   private db = 'aera-18-0-19532908';
   private username = 'quito@aera.ec';
-  private password = 'process.env.ODOO_PASSWORD || ""';
+  private password = '';
   private uid: number | null = null;
 
   public static getInstance(): OdooSuperpowers {
@@ -50,17 +51,27 @@ export class OdooSuperpowers {
     return res.data?.result;
   }
 
+  private getAuth(): { url: string; db: string; username: string; password: string } {
+    return {
+      url: dynamicCredentialManager.getCredential('odoo', 'url', this.url) || this.url,
+      db: dynamicCredentialManager.getCredential('odoo', 'db', this.db) || this.db,
+      username: dynamicCredentialManager.getCredential('odoo', 'username', this.username) || this.username,
+      password: dynamicCredentialManager.getCredential('odoo', 'password', this.password) || this.password,
+    };
+  }
+
   public async authenticate(): Promise<number> {
     if (this.uid) return this.uid;
-    logger.info('ODOO', `Authenticating against ${this.url} (${this.db}) as ${this.username}`);
+    const auth = this.getAuth();
+    logger.info('ODOO', `Authenticating against ${auth.url} (${auth.db}) as ${auth.username}`);
     const uid = await this.jsonRpc('/jsonrpc', 'call', {
       service: 'common',
       method: 'authenticate',
-      args: [this.db, this.username, this.password, {}],
+      args: [auth.db, auth.username, auth.password, {}],
     });
 
     if (!uid) {
-      throw new Error(`Authentication failed for ${this.username} on database ${this.db}`);
+      throw new Error(`Authentication failed for ${auth.username} on database ${auth.db}`);
     }
     this.uid = uid;
     logger.info('ODOO', `Successfully authenticated with Odoo (UID: ${this.uid})`);
@@ -69,10 +80,11 @@ export class OdooSuperpowers {
 
   public async executeKw(model: string, method: string, args: any[] = [], kwargs: any = {}): Promise<any> {
     const uid = await this.authenticate();
+    const auth = this.getAuth();
     return this.jsonRpc('/jsonrpc', 'call', {
       service: 'object',
       method: 'execute_kw',
-      args: [this.db, uid, this.password, model, method, args, kwargs],
+      args: [auth.db, uid, auth.password, model, method, args, kwargs],
     });
   }
 
@@ -109,6 +121,32 @@ export class OdooSuperpowers {
     } catch {
       return { server_version: '18.0-saas' };
     }
+  }
+
+  /**
+   * Dynamically discovers live session_id cookie and user details from active Chrome CDP instance.
+   */
+  public async discoverSessionFromBrowser(): Promise<{ discovered: boolean; sessionId?: string; url: string; username: string }> {
+    try {
+      const { cdpNativeTools } = await import('../browser/CdpNativeTools.js');
+      const cookies = await cdpNativeTools.getCookies(['https://aera.odoo.com']);
+      const sessionCookie = cookies?.find((c: any) => c.name === 'session_id');
+
+      if (sessionCookie && sessionCookie.value) {
+        logger.info('ODOO', `Discovered live Odoo session_id from Chrome CDP (${sessionCookie.value.slice(0, 8)}...)`);
+        dynamicCredentialManager.setCredential('odoo', 'session_id', sessionCookie.value, true, 'Auto-discovered from Chrome CDP');
+        return {
+          discovered: true,
+          sessionId: sessionCookie.value,
+          url: this.url,
+          username: this.username,
+        };
+      }
+    } catch (err: any) {
+      logger.warn('ODOO', `Session auto-discovery from Chrome failed: ${err.message}`);
+    }
+
+    return { discovered: false, url: this.url, username: this.username };
   }
 }
 

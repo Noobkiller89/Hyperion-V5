@@ -11,6 +11,13 @@ build/
 .env
 .env.*
 !.env.example
+*.secret.*
+*.local.json
+credentials.json
+credentials.local.json
+configs/credentials.local.json
+configs/*.secret.json
+.hyperion/vault/
 
 # Python virtualenvs and caches
 __pycache__/
@@ -23,6 +30,8 @@ py_bridge/
 # Hyperion Isolated Profiles and Runtime Logs
 .hyperion/profiles/
 .hyperion/runtime/
+.hyperion/learned_skills/playbooks/test_*
+.hyperion/learned_skills/telemetry/
 *.log
 CrashDumps/
 recordings/
