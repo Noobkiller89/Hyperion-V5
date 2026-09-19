@@ -13,6 +13,7 @@ import { aeraSystemBridge } from '../enterprise/AeraSystemBridge.js';
 import { assetVaultManager } from '../workflow/AssetVaultManager.js';
 import { workflowArchiver } from '../workflow/WorkflowArchiver.js';
 import { workflowDocSync } from '../workflow/WorkflowDocSync.js';
+import { semanticVectorVisionEngine } from '../vision/SemanticVectorVisionEngine.js';
 
 export const PHASE4_TOOLS: any[] = [
   // --- PILAR 1: CÓDIGO Y GIT ---
@@ -903,6 +904,48 @@ export const PHASE4_TOOLS: any[] = [
     description: 'Lists all available dynamic credentials across services with values safely masked.',
     inputSchema: { type: 'object', properties: {} },
   },
+  {
+    name: 'vision_capture_vectorized',
+    description: 'Captures a set-of-mark semantic vector snapshot (SOM-V) across Chrome, Win32 Desktop, or Android, converting controls to structured VectorElements with token economy calculation.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        surface: { type: 'string', enum: ['chrome', 'desktop', 'android'], default: 'chrome' },
+        includeFoveatedThumbnail: { type: 'boolean', default: true },
+      },
+    },
+  },
+  {
+    name: 'vision_capture_svg',
+    description: 'Generates and exports an ultra-lightweight (<18KB) crisp SVG wireframe where texts are preserved as native <text> nodes and elements carry Manus badges, readable at any resolution.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        surface: { type: 'string', enum: ['chrome', 'desktop', 'android'], default: 'chrome' },
+      },
+    },
+  },
+  {
+    name: 'vision_capture_roi',
+    description: 'Dual-channel foveated vision capture: generates macro-overview thumbnail (512px) plus a 1:1 pixel-perfect lossless micro-crop of the specified Region of Interest (RoI).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        surface: { type: 'string', enum: ['chrome', 'desktop', 'android'], default: 'chrome' },
+        roi: {
+          type: 'object',
+          properties: {
+            x: { type: 'number' },
+            y: { type: 'number' },
+            width: { type: 'number' },
+            height: { type: 'number' },
+          },
+          required: ['x', 'y', 'width', 'height'],
+        },
+      },
+      required: ['roi'],
+    },
+  },
 ];
 
 export async function handlePhase4ToolCall(name: string, args: any): Promise<any> {
@@ -1143,6 +1186,20 @@ export async function handlePhase4ToolCall(name: string, args: any): Promise<any
     case 'omni_credential_list': {
       const { dynamicCredentialManager } = await import('../core/DynamicCredentialManager.js');
       return { credentials: dynamicCredentialManager.listMaskedCredentials() };
+    }
+
+    // --- PILAR 6: VECTORIZACIÓN SEMÁNTICA Y VISIÓN FOVEADA (SOM-V) ---
+    case 'vision_capture_vectorized': {
+      const { semanticVectorVisionEngine } = await import('../vision/SemanticVectorVisionEngine.js');
+      return semanticVectorVisionEngine.captureVectorized(args.surface || 'chrome', args.includeFoveatedThumbnail ?? true);
+    }
+    case 'vision_capture_svg': {
+      const { semanticVectorVisionEngine } = await import('../vision/SemanticVectorVisionEngine.js');
+      return semanticVectorVisionEngine.exportSvg(args.surface || 'chrome');
+    }
+    case 'vision_capture_roi': {
+      const { semanticVectorVisionEngine } = await import('../vision/SemanticVectorVisionEngine.js');
+      return semanticVectorVisionEngine.captureFoveated(args.surface || 'chrome', args.roi);
     }
 
     default:
