@@ -282,3 +282,37 @@ Hyperion V5 elimina los turnos de preguntas y diagnósticos ciegos mediante el e
 | **Desktop** | Enfocar Ventana | `SetForegroundWindow` Win32 | `SwitchToThisWindow` con bypass cloaked | Conmutación forzada de escritorio virtual |
 | **Mobile** | Tocar Botón | XML UIAutomator por `resource-id` | OCR Text Bounding Box | Toque físico por coordenadas de pantalla |
 | **Universal** | Ejecutar Tarea | Playbook compilado (`omni_button_press`) | Reparación Delta con Capa Manus | Exploración asistida paso a paso |
+
+---
+
+## 12. LOS 4 GRANDES MOTORES DE SUPERPODERES
+
+### 💻 Motor A: Superpoderes de Terminal (`src/terminal/`)
+- **Ejecución Universal Multi-Shell**: Ejecución controlada en PowerShell 7, CMD y Bash con timeouts estrictos y captura de `exitCode`, `stdout` y `stderr`.
+- **Gestor de Procesos en Segundo Plano (`ProcessManager`)**:
+  - Desacoplamiento de procesos (`spawnBackgroundProcess`) para dev servers, watchers y túneles.
+  - Inyección interactiva por `stdin` (`sendProcessInput`).
+  - Buffer circular de logs en memoria para auditoría sin bloqueos (`getProcessLogs`).
+  - Terminación atómica del árbol de procesos (`taskkill /pid ... /T /F` en Windows) garantizando cero procesos huérfanos.
+
+### 🌐 Motor B: Superpoderes de Chrome Dev CDP (`src/browser/` & `src/overlay/`)
+- **Capa Manus V5**: Inyección en runtime evaluada vía CDP con patrón Singleton estricto (`window.__HY_MANUS_SINGLETON`), 10 colores semánticos y repintado dinámico a 250ms.
+- **Perforación Recursiva de Shadow DOM**: Búsqueda en profundidad a través de `element.shadowRoot` para componentes Web (Lit, Polymer, Odoo Owl).
+- **Pipeline Anti-Autoengaño**: Verificación de mutación de 4 vectores (URL, SIDs, toasts/modales y delta pHash) tras espera reactiva de 400-800ms.
+- **Cero Popups de Subida y Descarga**: Intercepción nativa de `Page.setInterceptFileChooserDialog` e inyección de archivos por `DOM.setFileInputFiles`.
+- **Inspección de Tráfico y Almacenamiento**: Lectura y escritura de Cookies y LocalStorage en caliente.
+
+### 🖥️ Motor C: Superpoderes de Windows Win32 (`src/desktop/`)
+- **Win32 Bridge en Puerto 9000 Dinámico**:
+  - Control de ventanas con detección de `DWMWA_CLOAKED` y coordenadas virtuales negativas `(-32000, -32000)` para respeto de escritorios virtuales (Regla 18).
+  - Inyección de hardware `SendInput` con scancodes DirectInput para compatibilidad total con videojuegos, emuladores y aplicaciones de escritorio nativas.
+  - Portapapeles atómico (lectura/escritura) y OCR en pantalla.
+
+### 📱 Motor D: Superpoderes de Artemis Android (`src/mobile/`)
+- **Google Artemis Engine**:
+  - Dual Mode: Artemis Flash (loop reactivo rápido) y Artemis Pro (bucle Plan-Execute-Verify con checkpoints).
+  - Inspección XML y element grounding dinámico con UIAutomator2.
+  - Filosofía "Dynamic-First, Coordinate-Fallback".
+  - Bypass de almacenamiento: Extracción directa de archivos (`adb pull /sdcard/...`).
+  - Intercepción de códigos 2FA y SMS en tiempo real desde `dumpsys notification`.
+

@@ -157,12 +157,14 @@ gantt
     DEV-06 Profile Cloner (seedProfileIfNew):done, 4, 6
     DEV-24 EnvironmentProfiler & Prompt Inj :done, 4, 6
     DEV-25 Reusable Scripts Suite (scripts/):done, 4, 6
-    section Fase 3 [SIGUIENTE]
-    DEV-07 Capa Manus Core Singleton V5     :active, 6, 8
-    DEV-08 Deep Shadow DOM Traversal        :7, 9
-    DEV-09 Anti-Self-Deception Assertion    :8, 10
-    section Fase 4
-    DEV-10 Suite 20+ Herramientas CDP       :10, 13
+    section Fase 3 [COMPLETADA]
+    DEV-07 Capa Manus Core Singleton V5     :done, 6, 8
+    DEV-08 Deep Shadow DOM Traversal        :done, 7, 9
+    DEV-09 Anti-Self-Deception Assertion    :done, 8, 10
+    DEV-26 Superpoderes de Terminal (Shell) :done, 6, 8
+    DEV-27 Superpoderes Win32 & Artemis     :done, 7, 9
+    section Fase 4 [SIGUIENTE]
+    DEV-10 Suite 20+ Herramientas CDP       :active, 10, 13
     DEV-11 Zero-Popup File Chooser Engine   :12, 14
     section Fase 5
     DEV-12 Desktop Bridge Client (10 API)   :14, 16
@@ -194,9 +196,11 @@ gantt
 | `DEV-06` | F2 | `browser` | `ProfileCloner.ts` con aislamiento de perfil | DEV-04 | ✅ **COMPLETADO** | Chrome abre en 9223 sin tocar datos de 9222 |
 | `DEV-24` | F2 | `core` | `EnvironmentProfiler.ts` & Auto-Inyección en Master Prompt | DEV-04 | ✅ **COMPLETADO** | `configs/ENVIRONMENT_HOST_PROFILE.md` generado e inyectado en `prompts/get` |
 | `DEV-25` | F2 | `scripts`| Suite de 9 scripts reutilizables en `scripts/` y npm runners | DEV-01 | ✅ **COMPLETADO** | `npm run profile`, `npm run clean:locks`, etc. funcionales |
-| `DEV-07` | F3 | `overlay` | `OverlayEngine.ts` con Singleton y bucle 250ms | DEV-06 | ⚪ PENDIENTE | Badges `[1..N]` estables tras scroll |
-| `DEV-08` | F3 | `overlay` | Perforador recursivo de Shadow DOM | DEV-07 | Elementos de Lit/Polymer mapeados con badge |
-| `DEV-09` | F3 | `core` | `AntiSelfDeception.ts` con diff de estado | DEV-07 | Falla si el DOM no muta tras la acción |
+| `DEV-07` | F3 | `overlay` | `OverlayEngine.ts` con Singleton y bucle 250ms | DEV-06 | ✅ **COMPLETADO** | Badges `[1..N]` estables y 10 colores semánticos |
+| `DEV-08` | F3 | `overlay` | Perforador recursivo de Shadow DOM | DEV-07 | ✅ **COMPLETADO** | Elementos de Lit/Polymer/Owl mapeados con badge |
+| `DEV-09` | F3 | `core` | `AntiSelfDeception.ts` con diff de estado | DEV-07 | ✅ **COMPLETADO** | Alerta si la interfaz no muta tras la acción |
+| `DEV-26` | F3 | `terminal`| `TerminalEngine.ts` & `ProcessManager.ts` (Superpoderes) | DEV-01 | ✅ **COMPLETADO** | Ejecución multi-shell, demonios y killProcessTree |
+| `DEV-27` | F3 | `omni`   | `Win32Superpowers.ts` & `ArtemisSuperpowers.ts` | DEV-04 | ✅ **COMPLETADO** | DirectInput scancodes, OCR, 2FA SMS y bypass storage |
 | `DEV-10` | F4 | `browser` | Las 20+ herramientas nativas CDP | DEV-07 | Navegación, clicks y types completados |
 | `DEV-11` | F4 | `browser` | Subida de archivos con cero popups de Windows | DEV-10 | Diálogo nativo interceptado sin bloquear |
 | `DEV-12` | F5 | `desktop` | Cliente HTTP a Puerto 9000 (10 endpoints) | DEV-02 | Captura GDI y lista de ventanas recibida |
