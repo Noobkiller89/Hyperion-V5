@@ -21,6 +21,7 @@ import { cdpSuperpowers } from './browser/CdpSuperpowers.js';
 import { win32Superpowers } from './desktop/Win32Superpowers.js';
 import { artemisSuperpowers } from './mobile/ArtemisSuperpowers.js';
 import { runDoctorAudit } from './doctor.js';
+import { PHASE4_TOOLS, handlePhase4ToolCall } from './mcp/McpToolRegistry.js';
 
 const isMcpMode = process.argv.includes('--mcp') || !process.stdin.isTTY;
 if (isMcpMode) {
@@ -379,6 +380,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ['elements'],
         },
       },
+      ...PHASE4_TOOLS,
     ],
   };
 });
@@ -658,8 +660,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return { content: [{ type: 'text', text: JSON.stringify(compressed, null, 2) }] };
       }
 
-      default:
+      default: {
+        const phase4Res = await handlePhase4ToolCall(name, args);
+        if (phase4Res !== null) {
+          return { content: [{ type: 'text', text: JSON.stringify(phase4Res, null, 2) }] };
+        }
         throw new Error(`Unknown tool: ${name}`);
+      }
     }
   } catch (err: any) {
     return {
@@ -736,6 +743,13 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 });
 
 async function main() {
+  if (process.argv.includes('--ui') || process.argv.includes('--pilot')) {
+    const portArgIdx = process.argv.findIndex((a) => a === '--ui-port' || a === '--port');
+    const portOverride = portArgIdx !== -1 && process.argv[portArgIdx + 1] ? parseInt(process.argv[portArgIdx + 1], 10) : undefined;
+    const { missionControlServer } = await import('./ui/MissionControlServer.js');
+    await missionControlServer.start(portOverride);
+  }
+
   const transport = new StdioServerTransport();
   await server.connect(transport);
   logger.info('CORE', 'Hyperion V5 MCP Server successfully connected via Stdio transport.');

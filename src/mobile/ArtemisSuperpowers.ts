@@ -145,6 +145,33 @@ export class ArtemisSuperpowers {
       return null;
     }
   }
+
+  public async hasConnectedDevice(targetDevice?: string): Promise<boolean> {
+    try {
+      const output = execSync('adb devices', { encoding: 'utf8', timeout: 1500 });
+      return output.split('\n').slice(1).some((line) => line.trim().endsWith('device'));
+    } catch {
+      return false;
+    }
+  }
+
+  public async screenshot(targetDevice?: string): Promise<string> {
+    const hasDev = await this.hasConnectedDevice(targetDevice);
+    if (!hasDev) {
+      return '';
+    }
+    const dev = this.getDeviceFlag(targetDevice);
+    try {
+      const buffer = execSync(`adb ${dev} exec-out screencap -p`, {
+        maxBuffer: 15 * 1024 * 1024,
+        timeout: 2500,
+      });
+      return buffer.toString('base64');
+    } catch (err: any) {
+      logger.warn('MOBILE', `ADB screencap failed: ${err.message}`);
+      return '';
+    }
+  }
 }
 
 export const artemisSuperpowers = ArtemisSuperpowers.getInstance();

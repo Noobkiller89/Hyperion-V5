@@ -1,0 +1,91 @@
+export type SurfaceType = 'chrome' | 'desktop' | 'mobile';
+
+export type SurfaceState = 'online' | 'offline' | 'degraded' | 'connecting';
+
+export interface SurfaceConnectionStatus {
+  surface: SurfaceType;
+  state: SurfaceState;
+  port?: number;
+  latencyMs: number;
+  details?: Record<string, any>;
+  lastSeen: number;
+}
+
+export interface SystemTelemetry {
+  timestamp: number;
+  uptimeSeconds: number;
+  memory: {
+    rssMb: number;
+    heapUsedMb: number;
+    heapTotalMb: number;
+    externalMb: number;
+  };
+  cpu: {
+    user: number;
+    system: number;
+  };
+  surfaces: Record<SurfaceType, SurfaceConnectionStatus>;
+  ports: {
+    chrome_cdp: number;
+    desktop_bridge: number;
+    mission_control: number;
+    adb: number;
+  };
+  stats: {
+    activeSessions: number;
+    totalScreenshotsCaptured: number;
+    totalMacroExecutions: number;
+    tokenSavingsAccumulated: number;
+  };
+}
+
+export interface SurfaceFrame {
+  surface: SurfaceType;
+  timestamp: number;
+  format: 'jpeg' | 'png';
+  dataUrl: string; // base64 data:image/...
+  width: number;
+  height: number;
+  badges?: Array<{
+    sid: number;
+    tag: string;
+    text: string;
+    center: { x: number; y: number };
+  }>;
+}
+
+export interface TacticalMacro {
+  id: string;
+  name: string;
+  category: 'web' | 'desktop' | 'mobile' | 'enterprise' | 'games' | 'workflow';
+  description: string;
+  icon: string;
+  command: string;
+  paramsSchema?: Record<string, { type: 'string' | 'number' | 'boolean'; label: string; default?: any }>;
+}
+
+export interface PortReconfigPayload {
+  chrome_cdp?: number;
+  desktop_bridge?: number;
+  mission_control?: number;
+}
+
+export interface BadgeClickPayload {
+  sid: number;
+}
+
+export interface CoordinateClickPayload {
+  surface: SurfaceType;
+  x: number;
+  y: number;
+  button?: 'left' | 'right' | 'middle';
+}
+
+export interface TerminalLogEntry {
+  id: string;
+  timestamp: string;
+  level: 'info' | 'warn' | 'error' | 'debug';
+  category: string;
+  message: string;
+  meta?: any;
+}

@@ -162,6 +162,10 @@ export class ManusOverlayEngine {
     logger.info('WEB', 'Manus Overlay destroyed and cleaned from active tab.');
     return true;
   }
+
+  public async killOverlay(portOverride?: number): Promise<boolean> {
+    return this.clearOverlay(portOverride);
+  }
 }
 
 export const manusOverlayEngine = ManusOverlayEngine.getInstance();

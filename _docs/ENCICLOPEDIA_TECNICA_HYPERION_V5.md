@@ -316,3 +316,72 @@ Hyperion V5 elimina los turnos de preguntas y diagnósticos ciegos mediante el e
   - Bypass de almacenamiento: Extracción directa de archivos (`adb pull /sdcard/...`).
   - Intercepción de códigos 2FA y SMS en tiempo real desde `dumpsys notification`.
 
+---
+
+## 13. SUITE DE 58+ HERRAMIENTAS NATIVAS MCP & AGENTES CLI
+
+### A. Pilar 1: Código Quirúrgico y Toolchains (`src/code/`)
+- `CodeFileSystem`: Modificación de archivos mediante diffs quirúrgicos con preservación milimétrica de whitespace. `code_view_file`, `code_write_file`, `code_edit_file`, `code_grep_search`, `code_list_dir`.
+- `GitSuperpowers`: `git_ops` sobre repositorios locales (`status`, `diff`, `log`, `commit`).
+- `RuntimeToolchain`: Detección automática y ejecución de `uv`, `npm`, `cargo`, `docker`, `python`, `node`, `opencode`.
+
+### B. Pilar 2: Terminal PTY, Buffer 2D y REPLs Persistentes (`src/terminal/`)
+- `InteractiveTerminalSession`: Soporte TTY interactivo con prompts regex y señales físicas (`CTRL_C`, `EOF`, `ESCAPE`).
+- `TerminalScreenBuffer`: Matriz virtual de 80x24 caracteres para lectura bidimensional de TUIs (OpenCode, lazygit, curses).
+- `PersistentReplEngine`: REPLs con persistencia de variables y estado en Python, Node.js y PowerShell.
+- `CliAgentRunner`: Subproceso especializado para OpenCode, Aider y Claude Code CLI.
+
+### C. Pilar 3: Windows PyAutoGUI & Games Superbridge (`src/desktop/` & `src/games/`)
+- `PyAutoGuiEngine`: Worker en Python con curvas de Bézier cúbicas, clics estocásticos, template matching OpenCV (`locate_image`) y captura MSS sub-15ms con fallback de escritorio virtual cloaked (Regla 18).
+- `GamesSuperbridge`: Puente REST a Puerto 9000 con parches binarios en memoria para GTA San Andreas Mixed (Vinewood NOP, DirectShow NULL check, AddDamageAtomic NOP).
+
+### D. Pilar 4: Chrome Core V2 CDP (`src/browser/`)
+- `CdpNativeTools`: Clics biomecánicos en 3 fases, tipeo estocástico, screencast live streaming, exportación a PDF, extracción semántica.
+
+### E. Pilar 5: Enterprise Workflow & Vault (`src/enterprise/` & `src/workflow/`)
+- `OutlookSuperpowers`: Automatización COM de Outlook Desktop (.Reply en hilo sin `.Save()`, Outbox == 0, cancelación Netlife).
+- `OdooSuperpowers`: Cliente JSON-RPC autenticado para Odoo 18 (`https://aera.odoo.com`).
+- `AssetVaultManager`: Bóveda persistente en `.hyperion/vault/` para comprobantes, PDFs y plantillas.
+- `WorkflowArchiver` & `WorkflowDocSync`: Registro JSONL de acciones y sincronización viva a `MASTER_PROMPT_WORKFLOW_AERA.md`.
+
+---
+
+## 14. TRINITY MISSION CONTROL PILOT UI (DASHBOARD MODULAR)
+
+### A. Arquitectura Modular (`src/ui/`)
+```text
+src/ui/
+├── types/MissionControlTypes.ts        # Contratos DTO, eventos Socket.IO y telemetría
+├── controllers/
+│   ├── StreamController.ts            # Captura de frames y clics interactivos
+│   ├── PortsController.ts             # Inspección, escaneo de rangos y hot-update
+│   ├── MacroController.ts             # Botonera táctica y despacho de playbooks
+│   └── VaultController.ts             # Explorador de assets y journal de workflow
+├── services/
+│   ├── FramebufferStreamer.ts         # Pipeline de frames con fallback SVG
+│   └── TelemetryBroadcaster.ts        # Métricas RAM/CPU y Socket.IO push
+├── MissionControlServer.ts            # Servidor Express + Socket.IO en :9100+
+└── public/
+    ├── index.html                     # Maquetación HTML5 semántica y jerarquía de divs
+    ├── css/ (tokens.css, layout.css, components.css, modal.css)
+    └── js/ (state.js, socket-client.js, viewport-renderer.js, badge-interactor.js, tactical-hud.js, app.js)
+```
+
+### B. Canales de Streaming y REST API:
+- `GET /api/health`: Estado del servicio y tiempo de actividad.
+- `GET /api/telemetry`: Métricas completas de RAM, CPU, puertos y estado de las 3 superficies.
+- `GET /api/stream/frame/:surface`: Frame en tiempo real con dimensiones y badges.
+- `POST /api/stream/click`: Despacho de clic en badge (Chrome) o coordenadas físicas (Win32/Android).
+- `GET /api/ports` & `POST /api/ports/update`: Reconfiguración de puertos en caliente.
+- `GET /api/macros` & `POST /api/macros/execute`: Catálogo de macros y ejecución táctica 0-token.
+- `GET /api/vault/assets` & `GET /api/vault/journal`: Exploración de la memoria operativa.
+
+---
+
+## 15. BUENAS PRÁCTICAS DE CÓDIGO Y ESTÁNDARES DE INGENIERÍA
+1. **Separación Estricta de Responsabilidades (SoC)**: Servicios desacoplados, controladores delgados, persistencia aislada en DAOs y tipos fuertemente tipados con TypeScript.
+2. **Cero `any` Injustificado**: Todos los contratos de entrada/salida usan interfaces exhaustivas.
+3. **Manejo de Errores Defensivo**: Fallbacks visuales SVG cuando las superficies están offline, reconexión automática en WebSocket/Socket.IO y salvaguardas de timeouts en subprocesos.
+4. **Semántica de Maquetación**: Estructura limpia de contenedores `div` con BEM, diseño accesible y variables CSS centralizadas.
+
+

@@ -239,6 +239,24 @@ Paso 4: Buscar si existe un botón táctico -> omni_button_list
   }
   ```
 
+### 🎛️ Trinity Mission Control (Pilot Dashboard Web)
+
+#### `omni_pilot_start`
+- **Descripción**: Inicia el servidor Web del Piloto (Mission Control UI) en puerto 9100 (o alternativo dinámico) con streaming en tiempo real de las 3 superficies, click interactivo y botonera táctica.
+- **Input Schema**:
+  ```json
+  { "port": 9100 }
+  ```
+- **Retorno**: `{ "success": true, "url": "http://localhost:9100", "port": 9100 }`
+
+#### `omni_pilot_status`
+- **Descripción**: Retorna si el Dashboard del Piloto está activo, su URL y puerto.
+- **Input**: `{}`
+
+#### `omni_pilot_stop`
+- **Descripción**: Detiene limpiamente el servidor del Piloto y cierra las conexiones Socket.IO.
+- **Input**: `{}`
+
 ---
 
 ## 🎯 3. RECETAS DE OPERACIÓN DIRECTA (CHEAT RECIPES)
