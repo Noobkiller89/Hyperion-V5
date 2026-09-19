@@ -544,6 +544,47 @@ export const PHASE4_TOOLS: any[] = [
       required: ['platform', 'caption'],
     },
   },
+  {
+    name: 'b2b_gmail_send',
+    description: 'Dispatches email via Gmail Web in foreground with zero queue retention (Rule 15 fallback).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipient: { type: 'string' },
+        subject: { type: 'string' },
+        body: { type: 'string' },
+        attachment_path: { type: 'string' },
+      },
+      required: ['recipient', 'subject', 'body'],
+    },
+  },
+  {
+    name: 'desktop_vision_locate_all',
+    description: 'OpenCV Template Matching: locates all occurrences of a UI template or icon across the desktop.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        template_path: { type: 'string' },
+        confidence: { type: 'number' },
+      },
+      required: ['template_path'],
+    },
+  },
+  {
+    name: 'desktop_bridge_call',
+    description: 'REST call to Port 9000 Desktop Bridge (status, click, move, type, switch_desktop) with automated PyAutoGUI fallback.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        method: { type: 'string', enum: ['status', 'click', 'move', 'type', 'switch_desktop'] },
+        x: { type: 'number' },
+        y: { type: 'number' },
+        text: { type: 'string' },
+        desktop_id: { type: 'number' },
+      },
+      required: ['method'],
+    },
+  },
 
   // --- PILAR 6: ENTERPRISE WORKFLOW, OUTLOOK, ODOO & ASSET VAULT ---
   {
@@ -689,6 +730,179 @@ export const PHASE4_TOOLS: any[] = [
     description: 'Cleanly stops the Trinity Mission Control Pilot Web UI.',
     inputSchema: { type: 'object', properties: {} },
   },
+
+  // --- PILAR 8: META-HERRAMIENTAS UNIVERSALES OMNI_* & CROSS-SURFACE ---
+  {
+    name: 'omni_see',
+    description: 'Unified visual perception across Web, Desktop, Mobile, or composite split-view All.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        surface: { type: 'string', enum: ['web', 'desktop', 'mobile', 'all'], default: 'all' },
+      },
+    },
+  },
+  {
+    name: 'omni_click',
+    description: 'Unified clicking with intelligent heuristic routing (Manus badges [1..N], CSS selectors, Android IDs, or physical coordinates x,y).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        target: { description: 'Numeric badge ID (1..N), CSS selector, Android resource ID, or coordinate tuple "x,y"' },
+        surface: { type: 'string', enum: ['web', 'desktop', 'mobile'] },
+      },
+      required: ['target'],
+    },
+  },
+  {
+    name: 'omni_type',
+    description: 'Unified text typing across Web, Desktop, and Mobile with biomechanical stochastic intervals.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        text: { type: 'string' },
+        selector: { type: 'string' },
+        surface: { type: 'string', enum: ['web', 'desktop', 'mobile'], default: 'web' },
+      },
+      required: ['text'],
+    },
+  },
+  {
+    name: 'omni_sync_auth',
+    description: 'Cross-surface 2FA listener: extracts bank/SMS OTP code from Android notification and auto-types it into Chrome.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        timeout_seconds: { type: 'number', default: 25 },
+      },
+    },
+  },
+  {
+    name: 'omni_transfer_file',
+    description: 'Bidirectional file bridge between Android (/sdcard/...) and Windows host PC.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        direction: { type: 'string', enum: ['mobile_to_pc', 'pc_to_mobile'] },
+        source_path: { type: 'string' },
+        dest_path: { type: 'string' },
+      },
+      required: ['direction', 'source_path', 'dest_path'],
+    },
+  },
+  {
+    name: 'omni_button_press',
+    description: 'Push-Button 0-Token execution: executes a precompiled deterministic macro with zero exploratory tokens.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        button: { type: 'string', description: 'Name of the tactical button / macro' },
+        params: { type: 'object' },
+      },
+      required: ['button'],
+    },
+  },
+  {
+    name: 'omni_playbook_compile',
+    description: 'Autonomous Playbook Synthesizer: compiles an action trace into a permanent TypeScript macro in .hyperion/learned_skills/playbooks/.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string' },
+        description: { type: 'string' },
+        surface: { type: 'string', enum: ['web', 'desktop', 'mobile', 'trinity'] },
+        steps: { type: 'array', items: { type: 'object' } },
+      },
+      required: ['name', 'description', 'surface', 'steps'],
+    },
+  },
+  {
+    name: 'omni_playbook_list',
+    description: 'Lists all available tactical buttons in the PlaybookEngine palette.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'omni_compress_state',
+    description: 'Token Economizer: compresses bloated DOM/screen element trees by 90%+ into compact semantic representations.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        elements: { type: 'array' },
+      },
+      required: ['elements'],
+    },
+  },
+  {
+    name: 'omni_b2b_whatsapp_voucher',
+    description: 'Enterprise B2B: sends WhatsApp message and voucher PDF/image with double check (✓✓) verification.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipient: { type: 'string' },
+        message: { type: 'string' },
+        voucher_path: { type: 'string' },
+      },
+      required: ['recipient', 'message'],
+    },
+  },
+  {
+    name: 'omni_odoo_reconcile_invoice',
+    description: 'Enterprise B2B: audits and executes strict 1:1 invoice reconciliation on Odoo 18 (Rule 9).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        invoice_id: { type: 'number' },
+        partner_id: { type: 'number' },
+      },
+      required: ['invoice_id', 'partner_id'],
+    },
+  },
+  {
+    name: 'omni_star_receipt_audit',
+    description: 'Audits thermal printer layout parameters for Star TSP100III FuturePRNT (Rule 17: 72mm x Receipt, feed 12mm, RUC 1791845986001).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        paper_size: { type: 'string' },
+        cut_feed: { type: 'string' },
+        ruc: { type: 'string' },
+        is_single_job: { type: 'boolean' },
+      },
+    },
+  },
+  {
+    name: 'omni_credential_set',
+    description: 'Sets or dynamically rotates credentials in memory and encrypted vault (Odoo, WhatsApp, Gemini, Netlife, etc.) with hot propagation.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        service: { type: 'string', description: 'Target service (e.g. odoo, gemini, whatsapp, netlife, outlook)' },
+        key: { type: 'string', description: 'Credential key (e.g. password, apikey, db, token, url)' },
+        value: { type: 'string', description: 'Secret credential value' },
+        persist: { type: 'boolean', description: 'Persist into encrypted AES-256-GCM vault (default: true)' },
+        description: { type: 'string', description: 'Human-readable description/note' },
+      },
+      required: ['service', 'key', 'value'],
+    },
+  },
+  {
+    name: 'omni_credential_get',
+    description: 'Retrieves a dynamic credential (masked by default to preserve stdio purity, or raw for internal execution).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        service: { type: 'string' },
+        key: { type: 'string' },
+        raw: { type: 'boolean', description: 'Set true to return raw value, false for masked (default: false)' },
+      },
+      required: ['service', 'key'],
+    },
+  },
+  {
+    name: 'omni_credential_list',
+    description: 'Lists all available dynamic credentials across services with values safely masked.',
+    inputSchema: { type: 'object', properties: {} },
+  },
 ];
 
 export async function handlePhase4ToolCall(name: string, args: any): Promise<any> {
@@ -800,10 +1014,25 @@ export async function handlePhase4ToolCall(name: string, args: any): Promise<any
     // --- PILAR 5: B2B WEB AUTOMATION ---
     case 'b2b_whatsapp_send':
       return cdpNativeTools.b2bWhatsApp(args.recipient, args.message, args.attachment_path);
+    case 'b2b_gmail_send':
+      return cdpNativeTools.b2bGmail(args.recipient, args.subject, args.body, args.attachment_path);
     case 'b2b_gemini_prompt':
       return cdpNativeTools.b2bGemini(args.prompt);
     case 'b2b_social_post':
       return cdpNativeTools.b2bSocial(args.platform, args.caption, args.media_path);
+    case 'desktop_vision_locate_all': {
+      const { desktopVisionEngine } = await import('../desktop/DesktopVisionEngine.js');
+      return desktopVisionEngine.locateAllOnScreen(args.template_path, args.confidence);
+    }
+    case 'desktop_bridge_call': {
+      const { desktopBridgeClient } = await import('../desktop/DesktopBridgeClient.js');
+      if (args.method === 'status') return desktopBridgeClient.getStatus();
+      if (args.method === 'click') return desktopBridgeClient.click(args.x, args.y);
+      if (args.method === 'move') return desktopBridgeClient.moveTo(args.x, args.y);
+      if (args.method === 'type') return desktopBridgeClient.typeText(args.text);
+      if (args.method === 'switch_desktop') return desktopBridgeClient.switchDesktop(args.desktop_id);
+      throw new Error(`Unknown bridge method: ${args.method}`);
+    }
 
     // --- PILAR 6: ENTERPRISE WORKFLOW & VAULT ---
     case 'outlook_reply_in_thread':
@@ -847,6 +1076,73 @@ export async function handlePhase4ToolCall(name: string, args: any): Promise<any
       const { missionControlServer } = await import('../ui/MissionControlServer.js');
       await missionControlServer.stop();
       return { success: true, stopped: true };
+    }
+
+    // --- PILAR 8: META-HERRAMIENTAS UNIVERSALES OMNI_* & CROSS-SURFACE ---
+    case 'omni_see': {
+      const { surfaceRouter } = await import('../core/SurfaceRouter.js');
+      return surfaceRouter.routeSee(args.surface);
+    }
+    case 'omni_click': {
+      const { surfaceRouter } = await import('../core/SurfaceRouter.js');
+      return surfaceRouter.routeClick(args.target, args.surface);
+    }
+    case 'omni_type': {
+      const { surfaceRouter } = await import('../core/SurfaceRouter.js');
+      return { success: await surfaceRouter.routeType(args.text, args.selector, args.surface) };
+    }
+    case 'omni_sync_auth': {
+      const { crossSurfacePipeline } = await import('../core/CrossSurfacePipeline.js');
+      return crossSurfacePipeline.syncAuthOtp(args.timeout_seconds);
+    }
+    case 'omni_transfer_file': {
+      const { crossSurfacePipeline } = await import('../core/CrossSurfacePipeline.js');
+      return crossSurfacePipeline.transferFile(args.direction, args.source_path, args.dest_path);
+    }
+    case 'omni_button_press': {
+      const { playbookEngine } = await import('../core/PlaybookEngine.js');
+      return playbookEngine.pressButton(args.button, args.params);
+    }
+    case 'omni_playbook_compile': {
+      const { playbookSynthesizer } = await import('../core/PlaybookSynthesizer.js');
+      return playbookSynthesizer.compilePlaybook(args);
+    }
+    case 'omni_playbook_list': {
+      const { playbookEngine } = await import('../core/PlaybookEngine.js');
+      return { buttons: playbookEngine.listButtons() };
+    }
+    case 'omni_compress_state': {
+      const { TokenEconomizer } = await import('../core/TokenEconomizer.js');
+      return TokenEconomizer.compressElements(args.elements);
+    }
+    case 'omni_b2b_whatsapp_voucher': {
+      const { b2bEnterpriseEngine } = await import('../enterprise/B2bEnterpriseEngine.js');
+      return b2bEnterpriseEngine.sendWhatsAppVoucher(args.recipient, args.message, args.voucher_path);
+    }
+    case 'omni_odoo_reconcile_invoice': {
+      const { b2bEnterpriseEngine } = await import('../enterprise/B2bEnterpriseEngine.js');
+      return b2bEnterpriseEngine.reconcileOdooSupplierInvoice(args.invoice_id, args.partner_id);
+    }
+    case 'omni_star_receipt_audit': {
+      const { b2bEnterpriseEngine } = await import('../enterprise/B2bEnterpriseEngine.js');
+      return b2bEnterpriseEngine.auditThermalReceiptSpecs(args);
+    }
+    case 'omni_credential_set': {
+      const { dynamicCredentialManager } = await import('../core/DynamicCredentialManager.js');
+      dynamicCredentialManager.setCredential(args.service, args.key, args.value, args.persist !== false, args.description);
+      return { success: true, service: args.service, key: args.key, masked: dynamicCredentialManager.maskValue(args.value) };
+    }
+    case 'omni_credential_get': {
+      const { dynamicCredentialManager } = await import('../core/DynamicCredentialManager.js');
+      const val = dynamicCredentialManager.getCredential(args.service, args.key);
+      if (args.raw === true) {
+        return { success: Boolean(val), value: val };
+      }
+      return { success: Boolean(val), masked: val ? dynamicCredentialManager.maskValue(val) : null };
+    }
+    case 'omni_credential_list': {
+      const { dynamicCredentialManager } = await import('../core/DynamicCredentialManager.js');
+      return { credentials: dynamicCredentialManager.listMaskedCredentials() };
     }
 
     default:

@@ -39,3 +39,7 @@ export function emitSocket(event, payload) {
     socket.emit(event, payload);
   }
 }
+
+export function getSocket() {
+  return socket;
+}

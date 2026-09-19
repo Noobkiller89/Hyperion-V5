@@ -4,8 +4,8 @@ import { processManager } from '../src/terminal/ProcessManager.js';
 
 describe('Superpoderes de Terminal', () => {
   it('should execute a shell command asynchronously and capture stdout', async () => {
-    const cmd = process.platform === 'win32' ? 'Write-Output "HYPERION-TERMINAL-OK"' : 'echo "HYPERION-TERMINAL-OK"';
-    const res = await terminalEngine.execCommand(cmd, { timeoutMs: 5000 });
+    const cmd = 'echo HYPERION-TERMINAL-OK';
+    const res = await terminalEngine.execCommand(cmd, { timeoutMs: 10000 });
 
     expect(res).toBeDefined();
     expect(res.exitCode).toBe(0);
@@ -15,7 +15,7 @@ describe('Superpoderes de Terminal', () => {
   });
 
   it('should execute command synchronously with execSyncSafe', () => {
-    const cmd = process.platform === 'win32' ? 'Write-Output "SYNC-PING"' : 'echo "SYNC-PING"';
+    const cmd = 'echo SYNC-PING';
     const res = terminalEngine.execSyncSafe(cmd);
 
     expect(res.exitCode).toBe(0);

@@ -37,6 +37,7 @@ export class InteractiveTerminalSession {
       createdAt: number;
     }
   > = new Map();
+  private outputListeners: Map<string, Array<(data: string) => void>> = new Map();
 
   public static getInstance(): InteractiveTerminalSession {
     if (!InteractiveTerminalSession.instance) {
@@ -72,6 +73,15 @@ export class InteractiveTerminalSession {
       createdAt: Date.now(),
     };
 
+    const notify = (chunk: string) => {
+      const listeners = this.outputListeners.get(id);
+      if (listeners) {
+        listeners.forEach((cb) => {
+          try { cb(chunk); } catch {}
+        });
+      }
+    };
+
     child.stdout?.on('data', (data: Buffer) => {
       const text = data.toString('utf8');
       sessionData.rawBuffer += text;
@@ -79,6 +89,7 @@ export class InteractiveTerminalSession {
       if (sessionData.buffer.length > 500000) {
         sessionData.buffer = sessionData.buffer.slice(-250000);
       }
+      notify(text);
     });
 
     child.stderr?.on('data', (data: Buffer) => {
@@ -88,6 +99,7 @@ export class InteractiveTerminalSession {
       if (sessionData.buffer.length > 500000) {
         sessionData.buffer = sessionData.buffer.slice(-250000);
       }
+      notify(text);
     });
 
     child.on('close', () => {
@@ -194,6 +206,23 @@ export class InteractiveTerminalSession {
       status: s.status,
       createdAt: s.createdAt,
     }));
+  }
+
+  public onOutput(sessionId: string, callback: (output: string) => void): void {
+    if (!this.outputListeners.has(sessionId)) {
+      this.outputListeners.set(sessionId, []);
+    }
+    this.outputListeners.get(sessionId)!.push(callback);
+  }
+
+  public write(sessionId: string, data: string): boolean {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.status !== 'ACTIVE' || !session.child.stdin) return false;
+    return session.child.stdin.write(data);
+  }
+
+  public close(sessionId: string): boolean {
+    return this.closeSession(sessionId);
   }
 }
 

@@ -3,13 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { logger } from '../core/Logger.js';
 
+import { dynamicCredentialManager } from '../core/DynamicCredentialManager.js';
+
 export const AERA_DATA_DIR = 'c:\\AERA SYSTEM\\AERA DATA';
 export const CIERRES_DIR = 'c:\\AERA SYSTEM\\CIERRES_2026';
 
 export class AeraSystemBridge {
   private static instance: AeraSystemBridge;
-  private baseUrl = 'http://127.0.0.1:3001';
-  private apiKey = 'aera2026';
+  private baseUrl = process.env.AERA_BASE_URL || 'http://127.0.0.1:3001';
+  private get apiKey(): string {
+    return dynamicCredentialManager.getCredential('aera', 'apikey') || process.env.AERA_API_KEY || '';
+  }
 
   public static getInstance(): AeraSystemBridge {
     if (!AeraSystemBridge.instance) {

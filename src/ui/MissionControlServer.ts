@@ -13,7 +13,9 @@ import { StreamController } from './controllers/StreamController.js';
 import { PortsController } from './controllers/PortsController.js';
 import { MacroController } from './controllers/MacroController.js';
 import { VaultController } from './controllers/VaultController.js';
+import { CredentialsController } from './controllers/CredentialsController.js';
 import { SurfaceType } from './types/MissionControlTypes.js';
+import { terminalSocketBridge } from './services/TerminalSocketBridge.js';
 
 export class MissionControlServer {
   private static instance: MissionControlServer;
@@ -75,11 +77,19 @@ export class MissionControlServer {
     // Tactical Macros & Playbooks
     this.app.get('/api/macros', MacroController.getCatalog);
     this.app.post('/api/macros/execute', MacroController.executeMacro);
+    this.app.post('/api/macros/compile', MacroController.compilePlaybook);
+    this.app.get('/api/playbooks', MacroController.listPlaybooks);
 
     // Asset & Workflow Vault
     this.app.get('/api/vault/assets', VaultController.getAssets);
     this.app.get('/api/vault/journal', VaultController.getJournal);
     this.app.get('/api/vault/digest', VaultController.getDigest);
+
+    // Dynamic Credentials
+    this.app.get('/api/credentials', CredentialsController.getCredentials);
+    this.app.post('/api/credentials', CredentialsController.setCredential);
+    this.app.post('/api/credentials/delete', CredentialsController.deleteCredential);
+    this.app.post('/api/credentials/test', CredentialsController.testCredential);
 
     // Fallback SPA route
     this.app.get('*', (_req, res) => {
@@ -135,6 +145,9 @@ export class MissionControlServer {
       telemetryBroadcaster.gatherTelemetry().then((t) => {
         socket.emit('telemetry:update', t);
       }).catch(() => {});
+
+      // Register interactive terminal events
+      terminalSocketBridge.registerSocketEvents(io, socket);
 
       // Stream frame request
       socket.on('stream:request', async (data: { surface: SurfaceType }) => {

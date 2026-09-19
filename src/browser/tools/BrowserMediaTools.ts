@@ -4,6 +4,8 @@ import { chromeConnection } from '../ChromeConnection.js';
 import { cdpSuperpowers } from '../CdpSuperpowers.js';
 import { logger } from '../../core/Logger.js';
 
+import { fileInterceptor } from '../FileInterceptor.js';
+
 export class BrowserMediaTools {
   private consoleLogs: Array<{ type: string; text: string; timestamp: number }> = [];
 
@@ -21,43 +23,10 @@ export class BrowserMediaTools {
   }
 
   /**
-   * Uploads file Zero-Popup compliant:
-   * Sets interceptor, locates backendNodeId, and injects directly via DOM.setFileInputFiles.
+   * Uploads file Zero-Popup compliant via FileInterceptor.
    */
   public async uploadFileZeroPopup(filePath: string, selector = 'input[type="file"]'): Promise<boolean> {
-    const absPath = path.resolve(filePath);
-    if (!fs.existsSync(absPath)) {
-      throw new Error(`File to upload not found: ${absPath}`);
-    }
-
-    logger.info('BROWSER', `Zero-Popup file upload: injecting ${absPath} into "${selector}"`);
-
-    await chromeConnection.send('Page.enable');
-    await chromeConnection.send('DOM.enable');
-    await chromeConnection.send('Page.setInterceptFileChooserDialog', { enabled: true });
-
-    // Request document node
-    const doc = await chromeConnection.send('DOM.getDocument');
-    const node = await chromeConnection.send('DOM.querySelector', {
-      nodeId: doc.root.nodeId,
-      selector,
-    });
-
-    if (!node?.nodeId) {
-      throw new Error(`Selector "${selector}" not found for file upload`);
-    }
-
-    // Get backendNodeId
-    const desc = await chromeConnection.send('DOM.describeNode', { nodeId: node.nodeId });
-    const backendNodeId = desc.node.backendNodeId;
-
-    await chromeConnection.send('DOM.setFileInputFiles', {
-      files: [absPath],
-      backendNodeId,
-    });
-
-    logger.info('BROWSER', `Zero-Popup upload succeeded for ${absPath}`);
-    return true;
+    return fileInterceptor.uploadFileZeroPopup(filePath, selector);
   }
 
   public async handleDialog(accept: boolean, promptText?: string): Promise<boolean> {

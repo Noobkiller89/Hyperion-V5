@@ -69,6 +69,8 @@ export class CdpNativeTools {
   // B2B
   public b2bWhatsApp = (recipient: string, messageText: string, attachmentPath?: string) =>
     b2bAutomationEngine.sendWhatsApp(recipient, messageText, attachmentPath);
+  public b2bGmail = (recipient: string, subject: string, bodyText: string, attachmentPath?: string) =>
+    b2bAutomationEngine.sendGmail(recipient, subject, bodyText, attachmentPath);
   public b2bGemini = (promptText: string) => b2bAutomationEngine.promptGemini(promptText);
   public b2bSocial = (platform: 'facebook' | 'instagram' | 'tiktok', caption: string, mediaPath?: string) =>
     b2bAutomationEngine.postSocial(platform, caption, mediaPath);

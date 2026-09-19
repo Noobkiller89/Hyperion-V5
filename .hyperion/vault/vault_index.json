@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1789779782924,
+  "updatedAt": 1789783331806,
   "assets": [
     {
       "id": "ast_e2339684",
@@ -51,6 +51,57 @@
       },
       "createdAt": 1789779782923,
       "updatedAt": 1789779782923
+    },
+    {
+      "id": "ast_3af2f584",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_3af2f584_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789781538692,
+      "updatedAt": 1789781538692
+    },
+    {
+      "id": "ast_1b21786a",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_1b21786a_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789783218441,
+      "updatedAt": 1789783218441
+    },
+    {
+      "id": "ast_401ab5e4",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_401ab5e4_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789783331806,
+      "updatedAt": 1789783331806
     }
   ],
   "mailTemplates": [

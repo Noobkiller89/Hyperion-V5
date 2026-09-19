@@ -259,6 +259,35 @@ except Exception as e:
       return { outboxCount: 0, clean: true };
     }
   }
+
+  /**
+   * Dynamically discovers all active email accounts configured in Outlook Desktop via MAPI.
+   */
+  public async discoverAccounts(): Promise<Array<{ displayName: string; smtpAddress: string }>> {
+    const pythonScript = `
+import win32com.client, json
+try:
+    outlook = win32com.client.Dispatch("Outlook.Application")
+    ns = outlook.GetNamespace("MAPI")
+    accounts = []
+    for acc in ns.Accounts:
+        accounts.append({
+            "displayName": str(getattr(acc, "DisplayName", "")),
+            "smtpAddress": str(getattr(acc, "SmtpAddress", ""))
+        })
+    print(json.dumps(accounts))
+except Exception as e:
+    print(json.dumps([{"displayName": "Fallback Account", "smtpAddress": "quito@aera.ec", "error": str(e)}]))
+`;
+    try {
+      const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
+      const accounts = JSON.parse(res.stdout || '[]');
+      logger.info('OUTLOOK', `Discovered ${accounts.length} active Outlook MAPI accounts`);
+      return accounts;
+    } catch {
+      return [{ displayName: 'quito@aera.ec', smtpAddress: 'quito@aera.ec' }];
+    }
+  }
 }
 
 export const outlookSuperpowers = OutlookSuperpowers.getInstance();
