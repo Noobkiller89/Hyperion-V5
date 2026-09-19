@@ -14,6 +14,7 @@ import { PortsController } from './controllers/PortsController.js';
 import { MacroController } from './controllers/MacroController.js';
 import { VaultController } from './controllers/VaultController.js';
 import { CredentialsController } from './controllers/CredentialsController.js';
+import { visionController } from './controllers/VisionController.js';
 import { SurfaceType } from './types/MissionControlTypes.js';
 import { terminalSocketBridge } from './services/TerminalSocketBridge.js';
 
@@ -90,6 +91,11 @@ export class MissionControlServer {
     this.app.post('/api/credentials', CredentialsController.setCredential);
     this.app.post('/api/credentials/delete', CredentialsController.deleteCredential);
     this.app.post('/api/credentials/test', CredentialsController.testCredential);
+
+    // Semantic Vector Vision & Foveated Vision (SOM-V)
+    this.app.get('/api/vision/vector/:surface', (req, res) => visionController.getVectorSnapshot(req, res));
+    this.app.get('/api/vision/svg/:surface', (req, res) => visionController.getSvgWireframe(req, res));
+    this.app.get('/api/vision/foveated/:surface', (req, res) => visionController.getFoveated(req, res));
 
     // Fallback SPA route
     this.app.get('*', (_req, res) => {

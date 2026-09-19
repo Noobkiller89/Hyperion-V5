@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1789783331806,
+  "updatedAt": 1789820795010,
   "assets": [
     {
       "id": "ast_e2339684",
@@ -102,6 +102,23 @@
       },
       "createdAt": 1789783331806,
       "updatedAt": 1789783331806
+    },
+    {
+      "id": "ast_cc896c29",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_cc896c29_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789820795010,
+      "updatedAt": 1789820795010
     }
   ],
   "mailTemplates": [
