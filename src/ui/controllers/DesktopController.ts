@@ -80,4 +80,25 @@ export class DesktopController {
       res.status(500).json({ error: err.message });
     }
   }
+
+  /**
+   * Runs one command on the elevated admin PowerShell/cmd worker and returns its output.
+   * Same in-process call the desktop_admin_terminal_exec MCP tool makes (no HTTP round-trip to
+   * AdminTerminalWorker's own token-guarded port, and no admin token ever reaches the browser).
+   */
+  public static async adminExec(req: Request, res: Response): Promise<void> {
+    const { command, cwd, shell } = req.body || {};
+    if (!command || typeof command !== 'string') {
+      res.status(400).json({ error: 'command is required' });
+      return;
+    }
+    try {
+      const { adminTerminalWorker } = await import('../../terminal/AdminTerminalWorker.js');
+      const result = await adminTerminalWorker.executeCommand(command, cwd || process.cwd(), shell === 'powershell' ? 'powershell' : 'cmd');
+      res.json({ success: true, ...result });
+    } catch (err: any) {
+      logger.error('DESKTOP_CONTROLLER', `Admin exec failed: ${err.message}`);
+      res.status(500).json({ error: err.message });
+    }
+  }
 }

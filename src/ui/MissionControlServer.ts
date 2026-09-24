@@ -178,6 +178,7 @@ export class MissionControlServer {
     this.app.post('/api/desktop/scancode', DesktopController.sendScancode);
     this.app.get('/api/desktop/windows', DesktopController.listWindows);
     this.app.post('/api/desktop/focus-window', DesktopController.focusWindow);
+    this.app.post('/api/desktop/admin-exec', DesktopController.adminExec);
 
     // Android Artemis & Banking Shield (Fase 6 Suprema)
     this.app.get('/api/mobile/devices', MobileController.getDevices);

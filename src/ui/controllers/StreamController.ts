@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { framebufferStreamer } from '../services/FramebufferStreamer.js';
-import { SurfaceType, CoordinateClickPayload, BadgeClickPayload } from '../types/MissionControlTypes.js';
+import { SurfaceType, StreamSurface, CoordinateClickPayload, BadgeClickPayload } from '../types/MissionControlTypes.js';
 import { chromeConnection } from '../../browser/ChromeConnection.js';
 import { win32Superpowers } from '../../desktop/Win32Superpowers.js';
 import { artemisSuperpowers } from '../../mobile/ArtemisSuperpowers.js';
@@ -9,9 +9,9 @@ import { logger } from '../../core/Logger.js';
 
 export class StreamController {
   public static async getFrame(req: Request, res: Response): Promise<void> {
-    const surface = req.params.surface as SurfaceType;
-    if (!['chrome', 'desktop', 'mobile'].includes(surface)) {
-      res.status(400).json({ error: `Invalid surface '${surface}'. Expected chrome, desktop, or mobile.` });
+    const surface = req.params.surface as StreamSurface;
+    if (!['chrome', 'desktop', 'mobile', 'desktop_virtual', 'chrome_virtual'].includes(surface)) {
+      res.status(400).json({ error: `Invalid surface '${surface}'. Expected chrome, desktop, mobile, desktop_virtual, or chrome_virtual.` });
       return;
     }
 
