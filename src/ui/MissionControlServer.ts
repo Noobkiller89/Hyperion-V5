@@ -121,7 +121,6 @@ export class MissionControlServer {
     // Browser Tabs & Manus Overlay
     this.app.get('/api/browser/tabs', BrowserController.getTabs);
     this.app.get('/api/browser/profiles', BrowserController.getProfiles);
-    this.app.post('/api/browser/profile', BrowserController.setProfile);
     this.app.get('/api/agent-profiles', BrowserController.agentProfiles);
     this.app.post('/api/agent-profiles', BrowserController.agentProfiles);
     this.app.get('/api/flows', BrowserController.flows);

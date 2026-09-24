@@ -69,11 +69,11 @@ export const core: any[] = [
   {
     name: 'omni_agent_profile',
     description:
-      'Dedicated persistent browser profiles for AI agents (e.g. Hyperion Work Agent, Hyperion Social, Hyperion Finance). Each has its own window and CDP port; the user signs in once and the session persists. Never touches the real browser profile. Actions: list, create, open (returns the CDP port), close, delete.',
+      'Dedicated persistent browser profiles for AI agents (e.g. Hyperion Work Agent, Hyperion Social, Hyperion Finance). Each has its own window and CDP port; the user signs in once and the session persists. Never touches the real browser profile. Actions: list, create, open (returns the CDP port), close, delete, copy, update (change start pages/flags of an existing profile; keeps its logins).',
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['list', 'create', 'open', 'close', 'delete', 'copy'] },
+        action: { type: 'string', enum: ['list', 'create', 'open', 'close', 'delete', 'copy', 'update'] },
         name: { type: 'string', description: 'Profile name or id.' },
         browser: { type: 'string', enum: ['chrome', 'chromium', 'brave', 'edge'], description: 'Only for create (default chrome).' },
         purpose: { type: 'string', description: 'Only for create: what this profile is for.' },
@@ -87,7 +87,7 @@ export const core: any[] = [
             windowWidth: { type: 'number' },
             windowHeight: { type: 'number' },
           },
-          description: 'Only for create: start pages, headless, extra Chromium flags, window size.',
+          description: 'For create, or update: start pages, headless, extra Chromium flags, window size. update merges into the existing settings (only the keys you pass change).',
         },
         open: { type: 'boolean', description: 'Only for create: open the new profile right away (default true).' },
         copy_from: {
@@ -98,29 +98,6 @@ export const core: any[] = [
         },
       },
       required: ['action'],
-    },
-  },
-  {
-    name: 'omni_chrome_profile',
-    description:
-      'Lists every browser (Chrome, Chromium, Brave, Edge) and profile on this PC and takes CDP control of the REAL browser with the chosen one (same profile and window, no clone). Needs confirm:true if it is already open.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        browser: {
-          type: 'string',
-          enum: ['chrome', 'chromium', 'brave', 'edge'],
-          description: 'Browser to take control of (default chrome).',
-        },
-        folder: {
-          type: 'string',
-          description: 'Profile folder to take control with (e.g. "Default", "Profile 2"). Omit to just list every browser and profile.',
-        },
-        confirm: {
-          type: 'boolean',
-          description: 'Required when Chrome is already open: allows closing its windows and reopening it with CDP on the same profile.',
-        },
-      },
     },
   },
   {

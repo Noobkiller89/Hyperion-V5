@@ -9,7 +9,7 @@ const uiPort = process.argv[2];
 const URL = `http://127.0.0.1:${uiPort}/`;
 const P = 'audit-ui';
 // Controls with external or destructive effect are listed, never pressed.
-const DANGER = /(enviar|send|publicar|post|matar|kill|borrar|delete|eliminar|remove|reset|apagar|shutdown|detener servidor|stop server|purge|limpiar boveda|wipe|pagar|conciliar|reconcile|subir|upload|whatsapp|gmail|outlook|correo|tiktok|instagram|facebook)/i;
+const DANGER = /(enviar|send|publicar|post|matar|kill|borrar|delete|eliminar|remove|reset|apagar|shutdown|detener servidor|stop server|purge|limpiar boveda|wipe|pagar|conciliar|reconcile|subir|upload|whatsapp|gmail|outlook|correo|tiktok|instagram|facebook|shield|banking)/i;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 

@@ -10,7 +10,7 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'src', 'mcp', 'definitions');
 fs.mkdirSync(OUT, { recursive: true });
 
-const TIER1 = ['hyperion_status', 'hyperion_doctor', 'omni_env_get', 'omni_set_ports', 'omni_terminal_exec', 'omni_suggest', 'omni_shot', 'omni_web', 'omni_flow', 'omni_agent_profile', 'omni_chrome_profile', 'omni_orchestrate_goal', 'omni_subchief_invoke', 'omni_clean_layers', 'omni_janitor_run', 'omni_banking_shield', 'omni_pull_voucher', 'omni_sync_auth', 'omni_desktop_switch', 'omni_see', 'omni_click', 'omni_type', 'omni_button_press', 'omni_tools_catalog'];
+const TIER1 = ['hyperion_status', 'hyperion_doctor', 'omni_env_get', 'omni_set_ports', 'omni_terminal_exec', 'omni_suggest', 'omni_shot', 'omni_web', 'omni_flow', 'omni_agent_profile', 'omni_orchestrate_goal', 'omni_subchief_invoke', 'omni_clean_layers', 'omni_janitor_run', 'omni_banking_shield', 'omni_pull_voucher', 'omni_sync_auth', 'omni_desktop_switch', 'omni_see', 'omni_click', 'omni_type', 'omni_button_press', 'omni_tools_catalog'];
 
 function domainOf(name) {
   if (/^(games_|gta_)/.test(name)) return 'games';

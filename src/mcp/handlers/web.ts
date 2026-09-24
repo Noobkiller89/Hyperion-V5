@@ -131,6 +131,12 @@ export const mcpHandlers: Record<string, Handler> = {
         case 'copy':
           out = agentProfileManager.copyInto(name, args?.copy_from as any);
           break;
+        case 'update':
+          out = agentProfileManager.updateSettings(name, (args?.settings as any) || {});
+          break;
+        case 'update':
+          out = agentProfileManager.updateSettings(name, (args?.settings as any) || {});
+          break;
         case 'delete':
           await agentProfileManager.deleteProfile(name);
           out = { deleted: true };
@@ -138,19 +144,6 @@ export const mcpHandlers: Record<string, Handler> = {
         default:
           out = { profiles: agentProfileManager.list() };
       }
-      return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] };
-    }
-  },
-
-  omni_chrome_profile: async (args: any, name: string) => {
-    {
-      const { chromeProfileManager } = await import('../../browser/ChromeProfileManager.js');
-      let switched: any = undefined;
-      if (args?.folder) {
-        const { chromeLauncher } = await import('../../browser/ChromeLauncher.js');
-        switched = await chromeLauncher.switchProfile((args.browser as any) || 'chrome', args.folder as string, args.confirm === true);
-      }
-      const out = { selected: chromeProfileManager.getSelected(), browsers: await chromeProfileManager.overviewWithRunning(), switched };
       return { content: [{ type: 'text', text: JSON.stringify(out, null, 2) }] };
     }
   },

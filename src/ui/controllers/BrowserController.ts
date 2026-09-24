@@ -59,26 +59,11 @@ export class BrowserController {
     }
   }
 
+  /** Lists real installed browsers/profiles as possible cookie/password copy SOURCES for a new Hyperion agent profile. */
   public static async getProfiles(req: Request, res: Response): Promise<void> {
     // ?running=0 skips the process scan (a few seconds) for screens that only need the profile list.
     const browsers = req.query.running === '0' ? chromeProfileManager.overview() : await chromeProfileManager.overviewWithRunning();
-    res.json({ success: true, selected: chromeProfileManager.getSelected(), browsers });
-  }
-
-  public static async setProfile(req: Request, res: Response): Promise<void> {
-    const { browser, folder, confirm } = req.body || {};
-    if (!browser || !folder) {
-      res.status(400).json({ error: 'browser and folder are required' });
-      return;
-    }
-    try {
-      const { chromeLauncher } = await import('../../browser/ChromeLauncher.js');
-      const result = await chromeLauncher.switchProfile(browser, folder, confirm === true);
-      res.status(result.needsConfirm ? 409 : 200).json(result);
-    } catch (err: any) {
-      logger.error('BROWSER_CONTROLLER', `Failed to take browser control: ${err.message}`);
-      res.status(400).json({ error: err.message });
-    }
+    res.json({ success: true, browsers });
   }
 
   public static async agentProfiles(req: Request, res: Response): Promise<void> {

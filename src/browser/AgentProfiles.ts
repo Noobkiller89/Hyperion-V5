@@ -201,6 +201,19 @@ export class AgentProfileManager {
     return this.view(id, reg.profiles[id]);
   }
 
+  /**
+   * Changes the settings of an existing profile (start pages, headless, flags, window size) without
+   * touching its data dir, so cookies and logins stay. Takes effect the next time it is opened.
+   */
+  public updateSettings(idOrName: string, settings: ProfileSettings): AgentProfile {
+    const prof = this.get(idOrName);
+    if (!prof) throw new Error(`Agent profile "${idOrName}" does not exist.`);
+    const reg = this.readRegistry();
+    reg.profiles[prof.id].settings = AgentProfileManager.cleanSettings({ ...reg.profiles[prof.id].settings, ...settings });
+    this.writeRegistry(reg);
+    return this.view(prof.id, reg.profiles[prof.id]);
+  }
+
   /** Copies data from an existing profile into an already-created agent profile. Must be closed. */
   public copyInto(idOrName: string, from: CopyFrom): CopyReport {
     const prof = this.get(idOrName);
