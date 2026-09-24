@@ -20,9 +20,46 @@ export type LogModule =
  * Ensures that process.stdout is 100% reserved for JSON-RPC MCP messages.
  * All logs, traces, warnings and debug info are redirected exclusively to process.stderr.
  */
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export interface LogEntry {
+  id: number;
+  ts: number;
+  level: LogLevel;
+  module: string;
+  message: string;
+}
+
 class SafeLogger {
   private pinoLogger: pino.Logger;
   private isMcpMode: boolean = false;
+  private buffer: LogEntry[] = [];
+  private nextId = 1;
+  private listeners: Array<(e: LogEntry) => void> = [];
+  private static readonly BUFFER_MAX = 2000;
+
+  /** Live tap on every log line (used by Mission Control's per-agent consoles). Returns unsubscribe. */
+  public subscribe(fn: (e: LogEntry) => void): () => void {
+    this.listeners.push(fn);
+    return () => {
+      this.listeners = this.listeners.filter((l) => l !== fn);
+    };
+  }
+
+  public getRecent(limit = 300): LogEntry[] {
+    return this.buffer.slice(-limit);
+  }
+
+  private tap(level: LogLevel, module: string, message: string): void {
+    const entry: LogEntry = { id: this.nextId++, ts: Date.now(), level, module, message: String(message).slice(0, 2000) };
+    this.buffer.push(entry);
+    if (this.buffer.length > SafeLogger.BUFFER_MAX) this.buffer.shift();
+    for (const l of this.listeners) {
+      try {
+        l(entry);
+      } catch {}
+    }
+  }
 
   constructor() {
     this.pinoLogger = pino(
@@ -55,6 +92,7 @@ class SafeLogger {
   }
 
   public info(surface: LogModule, message: string, meta?: any) {
+    this.tap('info', surface, message);
     const colorMap: Record<string, (str: string) => string> = {
       WEB: chalk.blue,
       DESKTOP: chalk.green,
@@ -74,15 +112,18 @@ class SafeLogger {
   }
 
   public debug(surface: LogModule, message: string, meta?: any) {
+    this.tap('debug', surface, message);
     const tag = chalk.gray(`[${surface}:DEBUG]`);
     process.stderr.write(`${chalk.gray(new Date().toISOString())} ${tag} ${message}${meta ? ' ' + JSON.stringify(meta) : ''}\n`);
   }
 
   public warn(surface: string, message: string, meta?: any) {
+    this.tap('warn', surface, message);
     process.stderr.write(`${chalk.gray(new Date().toISOString())} ${chalk.yellow(`[${surface}:WARN]`)} ${message}\n`);
   }
 
   public error(surface: string, message: string, error?: any) {
+    this.tap('error', surface, message);
     process.stderr.write(`${chalk.gray(new Date().toISOString())} ${chalk.red.bold(`[${surface}:ERROR]`)} ${message} ${error?.stack || error || ''}\n`);
   }
 }

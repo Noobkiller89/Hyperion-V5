@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { playbookEngine, PlaybookManifest } from './PlaybookEngine.js';
 import { logger } from './Logger.js';
+import { learnedDir } from './StatePaths.js';
 
 export interface ActionStep {
   type: 'navigate' | 'click' | 'type' | 'wait' | 'press_key' | 'switch_desktop';
@@ -33,8 +34,8 @@ export class PlaybookSynthesizer {
   private telemetryFile: string;
 
   private constructor() {
-    this.playbooksDir = path.resolve(process.cwd(), '.hyperion', 'learned_skills', 'playbooks');
-    const telemetryDir = path.resolve(process.cwd(), '.hyperion', 'learned_skills', 'telemetry');
+    this.playbooksDir = learnedDir('playbooks');
+    const telemetryDir = learnedDir('telemetry');
     if (!fs.existsSync(this.playbooksDir)) fs.mkdirSync(this.playbooksDir, { recursive: true });
     if (!fs.existsSync(telemetryDir)) fs.mkdirSync(telemetryDir, { recursive: true });
     this.telemetryFile = path.join(telemetryDir, 'token_savings_ledger.jsonl');
@@ -67,9 +68,9 @@ export class PlaybookSynthesizer {
     // Generate TypeScript source code
     let tsCode = `/**\n * Auto-Synthesized Playbook: ${req.name}\n * Description: ${desc}\n * Tokens saved per execution: ~${tokensSaved.toLocaleString()} tokens\n */\n`;
     tsCode += `export const playbook = {\n`;
-    tsCode += `  name: "${req.name}",\n`;
-    tsCode += `  description: "${desc}",\n`;
-    tsCode += `  surface: "${surf}",\n`;
+    tsCode += `  name: ${JSON.stringify(req.name)},\n`;
+    tsCode += `  description: ${JSON.stringify(desc)},\n`;
+    tsCode += `  surface: ${JSON.stringify(surf)},\n`;
     tsCode += `  tokensSaved: ${tokensSaved},\n`;
     tsCode += `  async execute(params: Record<string, any> = {}) {\n`;
 
@@ -78,19 +79,19 @@ export class PlaybookSynthesizer {
       tsCode += `    // Step ${i + 1}: ${step.type}\n`;
       switch (step.type) {
         case 'navigate':
-          tsCode += `    await (await import('../../src/browser/CdpNativeTools.js')).cdpNativeTools.navigate("${step.value}");\n`;
+          tsCode += `    await (await import('../browser/CdpNativeTools.js')).cdpNativeTools.navigate(${JSON.stringify(String(step.value))});\n`;
           break;
         case 'click':
-          tsCode += `    await (await import('../../src/core/SurfaceRouter.js')).surfaceRouter.routeClick(${JSON.stringify(step.target)});\n`;
+          tsCode += `    await (await import('./SurfaceRouter.js')).surfaceRouter.routeClick(${JSON.stringify(step.target)});\n`;
           break;
         case 'type':
-          tsCode += `    await (await import('../../src/core/SurfaceRouter.js')).surfaceRouter.routeType("${step.value}");\n`;
+          tsCode += `    await (await import('./SurfaceRouter.js')).surfaceRouter.routeType(${JSON.stringify(String(step.value))});\n`;
           break;
         case 'wait':
           tsCode += `    await new Promise(r => setTimeout(r, ${step.value || 500}));\n`;
           break;
         case 'switch_desktop':
-          tsCode += `    await (await import('../../src/desktop/Win32Superpowers.js')).win32Superpowers.switchDesktop(Number(params.desktopId || ${step.value || 2}));\n`;
+          tsCode += `    await (await import('../desktop/Win32Superpowers.js')).win32Superpowers.switchDesktop(Number(params.desktopId || ${step.value || 2}));\n`;
           break;
       }
     }
@@ -125,15 +126,7 @@ export class PlaybookSynthesizer {
 
     playbookEngine.register(manifest);
 
-    // Record to telemetry ledger
-    const ledgerEntry = {
-      timestamp: Date.now(),
-      playbook: req.name,
-      steps: req.steps.length,
-      tokensSavedEstimate: tokensSaved,
-      filePath: targetFile,
-    };
-    fs.appendFileSync(this.telemetryFile, JSON.stringify(ledgerEntry) + '\n', 'utf8');
+    // Token savings are credited when a playbook actually RUNS, never at compile time.
 
     logger.info('SYNTHESIZER', `Playbook [${req.name}] compiled and live in PlaybookEngine button palette!`);
 

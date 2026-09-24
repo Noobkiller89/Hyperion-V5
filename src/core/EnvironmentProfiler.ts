@@ -4,6 +4,8 @@ import path from 'node:path';
 import net from 'node:net';
 import { execSync } from 'node:child_process';
 import { logger } from './Logger.js';
+import { dynamicPortManager } from './DynamicPortManager.js';
+import { config } from './Config.js';
 
 export interface HostProfile {
   timestamp: string;
@@ -138,14 +140,19 @@ export class EnvironmentProfiler {
       // Count installed packages using Python standard library importlib.metadata (pip-independent)
       const countCmd = `"${venvPython}" -c "import importlib.metadata; print(len(list(importlib.metadata.distributions())))"`;
       const countRaw = execSync(countCmd, { encoding: 'utf8', timeout: 3000 }).trim();
-      const modulesCount = parseInt(countRaw, 10) || 83;
+      const modulesCount = parseInt(countRaw, 10) || 0;
       return {
         venvPath: venvPython,
         pythonVersion: ver.replace('Python ', ''),
         modulesCount,
       };
-    } catch {
-      return { venvPath: venvPython, pythonVersion: '3.11.15', modulesCount: 83 };
+    } catch (err: any) {
+      // A broken venv (corrupted install, python.exe present but not
+      // runnable) previously still reported a fabricated healthy
+      // "3.11.15 / 83 packages" — indistinguishable from a genuinely
+      // working environment in the generated host profile.
+      logger.warn('PROFILER', `Python venv exists but is not runnable: ${err.message}`);
+      return { venvPath: venvPython, pythonVersion: null, modulesCount: 0 };
     }
   }
 
@@ -173,10 +180,10 @@ export class EnvironmentProfiler {
     adbPort?: number;
     uiPort?: number;
   }): Promise<HostProfile> {
-    const chromePort = portsOverride?.chromePort ?? 9222;
-    const bridgePort = portsOverride?.bridgePort ?? 9000;
-    const adbPort = portsOverride?.adbPort ?? 5037;
-    const uiPort = portsOverride?.uiPort ?? 9100;
+    const chromePort = portsOverride?.chromePort ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary ?? 9905;
+    const bridgePort = portsOverride?.bridgePort ?? dynamicPortManager.getAllocatedPort('desktop_bridge') ?? config.ports.desktop_bridge_primary ?? 9903;
+    const adbPort = portsOverride?.adbPort ?? dynamicPortManager.getAllocatedPort('android_adb') ?? config.ports.android_adb_proxy ?? 9906;
+    const uiPort = portsOverride?.uiPort ?? dynamicPortManager.getAllocatedPort('mission_control') ?? config.ports.mission_control_primary ?? 9900;
 
     const [isChromeUp, isBridgeUp, isAdbUp, isUiUp] = await Promise.all([
       this.probePort(chromePort),

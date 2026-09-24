@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { logger } from './Logger.js';
+import { learnedDir } from './StatePaths.js';
 
 export interface PlaybookManifest {
   name: string;
@@ -20,7 +21,7 @@ export class PlaybookEngine {
   private playbooksDir: string;
 
   private constructor() {
-    this.playbooksDir = path.resolve(process.cwd(), '.hyperion', 'learned_skills', 'playbooks');
+    this.playbooksDir = learnedDir('playbooks');
     this.ensureDirectory();
     this.registerDefaultButtons();
   }
