@@ -7,14 +7,14 @@ describe('E2E: Dynamic Port Engine (Cascade vs Manual Mode)', () => {
     await dynamicPortManager.setCascadeMode(9000, false);
   });
 
-  it('TEST-10.1: Cascade mode allocates strictly 11 contiguous consecutive ports', () => {
+  it('TEST-10.1: Cascade mode allocates strictly 12 contiguous consecutive ports', () => {
     expect(dynamicPortManager.getMode()).toBe('cascade');
     expect(dynamicPortManager.getCascadeBasePort()).toBe(9000);
 
     const allocations = dynamicPortManager.getAllAllocations();
     const surfaces = DynamicPortManager.SURFACE_ORDER;
 
-    expect(surfaces.length).toBe(11);
+    expect(surfaces.length).toBe(12);
     for (let i = 0; i < surfaces.length; i++) {
       const surface = surfaces[i];
       const expectedPort = 9000 + i;
@@ -22,7 +22,7 @@ describe('E2E: Dynamic Port Engine (Cascade vs Manual Mode)', () => {
     }
   });
 
-  it('TEST-10.2: Cascade mode allows setting custom base port and shifts all 11 ports in lockstep', async () => {
+  it('TEST-10.2: Cascade mode allows setting custom base port and shifts all 12 ports in lockstep', async () => {
     await dynamicPortManager.setCascadeMode(9100, false);
     expect(dynamicPortManager.getCascadeBasePort()).toBe(9100);
 
@@ -37,7 +37,8 @@ describe('E2E: Dynamic Port Engine (Cascade vs Manual Mode)', () => {
     expect(allocations.terminal_admin).toBe(9107);
     expect(allocations.cli_bridge).toBe(9108);
     expect(allocations.android_adb).toBe(9109);
-    expect(allocations.sse).toBe(9110);
+    expect(allocations.android_adb_daemon).toBe(9110);
+    expect(allocations.sse).toBe(9111);
   });
 
   it('TEST-10.3: Manual mode allows customizing individual ports freely without forcing cascade', () => {
@@ -71,9 +72,9 @@ describe('E2E: Dynamic Port Engine (Cascade vs Manual Mode)', () => {
     expect(eventReceived.allocations.mission_control).toBe(9000);
   });
 
-  it('TEST-10.5: scanAllPortsStatus returns live status for all 11 surfaces', async () => {
+  it('TEST-10.5: scanAllPortsStatus returns live status for all 12 surfaces', async () => {
     const statusList = await dynamicPortManager.scanAllPortsStatus();
-    expect(statusList.length).toBe(11);
+    expect(statusList.length).toBe(12);
     for (const item of statusList) {
       expect(typeof item.port).toBe('number');
       expect(typeof item.available).toBe('boolean');

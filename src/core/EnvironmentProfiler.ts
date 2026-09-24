@@ -182,7 +182,9 @@ export class EnvironmentProfiler {
   }): Promise<HostProfile> {
     const chromePort = portsOverride?.chromePort ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary ?? 9905;
     const bridgePort = portsOverride?.bridgePort ?? dynamicPortManager.getAllocatedPort('desktop_bridge') ?? config.ports.desktop_bridge_primary ?? 9903;
-    const adbPort = portsOverride?.adbPort ?? dynamicPortManager.getAllocatedPort('android_adb') ?? config.ports.android_adb_proxy ?? 9906;
+    // The real adb.exe daemon (ANDROID_ADB_SERVER_PORT), not android_adb (Hyperion's own status
+    // proxy for it) — those were being conflated here, mislabeling the proxy port as the daemon's.
+    const adbPort = portsOverride?.adbPort ?? dynamicPortManager.getAllocatedPort('android_adb_daemon') ?? config.android.adb_port;
     const uiPort = portsOverride?.uiPort ?? dynamicPortManager.getAllocatedPort('mission_control') ?? config.ports.mission_control_primary ?? 9900;
 
     const [isChromeUp, isBridgeUp, isAdbUp, isUiUp] = await Promise.all([

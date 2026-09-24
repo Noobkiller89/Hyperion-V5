@@ -4,14 +4,16 @@
   const anchor = document.getElementById('chrome-footer');
   if (!anchor) return;
 
+  // Two rows (not one long one): the picker+actions can get tight next to "+ Crear perfil
+  // Hyperion" in a narrow card, and a single flex row with no wrap just clips it at the edge.
   const bar = document.createElement('div');
-  bar.style.cssText = 'display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;';
+  bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;margin-top:6px;';
   bar.innerHTML =
-    '<select id="select-agent-profile" class="form-input" style="font-size:11px;padding:2px 6px;flex:1;" title="Perfiles Hyperion para agentes IA"><option value="">Perfiles Hyperion...</option></select>' +
+    '<select id="select-agent-profile" class="form-input" style="font-size:11px;padding:2px 6px;flex:1 1 100px;min-width:0;" title="Perfiles Hyperion para agentes IA"><option value="">Perfiles Hyperion...</option></select>' +
     '<button id="btn-agent-open" class="btn btn--secondary btn--xs">Abrir</button>' +
     '<button id="btn-agent-close" class="btn btn--secondary btn--xs">Cerrar</button>' +
     '<button id="btn-agent-delete" class="btn btn--secondary btn--xs" title="Borra solo este perfil de Hyperion">Borrar</button>' +
-    '<button id="btn-agent-new" class="btn btn--primary btn--xs">+ Crear perfil Hyperion</button>';
+    '<button id="btn-agent-new" class="btn btn--primary btn--xs" style="flex:1 1 100%;">+ Crear perfil Hyperion</button>';
   (anchor.firstElementChild || anchor).insertAdjacentElement('afterend', bar);
 
   const status = document.createElement('div');

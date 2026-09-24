@@ -20,6 +20,7 @@ export class PortsController {
         terminal_admin: 'Terminal Admin Elevated Worker (UAC/UIPI)',
         cli_bridge: 'bin/hyperion.js CLI status/command server',
         android_adb: 'Android ADB Proxy / Stream',
+        android_adb_daemon: 'Real adb.exe server (ANDROID_ADB_SERVER_PORT)',
         sse: 'Real-time SSE / Event Stream',
       };
       const allocations = dynamicPortManager.getAllAllocations();
@@ -40,9 +41,13 @@ export class PortsController {
         cascadeBasePort: dynamicPortManager.getCascadeBasePort(),
         powerGrid,
         allocations: allocationsPayload,
-        // The real ADB daemon is external (adb start-server); android_adb above
-        // is Hyperion's own HTTP proxy for it — two different things.
-        adbDaemon: { port: config.android.adb_port, inUse: !(await dynamicPortManager.isPortAvailable(config.android.adb_port)) },
+        // The real ADB daemon is external (adb start-server), reachable at whatever port
+        // ANDROID_ADB_SERVER_PORT was set to (now part of the cascade); android_adb above is
+        // Hyperion's own HTTP proxy for it — two different things.
+        adbDaemon: await (async () => {
+          const p = dynamicPortManager.getAllocatedPort('android_adb_daemon') || config.android.adb_port;
+          return { port: p, inUse: !(await dynamicPortManager.isPortAvailable(p)) };
+        })(),
       });
     } catch (err: any) {
       logger.error('PORTS_CONTROLLER', `Failed to query ports: ${err.message}`);

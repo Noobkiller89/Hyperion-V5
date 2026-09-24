@@ -17,6 +17,7 @@ export type PortSurface =
   | 'terminal_admin'
   | 'cli_bridge'
   | 'android_adb'
+  | 'android_adb_daemon'
   | 'sse';
 
 export type PortMode = 'cascade' | 'manual';
@@ -53,8 +54,9 @@ export class DynamicPortManager extends EventEmitter {
     'virtual_chrome',         // +6  (e.g. 9906) — Chrome CDP, headless (AI's own)
     'terminal_admin',         // +7  (e.g. 9907) — elevated terminal
     'cli_bridge',             // +8  (e.g. 9908) — bin/hyperion.js's own network-reachable status/command server
-    'android_adb',            // +9  (e.g. 9909)
-    'sse',                    // +10 (e.g. 9910) — real-time agent event stream
+    'android_adb',            // +9  (e.g. 9909) — Hyperion's own ADB status/proxy server
+    'android_adb_daemon',     // +10 (e.g. 9910) — the REAL `adb.exe` server itself (ANDROID_ADB_SERVER_PORT); was hardcoded to the system default 5037, now cascades like everything else
+    'sse',                    // +11 (e.g. 9911) — real-time agent event stream
   ];
 
   private constructor() {
@@ -251,7 +253,7 @@ export class DynamicPortManager extends EventEmitter {
     this.applyAllocations();
     this.savePersistedState();
     this.emit('ports_updated', { mode: 'cascade', allocations: this.getAllAllocations() });
-    logger.info('PORT_MANAGER', `Switched to CASCADE mode on base port ${this.cascadeBasePort} (+0..+10)`);
+    logger.info('PORT_MANAGER', `Switched to CASCADE mode on base port ${this.cascadeBasePort} (+0..+${DynamicPortManager.SURFACE_ORDER.length - 1})`);
     return this.cascadeBasePort;
   }
 
