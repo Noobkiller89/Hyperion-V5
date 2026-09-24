@@ -25,9 +25,9 @@ export function setupVaultAndJournal() {
         const card = document.createElement('div');
         card.className = 'vault-card';
         card.innerHTML = `
-          <div class="vault-card__name">${asset.fileName}</div>
+          <div class="vault-card__name">${asset.name}</div>
           <div class="vault-card__meta">${asset.category} • ${asset.sizeBytes} B</div>
-          <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono);">${new Date(asset.timestamp).toLocaleTimeString()}</div>
+          <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px; font-family: var(--font-mono);">${new Date(asset.createdAt).toLocaleTimeString()}</div>
         `;
         vaultGrid.appendChild(card);
       });

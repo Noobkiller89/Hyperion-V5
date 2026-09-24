@@ -118,7 +118,13 @@ export class TelemetryBroadcaster {
    * now means both are true, not just that the process is up.
    */
   private async checkChromeStatus(): Promise<SurfaceConnectionStatus> {
-    const port = dynamicPortManager.getAllocatedPort('chrome_cdp');
+    // Prefer whichever Chrome is actually driving omni_web/the viewport right now (a Hyperion
+    // agent profile's own dynamic port, set via chromeConnection.setActivePort on open) over the
+    // static chrome_cdp cascade slot: nothing is ever launched on that fixed slot once the user is
+    // on the agent-profile workflow (the old "take control of the real browser" feature that used
+    // to bind there was removed), so this used to always report the surface offline/connecting
+    // while a real, connected agent-profile browser sat on a different port the whole time.
+    const port = chromeConnection.getActivePort() ?? dynamicPortManager.getAllocatedPort('chrome_cdp');
     const start = Date.now();
     try {
       const res = await axios.get(`http://127.0.0.1:${port}/json/version`, { timeout: 800 });

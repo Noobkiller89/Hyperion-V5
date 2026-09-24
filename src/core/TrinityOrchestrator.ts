@@ -3,6 +3,7 @@ import { config } from './Config.js';
 import { logger } from './Logger.js';
 import { environmentProfiler } from './EnvironmentProfiler.js';
 import { dynamicPortManager } from './DynamicPortManager.js';
+import { chromeConnection } from '../browser/ChromeConnection.js';
 
 export interface SurfaceHealth {
   surface: 'web' | 'desktop' | 'mobile';
@@ -25,13 +26,12 @@ export class TrinityOrchestrator {
   }
 
   public async checkWebHealth(): Promise<SurfaceHealth> {
-    // Resolve the live cascade port the same way every other consumer does
-    // (ChromeConnection, ChromeLauncher, MissionControlServer, ...) — this
-    // used to read only the static config default, so a boot-time cascade
-    // relocation (the exact scenario CLAUDE.md's dynamic-port note
-    // describes) made this report the surface offline even while it was
-    // genuinely running, just on a different port.
-    const port = dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
+    // Prefer whatever Chrome is actually driving the viewport/omni_web right now (a Hyperion
+    // agent profile's own dynamic port, set via chromeConnection.setActivePort on open) over the
+    // static chrome_cdp cascade slot: once the user is on the agent-profile workflow, that fixed
+    // slot has nothing listening on it — nothing is ever launched there — so this used to report
+    // "offline" while a real, connected browser sat on a different port the whole time.
+    const port = chromeConnection.getActivePort() ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
     const endpoint = `http://127.0.0.1:${port}/json/version`;
     const start = Date.now();
     try {
