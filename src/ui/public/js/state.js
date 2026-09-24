@@ -1,14 +1,14 @@
 export const state = {
   surfaces: {
-    chrome: { state: 'connecting', port: 9222, latencyMs: 0, badges: [] },
-    desktop: { state: 'connecting', port: 9000, latencyMs: 0 },
-    mobile: { state: 'connecting', port: 5037, latencyMs: 0 },
+    chrome: { state: 'connecting', port: null, latencyMs: 0, badges: [] },
+    desktop: { state: 'connecting', port: null, latencyMs: 0 },
+    mobile: { state: 'connecting', port: null, latencyMs: 0 },
   },
   ports: {
-    chrome_cdp: 9222,
-    desktop_bridge: 9000,
-    mission_control: 9100,
-    android_adb: 5037,
+    mission_control: null,
+    desktop_bridge: null,
+    chrome_cdp: null,
+    android_adb: null,
   },
   telemetry: {
     uptimeSeconds: 0,

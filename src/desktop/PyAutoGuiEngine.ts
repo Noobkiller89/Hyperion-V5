@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { logger } from '../core/Logger.js';
@@ -32,7 +33,7 @@ export class PyAutoGuiEngine {
     this.workerScript = path.resolve(process.cwd(), 'src', 'desktop', 'py_bridge', 'pyautogui_worker.py');
     // Prefer .venv python if available
     const venvPython = path.resolve(process.cwd(), '.venv', 'Scripts', 'python.exe');
-    this.pythonExe = venvPython;
+    this.pythonExe = fs.existsSync(venvPython) ? venvPython : process.platform === 'win32' ? 'python' : 'python3';
   }
 
   public static getInstance(): PyAutoGuiEngine {
@@ -51,6 +52,14 @@ export class PyAutoGuiEngine {
 
       let stdout = '';
       let stderr = '';
+
+      // A missing interpreter or a hung worker must fail fast with a clear error, never hang the caller.
+      child.on('error', (err) => reject(new Error(`Could not start the Python worker (${this.pythonExe}): ${err.message}. Run "npm run setup" to install the Python environment.`)));
+      const guard = setTimeout(() => {
+        child.kill();
+        reject(new Error(`PyAutoGUI worker timed out running "${action}"`));
+      }, 30000);
+      child.on('close', () => clearTimeout(guard));
 
       child.stdout.on('data', (d) => { stdout += d.toString('utf8'); });
       child.stderr.on('data', (d) => { stderr += d.toString('utf8'); });

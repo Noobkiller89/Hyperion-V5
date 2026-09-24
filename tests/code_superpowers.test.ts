@@ -1,3 +1,4 @@
+import { pythonDesktopReady, insideGitCheckout } from './_helpers/environment.js';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -70,7 +71,7 @@ describe('Code Superpowers Suite', () => {
     expect(sample?.sizeBytes).toBeGreaterThan(0);
   });
 
-  it('should query git status without breaking stdout', async () => {
+  it.skipIf(!insideGitCheckout)('should query git status without breaking stdout', async () => {
     const status = await gitSuperpowers.getStatus();
     expect(status.branch).toBeDefined();
     expect(Array.isArray(status.modified)).toBe(true);

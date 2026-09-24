@@ -5,6 +5,9 @@ import { Server as SocketIoServer } from 'socket.io';
 import { SystemTelemetry, SurfaceConnectionStatus } from '../types/MissionControlTypes.js';
 import { dynamicPortManager } from '../../core/DynamicPortManager.js';
 import { chromeConnection } from '../../browser/ChromeConnection.js';
+import { chromeLauncher } from '../../browser/ChromeLauncher.js';
+import { manusOverlayEngine } from '../../overlay/ManusOverlayEngine.js';
+import { manusOverlayExecutor } from '../../agents/executors/web/ManusOverlayExecutor.js';
 import { config } from '../../core/Config.js';
 import { logger } from '../../core/Logger.js';
 
@@ -17,7 +20,6 @@ export class TelemetryBroadcaster {
   private startTime = Date.now();
   private totalScreenshots = 0;
   private totalMacros = 0;
-  private tokenSavings = 142000; // Tracked accumulated savings
 
   public static getInstance(): TelemetryBroadcaster {
     if (!TelemetryBroadcaster.instance) {
@@ -56,7 +58,6 @@ export class TelemetryBroadcaster {
 
   public recordMacroExecution(): void {
     this.totalMacros += 1;
-    this.tokenSavings += Math.floor(Math.random() * 2500) + 1500;
   }
 
   public recordScreenshot(): void {
@@ -70,6 +71,7 @@ export class TelemetryBroadcaster {
     const chromeStatus = await this.checkChromeStatus();
     const desktopStatus = await this.checkDesktopStatus();
     const mobileStatus = await this.checkMobileStatus();
+    const tokenMetrics = (await import('../../engines/AgentTokenTracker.js')).agentTokenTracker.getSummary();
 
     return {
       timestamp: Date.now(),
@@ -99,29 +101,77 @@ export class TelemetryBroadcaster {
         activeSessions: 1,
         totalScreenshotsCaptured: this.totalScreenshots,
         totalMacroExecutions: this.totalMacros,
-        tokenSavingsAccumulated: this.tokenSavings,
+        // No more random increment — mirrors the one real, measured source
+        // (AgentTokenTracker) instead of a fabricated counter that seeded at
+        // 142000 and grew by a random 1500-4000 on every macro run.
+        tokenSavingsAccumulated: tokenMetrics.totalTokensSaved,
       },
+      tokenMetrics,
     };
   }
 
+  /**
+   * "Chrome connected" and "Manus overlay active" used to be two independent
+   * manual steps. Here they're merged: a reachable Chrome auto-opens the
+   * shared CDP socket and auto-injects/re-injects Manus if it isn't already
+   * present (e.g. after a page navigation cleared the singleton) — "online"
+   * now means both are true, not just that the process is up.
+   */
   private async checkChromeStatus(): Promise<SurfaceConnectionStatus> {
     const port = dynamicPortManager.getAllocatedPort('chrome_cdp');
     const start = Date.now();
     try {
-      const isConnected = chromeConnection.isSocketConnected();
       const res = await axios.get(`http://127.0.0.1:${port}/json/version`, { timeout: 800 });
+
+      let wsConnected = chromeConnection.isSocketConnected();
+      if (!wsConnected) {
+        try {
+          await chromeConnection.getOrConnectWs(port);
+          wsConnected = true;
+        } catch {
+          wsConnected = false;
+        }
+      }
+
+      let overlayActive = false;
+      if (wsConnected) {
+        overlayActive = await manusOverlayEngine.isOverlayActive(port);
+        if (!overlayActive) {
+          try {
+            await manusOverlayExecutor.ensureOverlayActive();
+            // ensureOverlayActive() resolving without throwing is not proof
+            // the overlay singleton actually exists in the page — re-check
+            // the real DOM state instead of assuming success from a bare
+            // non-throw.
+            overlayActive = await manusOverlayEngine.isOverlayActive(port);
+          } catch (err: any) {
+            logger.warn('TELEMETRY', `Auto Manus overlay injection failed: ${err.message}`);
+          }
+        }
+      }
+
       return {
         surface: 'chrome',
-        state: isConnected ? 'online' : 'connecting',
+        state: wsConnected && overlayActive ? 'online' : 'connecting',
         port,
         latencyMs: Date.now() - start,
         details: {
           browser: res.data?.Browser || 'Chrome',
           protocolVersion: res.data?.['Protocol-Version'],
+          manusOverlayActive: overlayActive,
         },
         lastSeen: Date.now(),
       };
     } catch {
+      // Chrome isn't reachable at all: auto-launch an isolated, visible CDP
+      // instance instead of leaving the surface permanently OFFLINE waiting
+      // for someone to start Chrome by hand. Fire-and-forget — ChromeLauncher
+      // itself guards against a second launch if one is already in flight,
+      // and the next telemetry tick(s) will pick up the result.
+      // Never pop a real Chrome window from a test run.
+      if (process.env.VITEST || process.env.NODE_ENV === 'test') {
+        return { surface: 'chrome', state: 'offline', port, latencyMs: -1, lastSeen: 0 };
+      }
       return {
         surface: 'chrome',
         state: 'offline',
@@ -149,6 +199,13 @@ export class TelemetryBroadcaster {
         lastSeen: Date.now(),
       };
     } catch {
+      // Not reachable: the DesktopBridgeServer guards its own concurrent
+      // launches, so it's safe to call this on every tick when offline.
+      const { desktopBridgeServer } = await import('../../core/DesktopBridgeServer.js');
+      desktopBridgeServer.ensureRunning(port).catch((err: any) => {
+        logger.warn('TELEMETRY', `Auto-restart of Desktop Bridge Server failed: ${err.message}`);
+      });
+
       return {
         surface: 'desktop',
         state: 'offline',

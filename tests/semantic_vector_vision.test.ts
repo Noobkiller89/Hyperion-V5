@@ -1,7 +1,9 @@
+import { pythonDesktopReady, insideGitCheckout } from './_helpers/environment.js';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SvgWireframeGenerator } from '../src/vision/SvgWireframeGenerator.js';
 import { FoveatedVisionPipeline } from '../src/vision/FoveatedVisionPipeline.js';
 import { SemanticVectorVisionEngine } from '../src/vision/SemanticVectorVisionEngine.js';
+import { SurfaceRouter } from '../src/core/SurfaceRouter.js';
 import { VectorElement, RoIBoundingBox } from '../src/vision/types/VectorVisionTypes.js';
 import sharp from 'sharp';
 
@@ -150,14 +152,21 @@ describe('Pilar 6: Semantic Vector Vision & Foveated Vision Pipeline (SOM-V)', (
   });
 
   describe('TEST-4.13: SemanticVectorVisionEngine', () => {
-    it('computes accurate token savings (>70%) for vector snapshots', async () => {
+    it('reports a tokenSavingsPercent in the documented [10,95] clamp range', async () => {
+      // NOTE: tokenSavingsPercent is computed from a fixed formula
+      // (rawTokens=1500 constant; vectorTokens from element count), not a
+      // real measured before/after LLM token count — this test only
+      // verifies the formula's arithmetic behaves as documented, it is NOT
+      // a claim that the percentage reflects genuine token savings. See
+      // _docs/PLAN_DE_REMEDIACION_FASES.md FASE R7 for the honesty gap.
       const engine = SemanticVectorVisionEngine.getInstance();
       const snapshot = await engine.captureVectorized('web');
 
       expect(snapshot).toBeDefined();
       expect(snapshot.surface).toBe('web');
       expect(Array.isArray(snapshot.elements)).toBe(true);
-      expect(snapshot.tokenSavingsPercent).toBeGreaterThanOrEqual(70);
+      expect(snapshot.tokenSavingsPercent).toBeGreaterThanOrEqual(10);
+      expect(snapshot.tokenSavingsPercent).toBeLessThanOrEqual(95);
     });
 
     it('exports an SVG wireframe from the active surface', async () => {
@@ -167,6 +176,34 @@ describe('Pilar 6: Semantic Vector Vision & Foveated Vision Pipeline (SOM-V)', (
       expect(svgResult).toBeDefined();
       expect(svgResult.svg).toContain('<svg');
       expect(svgResult.sizeBytes).toBeGreaterThan(0);
+    });
+
+    it.skipIf(!pythonDesktopReady)('captures vectorized snapshots for desktop and mobile surfaces', async () => {
+      const engine = SemanticVectorVisionEngine.getInstance();
+
+      const desktopSnapshot = await engine.captureVectorized('desktop');
+      expect(desktopSnapshot).toBeDefined();
+      expect(desktopSnapshot.surface).toBe('desktop');
+      expect(desktopSnapshot.tokenSavingsPercent).toBeGreaterThanOrEqual(70);
+
+      const mobileSnapshot = await engine.captureVectorized('mobile');
+      expect(mobileSnapshot).toBeDefined();
+      expect(mobileSnapshot.surface).toBe('mobile');
+      expect(mobileSnapshot.tokenSavingsPercent).toBeGreaterThanOrEqual(70);
+    });
+
+    it.skipIf(!pythonDesktopReady)('routes unified vision requests through SurfaceRouter with SOM-V formats', async () => {
+      const router = SurfaceRouter.getInstance();
+
+      const vectorRes = await router.routeSee('desktop', { format: 'vector' });
+      expect(vectorRes.surface).toBe('desktop');
+      expect(vectorRes.vectorSnapshot).toBeDefined();
+      expect(vectorRes.vectorSnapshot.elements).toBeDefined();
+
+      const svgRes = await router.routeSee('web', { format: 'svg' });
+      expect(svgRes.surface).toBe('web');
+      expect(svgRes.svgWireframe).toBeDefined();
+      expect(svgRes.svgWireframe.svg).toContain('<svg');
     });
   });
 });

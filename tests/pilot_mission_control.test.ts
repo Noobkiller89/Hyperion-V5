@@ -17,7 +17,7 @@ describe('Trinity Mission Control Pilot UI Tests', () => {
 
   it('starts the server and reports isServerRunning = true', () => {
     expect(missionControlServer.isServerRunning()).toBe(true);
-    expect(activePort).toBeGreaterThanOrEqual(9100);
+    expect(activePort).toBeGreaterThanOrEqual(9000);
   });
 
   it('GET /api/health returns 200 OK and valid health payload', async () => {
@@ -51,23 +51,23 @@ describe('Trinity Mission Control Pilot UI Tests', () => {
     expect(res.status).toBe(200);
     expect(res.data.success).toBe(true);
     expect(Array.isArray(res.data.macros)).toBe(true);
-    expect(res.data.macros.length).toBeGreaterThan(4);
+    expect(res.data.macros.length).toBeGreaterThan(3);
 
     const macroIds = res.data.macros.map((m: any) => m.id);
     expect(macroIds).toContain('web_manus_inject');
-    expect(macroIds).toContain('desktop_star_receipt');
+    expect(macroIds).toContain('desktop_switch_pos');
     expect(macroIds).toContain('enterprise_odoo_sync');
   });
 
   it('POST /api/macros/execute dispatches a macro and updates telemetry', async () => {
     const res = await axios.post(`${baseUrl}/api/macros/execute`, {
-      id: 'desktop_star_receipt',
+      id: 'web_manus_kill',
       params: {},
     });
     expect(res.status).toBe(200);
     expect(res.data.success).toBe(true);
-    expect(res.data.result.driver).toContain('Star TSP100');
-    expect(res.data.result.pageSize).toBe('72mm x Receipt');
+    // No Chrome is attached in the test run: the macro must say so honestly instead of pretending.
+    expect(res.data.result.success).toBe(false);
   });
 
   it('GET /api/stream/frame/:surface returns valid surface frames for all 3 surfaces', async () => {

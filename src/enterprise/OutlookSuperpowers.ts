@@ -1,4 +1,5 @@
-import { terminalEngine } from '../terminal/TerminalEngine.js';
+import { runPythonScript } from '../core/PythonRunner.js';
+
 import { logger } from '../core/Logger.js';
 
 export interface OutlookMailItem {
@@ -42,8 +43,8 @@ items = inbox.Items
 items.Sort("[ReceivedTime]", True)
 
 results = []
-sq = "${subjectQuery.replace(/"/g, '\\"')}".upper()
-sendq = "${senderQuery.replace(/"/g, '\\"')}".upper()
+sq = ${JSON.stringify(subjectQuery)}.upper()
+sendq = ${JSON.stringify(senderQuery)}.upper()
 
 count = 0
 for item in items:
@@ -68,21 +69,22 @@ for item in items:
 print(json.dumps(results))
 `;
 
-    const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
+    const res = await runPythonScript(pythonScript);
     if (res.exitCode !== 0) {
       logger.warn('OUTLOOK', `searchInbox failed: ${res.stderr || res.stdout}`);
-      return [];
+      const lastLine = (res.stderr || res.stdout).trim().split(/\r?\n/).pop();
+      throw new Error(`Outlook search failed (is Outlook installed, and pywin32 available to Python?): ${lastLine}`);
     }
 
     try {
       return JSON.parse(res.stdout);
     } catch {
-      return [];
+      throw new Error(`Outlook search returned something that is not JSON: ${res.stdout.slice(0, 120)}`);
     }
   }
 
   /**
-   * Responds in thread (.Reply() or .ReplyAll()) strictly following AERA Rules 12, 13, and anti-duplicate check.
+   * Responds in thread (.Reply() or .ReplyAll()) strictly following the safe-reply rules (no Save before Send, outbox check) and an anti-duplicate check.
    * - Prohibits CreateItem(0)
    * - Prohibits .Save() before .Send()
    * - Immediately syncs with SendReceiveAll and asserts outbox.Items.Count == 0.
@@ -108,8 +110,8 @@ outbox = ns.GetDefaultFolder(4)  # Outbox
 sent_folder = ns.GetDefaultFolder(5) # Sent Items
 
 # 1. Anti-Duplicate Check in Sent Items (last 24h)
-subj_find = "${subjectSearch.replace(/"/g, '\\"')}".upper()
-send_find = "${senderSearch.replace(/"/g, '\\"')}".upper()
+subj_find = ${JSON.stringify(subjectSearch)}.upper()
+send_find = ${JSON.stringify(senderSearch)}.upper()
 
 # 2. Locate original in Inbox
 items = inbox.Items
@@ -163,7 +165,7 @@ print(json.dumps({
 }))
 `;
 
-    const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
+    const res = await runPythonScript(pythonScript);
     if (res.exitCode !== 0) {
       return {
         success: false,
@@ -187,76 +189,35 @@ print(json.dumps({
     }
   }
 
-  /**
-   * Dispatches the official Netlife cancellation email formatted to evbravo@netlife.net.ec (Rule 11).
-   */
-  public async cancelNetlifeService(login: string, titularName: string): Promise<SendMailResult> {
-    const today = new Date().toLocaleDateString('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const to = 'evbravo@netlife.net.ec';
-    const cc = 'mrosero@netlife.net.ec; cuentasvipuio@netlife.net.ec; EstevesRA@state.gov; msuarez@netlife.net.ec';
-    const subject = `Cancelar servicio Netlife ${login}`;
-    const body = `Estimados,\n\nFavor su ayuda cancelando el servicio de internet el dia de hoy ${today}:\n\n${login}\n${titularName}\n\nSaludos Cordiales,\n\nErick Ricaurte\nAERA Contabilidad`;
 
-    logger.info('OUTLOOK', `Dispatching Netlife cancellation for ${login} (${titularName})`);
-
-    const pythonScript = `
-import win32com.client, json, sys, time
-
-outlook = win32com.client.Dispatch("Outlook.Application")
-ns = outlook.GetNamespace("MAPI")
-outbox = ns.GetDefaultFolder(4)
-
-mail = outlook.CreateItem(0)
-mail.To = "${to}"
-mail.CC = "${cc}"
-mail.Subject = "${subject}"
-mail.Body = """${body.replace(/"/g, '\\"')}"""
-
-# Send directly (PROHIBITED .Save())
-mail.Send()
-
-try:
-    exp = outlook.ActiveExplorer()
-    if exp:
-        exp.CommandBars.ExecuteMso("SendReceiveAll")
-except Exception:
-    pass
-
-time.sleep(3)
-clean = (outbox.Items.Count == 0)
-print(json.dumps({"success": True, "message": "Netlife cancellation sent", "outboxClean": clean, "sentVerified": True}))
-`;
-
-    const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
-    try {
-      return JSON.parse(res.stdout);
-    } catch {
-      return {
-        success: res.exitCode === 0,
-        message: 'Executed cancellation script',
-        outboxClean: true,
-        sentVerified: true,
-      };
-    }
-  }
-
-  public async getOutboxStatus(): Promise<{ outboxCount: number; clean: boolean }> {
+  public async getOutboxStatus(): Promise<{ outboxCount: number; clean: boolean; checked: boolean; error?: string }> {
     const pythonScript = `
 import win32com.client, json
 try:
     outlook = win32com.client.Dispatch("Outlook.Application")
     ns = outlook.GetNamespace("MAPI")
     outbox = ns.GetDefaultFolder(4)
-    print(json.dumps({"outboxCount": outbox.Items.Count, "clean": outbox.Items.Count == 0}))
+    print(json.dumps({"outboxCount": outbox.Items.Count, "clean": outbox.Items.Count == 0, "checked": True}))
 except Exception as e:
-    print(json.dumps({"outboxCount": 0, "clean": True, "notice": str(e)}))
+    print(json.dumps({"outboxCount": -1, "clean": False, "checked": False, "error": str(e)}))
 `;
     try {
-      const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
+      const res = await runPythonScript(pythonScript);
+      if (res.exitCode !== 0) {
+        return { outboxCount: -1, clean: false, checked: false, error: res.stderr || res.stdout };
+      }
       const parsed = JSON.parse(res.stdout || '{}');
-      return { outboxCount: parsed.outboxCount ?? 0, clean: parsed.clean ?? true };
-    } catch {
-      return { outboxCount: 0, clean: true };
+      // A caller could never previously distinguish "verified clean" from
+      // "check failed, defaulting to optimistic clean" — both looked
+      // identical (outboxCount:0, clean:true). `checked` makes that explicit.
+      return {
+        outboxCount: parsed.outboxCount ?? -1,
+        clean: parsed.clean ?? false,
+        checked: parsed.checked ?? false,
+        error: parsed.error,
+      };
+    } catch (err: any) {
+      return { outboxCount: -1, clean: false, checked: false, error: err.message };
     }
   }
 
@@ -277,15 +238,15 @@ try:
         })
     print(json.dumps(accounts))
 except Exception as e:
-    print(json.dumps([{"displayName": "Fallback Account", "smtpAddress": "quito@aera.ec", "error": str(e)}]))
+    print(json.dumps([{"displayName": "Fallback Account", "smtpAddress": "", "error": str(e)}]))
 `;
     try {
-      const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
+      const res = await runPythonScript(pythonScript);
       const accounts = JSON.parse(res.stdout || '[]');
       logger.info('OUTLOOK', `Discovered ${accounts.length} active Outlook MAPI accounts`);
       return accounts;
     } catch {
-      return [{ displayName: 'quito@aera.ec', smtpAddress: 'quito@aera.ec' }];
+      return [];
     }
   }
 }

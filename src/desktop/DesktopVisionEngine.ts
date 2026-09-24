@@ -1,3 +1,4 @@
+import { runPythonScript } from '../core/PythonRunner.js';
 import fs from 'node:fs';
 import { pyAutoGuiEngine } from './PyAutoGuiEngine.js';
 import { terminalEngine } from '../terminal/TerminalEngine.js';
@@ -135,7 +136,7 @@ print(json.dumps(matches))
 `;
 
     try {
-      const res = await terminalEngine.execCommand(`python -c "${pythonScript.replace(/\n/g, ' ')}"`);
+      const res = await runPythonScript(pythonScript);
       return JSON.parse(res.stdout || '[]');
     } catch {
       return [];

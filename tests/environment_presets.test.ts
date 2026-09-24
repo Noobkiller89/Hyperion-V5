@@ -30,9 +30,9 @@ describe('EnvironmentPresetManager', () => {
     const updated = await environmentPresetManager.updatePortMapping('chrome_cdp', 9225);
     expect(updated.ports.chromeCdp.port).toBe(9225);
 
-    // Restore to 9222
-    const restored = await environmentPresetManager.updatePortMapping('chrome_cdp', 9222);
-    expect(restored.ports.chromeCdp.port).toBe(9222);
+    // Restore to 9005
+    const restored = await environmentPresetManager.updatePortMapping('chrome_cdp', 9005);
+    expect(restored.ports.chromeCdp.port).toBe(9005);
   });
 
   it('should retrieve active profile markdown for master prompt injection', async () => {

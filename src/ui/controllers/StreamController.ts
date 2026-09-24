@@ -30,39 +30,61 @@ export class StreamController {
     const { surface, x, y, sid, button } = req.body;
 
     try {
-      if (surface === 'chrome' && sid !== undefined) {
-        // Overlay badge click
-        if (chromeConnection.isSocketConnected()) {
-          const evalRes = await chromeConnection.send('Runtime.evaluate', {
-            expression: `
-              (function() {
-                const el = window.__HY_MANUS_SINGLETON?.elements?.find(e => e.sid === ${Number(sid)});
-                if (el && el.center) {
-                  return { success: true, center: el.center };
-                }
-                return { success: false };
-              })()
-            `,
-            returnByValue: true,
-          });
+      if (surface === 'chrome') {
+        if (sid !== undefined) {
+          // Overlay badge click
+          if (chromeConnection.isSocketConnected()) {
+            const evalRes = await chromeConnection.send('Runtime.evaluate', {
+              expression: `
+                (function() {
+                  const el = window.__HY_MANUS_SINGLETON?.elements?.find(e => e.sid === ${Number(sid)});
+                  if (el && el.center) {
+                    return { success: true, center: el.center };
+                  }
+                  return { success: false };
+                })()
+              `,
+              returnByValue: true,
+            });
 
-          if (evalRes?.result?.value?.success) {
-            const { center } = evalRes.result.value;
+            if (evalRes?.result?.value?.success) {
+              const { center } = evalRes.result.value;
+              await chromeConnection.send('Input.dispatchMouseEvent', {
+                type: 'mousePressed',
+                x: center.x,
+                y: center.y,
+                button: button || 'left',
+                clickCount: 1,
+              });
+              await chromeConnection.send('Input.dispatchMouseEvent', {
+                type: 'mouseReleased',
+                x: center.x,
+                y: center.y,
+                button: button || 'left',
+                clickCount: 1,
+              });
+              res.json({ success: true, target: `badge:${sid}`, coordinates: center });
+              return;
+            }
+          }
+        } else if (x !== undefined && y !== undefined) {
+          // Direct physical coordinate click on Chrome
+          if (chromeConnection.isSocketConnected()) {
             await chromeConnection.send('Input.dispatchMouseEvent', {
               type: 'mousePressed',
-              x: center.x,
-              y: center.y,
-              button: 'left',
+              x: Number(x),
+              y: Number(y),
+              button: button || 'left',
               clickCount: 1,
             });
             await chromeConnection.send('Input.dispatchMouseEvent', {
               type: 'mouseReleased',
-              x: center.x,
-              y: center.y,
-              button: 'left',
+              x: Number(x),
+              y: Number(y),
+              button: button || 'left',
               clickCount: 1,
             });
-            res.json({ success: true, target: `badge:${sid}`, coordinates: center });
+            res.json({ success: true, target: 'chrome_coords', x: Number(x), y: Number(y) });
             return;
           }
         }
@@ -83,6 +105,41 @@ export class StreamController {
       res.status(400).json({ error: 'Missing coordinates or valid target surface parameters.' });
     } catch (err: any) {
       logger.error('STREAM_CONTROLLER', `Click execution error: ${err.message}`);
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  public static async handleType(req: Request, res: Response): Promise<void> {
+    const { surface, text, key } = req.body;
+
+    try {
+      if (surface === 'chrome') {
+        if (chromeConnection.isSocketConnected()) {
+          if (text) {
+            await chromeConnection.send('Input.insertText', { text });
+          } else if (key) {
+            await chromeConnection.send('Input.dispatchKeyEvent', { type: 'keyDown', key });
+            await chromeConnection.send('Input.dispatchKeyEvent', { type: 'keyUp', key });
+          }
+          res.json({ success: true, surface: 'chrome', text, key });
+          return;
+        }
+      }
+
+      if (surface === 'desktop') {
+        if (text) {
+          await win32Superpowers.setClipboard(text);
+          await win32Superpowers.sendHardwareScancode('v', ['ctrl']);
+        } else if (key) {
+          await win32Superpowers.sendHardwareScancode(key);
+        }
+        res.json({ success: true, surface: 'desktop', text, key });
+        return;
+      }
+
+      res.status(400).json({ error: 'Unsupported surface for typing or parameters missing.' });
+    } catch (err: any) {
+      logger.error('STREAM_CONTROLLER', `Type execution error: ${err.message}`);
       res.status(500).json({ error: err.message });
     }
   }

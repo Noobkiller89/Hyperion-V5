@@ -6,41 +6,43 @@ import { logger } from '../../core/Logger.js';
 export class PortsController {
   public static async getPorts(_req: Request, res: Response): Promise<void> {
     try {
-      const chromePort = dynamicPortManager.getAllocatedPort('chrome_cdp');
-      const bridgePort = dynamicPortManager.getAllocatedPort('desktop_bridge');
-      const missionPort = dynamicPortManager.getAllocatedPort('mission_control');
-      const adbPort = config.android.adb_port;
+      // Power-Grid scan: read the REAL allocated ports (dynamic cascade or
+      // manual overrides), never assume a fixed 9000..9008 layout — the
+      // cascade base shifts automatically if it's occupied by another process.
+      const surfaceRoles: Record<PortSurface, string> = {
+        mission_control: 'Mission Control Pilot UX & Dashboard (frontend)',
+        backend_core: 'Backend Core API (Express/REST)',
+        master_orchestrator: 'Master Orchestrator / SurfaceRouter / EventBus',
+        desktop_bridge: 'Win32 Desktop Bridge — real desktop (primary/visible virtual desktop)',
+        desktop_bridge_virtual: 'Win32 Desktop Bridge — AI-dedicated secondary virtual desktop',
+        chrome_cdp: 'Chrome CDP Primary (Visible)',
+        virtual_chrome: 'Virtual Chrome Headless (Dedicated AI Sandbox)',
+        terminal_admin: 'Terminal Admin Elevated Worker (UAC/UIPI)',
+        cli_bridge: 'bin/hyperion.js CLI status/command server',
+        android_adb: 'Android ADB Proxy / Stream',
+        sse: 'Real-time SSE / Event Stream',
+      };
+      const allocations = dynamicPortManager.getAllAllocations();
 
-      const [chromeFree, bridgeFree, missionFree, adbFree] = await Promise.all([
-        dynamicPortManager.isPortAvailable(chromePort),
-        dynamicPortManager.isPortAvailable(bridgePort),
-        dynamicPortManager.isPortAvailable(missionPort),
-        dynamicPortManager.isPortAvailable(adbPort),
-      ]);
+      const powerGrid: Record<string, { role: string; inUse: boolean; surface: PortSurface }> = {};
+      const allocationsPayload: Record<string, { port: number; inUse: boolean }> = {};
+
+      for (const surface of Object.keys(surfaceRoles) as PortSurface[]) {
+        const port = allocations[surface];
+        const free = await dynamicPortManager.isPortAvailable(port);
+        powerGrid[String(port)] = { role: surfaceRoles[surface], inUse: !free, surface };
+        allocationsPayload[surface] = { port, inUse: !free };
+      }
 
       res.json({
         success: true,
-        allocations: {
-          chrome_cdp: {
-            port: chromePort,
-            inUse: !chromeFree,
-            range: config.ports.chrome_cdp_range,
-          },
-          desktop_bridge: {
-            port: bridgePort,
-            inUse: !bridgeFree,
-            range: config.ports.desktop_bridge_range,
-          },
-          mission_control: {
-            port: missionPort,
-            inUse: !missionFree,
-            range: config.ports.mission_control_range,
-          },
-          android_adb: {
-            port: adbPort,
-            inUse: !adbFree,
-          },
-        },
+        mode: dynamicPortManager.getMode(),
+        cascadeBasePort: dynamicPortManager.getCascadeBasePort(),
+        powerGrid,
+        allocations: allocationsPayload,
+        // The real ADB daemon is external (adb start-server); android_adb above
+        // is Hyperion's own HTTP proxy for it — two different things.
+        adbDaemon: { port: config.android.adb_port, inUse: !(await dynamicPortManager.isPortAvailable(config.android.adb_port)) },
       });
     } catch (err: any) {
       logger.error('PORTS_CONTROLLER', `Failed to query ports: ${err.message}`);

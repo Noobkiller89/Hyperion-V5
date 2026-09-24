@@ -25,12 +25,22 @@ describe('Dynamic Credentials & Secret Vault Suite', () => {
     expect(found?.maskedValue).toBe('Su****45');
   });
 
-  it('should hot propagate credentials to OdooSuperpowers', () => {
+  it('should hot propagate credentials to OdooSuperpowers', async () => {
     dynamicCredentialManager.setCredential('odoo', 'username', 'dynamic_user@aera.ec', false);
-    dynamicCredentialManager.setCredential('odoo', 'password', 'DynamicPass2026!', false);
+    dynamicCredentialManager.setCredential('odoo', 'db', 'dynamic_test_db', false);
+
+    // setCredential() fires propagateCredential() without awaiting it (a
+    // dynamic import + live-instance update) — give that microtask a tick
+    // to land before asserting against the real propagated state.
+    await new Promise((resolve) => setTimeout(resolve, 10));
 
     expect(dynamicCredentialManager.getCredential('odoo', 'username')).toBe('dynamic_user@aera.ec');
-    expect(dynamicCredentialManager.getCredential('odoo', 'password')).toBe('DynamicPass2026!');
+    // The real assertion: OdooSuperpowers's own live credential state
+    // actually changed — previously this test only re-read the vault's own
+    // value back, which would have passed even if propagateCredential()
+    // were deleted entirely.
+    expect(odooSuperpowers.getCredentials().username).toBe('dynamic_user@aera.ec');
+    expect(odooSuperpowers.getCredentials().db).toBe('dynamic_test_db');
   });
 
   it('should delete credentials and update encrypted vault', () => {

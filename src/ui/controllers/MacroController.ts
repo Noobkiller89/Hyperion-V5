@@ -1,3 +1,4 @@
+import { getPluginMacroDefs } from '../../core/PluginLoader.js';
 import { Request, Response } from 'express';
 import { TacticalMacro } from '../types/MissionControlTypes.js';
 import { telemetryBroadcaster } from '../services/TelemetryBroadcaster.js';
@@ -35,18 +36,10 @@ export const TACTICAL_MACROS: TacticalMacro[] = [
     },
   },
   {
-    id: 'desktop_star_receipt',
-    name: 'Calibrar Recibo Star TSP100',
-    category: 'desktop',
-    description: 'Verifica tamaño 72mm x Receipt y feed de corte de 12mm',
-    icon: '🖨️',
-    command: 'desktop_star_receipt',
-  },
-  {
     id: 'enterprise_odoo_sync',
     name: 'Sincronizar Odoo 18',
     category: 'enterprise',
-    description: 'Verifica sesión RPC viva con https://aera.odoo.com',
+    description: 'Verifica sesión RPC viva con el servidor Odoo configurado',
     icon: '📊',
     command: 'enterprise_odoo_sync',
   },
@@ -58,32 +51,17 @@ export const TACTICAL_MACROS: TacticalMacro[] = [
     icon: '📧',
     command: 'enterprise_outlook_outbox',
   },
-  {
-    id: 'games_bridge_status',
-    name: 'Auditar Puente de Videojuegos',
-    category: 'games',
-    description: 'Consulta estado de DirectInput y memoria en Puerto 9000',
-    icon: '🎮',
-    command: 'games_bridge_status',
-  },
-  {
-    id: 'workflow_sync_docs',
-    name: 'Sincronizar Docs de Workflow',
-    category: 'workflow',
-    description: 'Actualiza BITACORA y MASTER_PROMPT_WORKFLOW_AERA con sesión viva',
-    icon: '📝',
-    command: 'workflow_sync_docs',
-  },
 ];
 
 export class MacroController {
-  public static getCatalog(_req: Request, res: Response): void {
-    res.json({ success: true, count: TACTICAL_MACROS.length, macros: TACTICAL_MACROS });
+  public static async getCatalog(_req: Request, res: Response): Promise<void> {
+    const macros = [...TACTICAL_MACROS, ...(await getPluginMacroDefs())];
+    res.json({ success: true, count: macros.length, macros });
   }
 
   public static async executeMacro(req: Request, res: Response): Promise<void> {
     const { id, params } = req.body;
-    const macro = TACTICAL_MACROS.find((m) => m.id === id);
+    const macro = [...TACTICAL_MACROS, ...(await getPluginMacroDefs())].find((m) => m.id === id);
 
     if (!macro) {
       res.status(404).json({ error: `Tactical macro '${id}' not found in registry.` });
@@ -124,18 +102,6 @@ export class MacroController {
           break;
         }
 
-        case 'desktop_star_receipt': {
-          result = {
-            success: true,
-            driver: 'Star TSP100III FuturePRNT',
-            pageSize: '72mm x Receipt',
-            cutFeed: '12mm',
-            ruc: '1791845986001',
-            status: 'CALIBRATED_OPTIMAL',
-          };
-          break;
-        }
-
         case 'enterprise_odoo_sync': {
           const { odooSuperpowers } = await import('../../enterprise/OdooSuperpowers.js');
           const version = await odooSuperpowers.checkVersion();
@@ -146,26 +112,19 @@ export class MacroController {
         case 'enterprise_outlook_outbox': {
           const { outlookSuperpowers } = await import('../../enterprise/OutlookSuperpowers.js');
           const status = await outlookSuperpowers.getOutboxStatus();
-          result = { success: true, outbox: status };
+          // success must reflect whether the outbox was genuinely inspected
+          // AND found empty — this used to hardcode true even when the
+          // underlying MAPI check failed outright.
+          result = { success: status.checked && status.clean, outbox: status };
           break;
         }
 
-        case 'games_bridge_status': {
-          const { gamesSuperbridge } = await import('../../games/GamesSuperbridge.js');
-          const status = await gamesSuperbridge.getStatus();
-          result = { success: true, bridgeStatus: status };
-          break;
+        default: {
+          // Macros contributed by an optional plugin; unknown names are reported honestly.
+          const { getPluginMacro } = await import('../../core/PluginLoader.js');
+          const pluginMacro = await getPluginMacro(String(id));
+          result = pluginMacro ? await pluginMacro(params) : { success: false, error: `Unknown macro "${id}"` };
         }
-
-        case 'workflow_sync_docs': {
-          const { workflowDocSync } = await import('../../workflow/WorkflowDocSync.js');
-          const syncRes = await workflowDocSync.syncWorkflowDocs();
-          result = { success: true, synced: syncRes };
-          break;
-        }
-
-        default:
-          result = { success: true, notice: 'Simulated macro execution' };
       }
 
       telemetryBroadcaster.recordMacroExecution();

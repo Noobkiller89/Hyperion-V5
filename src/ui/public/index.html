@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/css/layout.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/modal.css" />
+  <link rel="stylesheet" href="/css/command-center.css" />
   <script src="/socket.io/socket.io.js"></script>
 </head>
 <body>
@@ -43,6 +44,9 @@
 
       <!-- Surface Status Indicators & Settings -->
       <div class="pilot-header__actions">
+        <button id="btn-open-tokens" class="btn btn--secondary btn--sm" aria-label="Medidor de Tokens por Agente" style="border-color: rgba(16, 185, 129, 0.4); color: var(--accent-emerald);">
+          📊 Medidor de Tokens
+        </button>
         <button id="btn-open-credentials" class="btn btn--secondary btn--sm" aria-label="Bóveda de Credenciales Dinámicas">
           🔑 Credenciales Dinámicas
         </button>
@@ -66,12 +70,22 @@
       <button class="pilot-nav__tab" data-tab="tab-vault">
         <span>📁</span><span>Bóveda de Assets & Journal</span>
       </button>
+      <button class="pilot-nav__tab" data-tab="tab-server">
+        <span>⚙️</span><span>Servidor & Puertos (Fase 10)</span>
+      </button>
     </nav>
 
     <!-- Main Workspace -->
     <main class="pilot-main" role="main">
       <!-- TAB 1: Superficies Vivas -->
       <div class="tab-content tab-content--active" id="tab-surfaces">
+        <!-- Estado real: agentes del enjambre + las 11 superficies/puertos -->
+        <section class="cc-strip" aria-label="Estado del sistema">
+          <div class="cc-strip__group" id="cc-agents"><span class="cc-strip__label">AGENTES</span></div>
+          <div class="cc-strip__group cc-strip__group--ports" id="cc-ports"><span class="cc-strip__label">PUERTOS</span></div>
+          <span id="swarm-event-ticker" class="cc-strip__ticker" title="Ultimo evento del bus entre agentes">Bus: listo</span>
+        </section>
+
         <!-- 3-Viewport Split Grid -->
         <section class="pilot-viewport-grid" aria-label="Superficies de Trinity">
           <!-- 1. Chrome CDP + Capa Manus V5 -->
@@ -81,18 +95,36 @@
                 <span class="pilot-viewport-card__icon">🌐</span>
                 <span class="pilot-viewport-card__title">Chrome CDP (Capa Manus V5)</span>
               </div>
-              <div id="status-pill-chrome" class="status-pill status-pill--connecting">
-                <span class="status-dot"></span>
-                <span>CONECTANDO</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="btn-virtual-chrome" class="btn btn--secondary btn--xs" style="padding: 1px 6px; font-size: 10px; color: var(--accent-amber); border-color: rgba(245, 158, 11, 0.4);" title="Chrome Virtual Headless (sandbox aparte, puerto dinamico propio): NO es la Capa Manus, es una instancia de Chrome distinta dedicada a la IA">👻 Chrome Virtual (IA): OFF</button>
+                <div id="status-pill-chrome" class="status-pill status-pill--connecting">
+                  <span class="status-dot"></span>
+                  <span>CONECTANDO</span>
+                </div>
               </div>
             </div>
             <div class="pilot-viewport-card__screen-wrapper" id="wrapper-chrome">
               <img id="img-chrome" class="pilot-viewport-card__image" alt="Chrome Viewport Stream" />
               <div id="overlay-chrome" class="pilot-viewport-card__overlay"></div>
             </div>
-            <div class="pilot-viewport-card__footer">
-              <span id="meta-chrome">1280x720 px • Standby</span>
-              <span style="color: var(--accent-cyan);">Click en Badges [1..N] Activo</span>
+            <div class="pilot-viewport-card__footer" style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <span id="meta-chrome">1280x720 px • Standby</span>
+                <span style="color: var(--accent-cyan);">Click en Badges [1..N] Activo</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; width: 100%;">
+                <select id="select-chrome-profile" class="form-input" style="font-size: 11px; padding: 2px 6px; flex: 1;" title="Navegador y perfil reales (Chrome, Chromium, Brave, Edge) que Hyperion controlara por CDP">
+                  <option value="">Cargando perfiles...</option>
+                </select>
+                <button id="btn-apply-chrome-profile" class="btn btn--secondary btn--xs" title="Abre tu navegador real con este perfil y control CDP: mismo perfil, misma ventana, sin clonar. Si ya esta abierto, pide confirmacion para reabrirlo (se restauran tus pestanas).">Tomar control</button>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; width: 100%;">
+                <select id="select-chrome-tabs" class="form-input" style="font-size: 11px; padding: 2px 6px; flex: 1;" title="Pestañas activas de Google Chrome">
+                  <option value="">Cargando pestañas...</option>
+                </select>
+                <button id="btn-switch-chrome-tab" class="btn btn--secondary btn--xs" title="Activar esta pestaña">Ir</button>
+                <button id="btn-inject-manus" class="btn btn--primary btn--xs" title="Manus se activa solo al conectar CDP; usa esto para forzar una reinyeccion manual">⚡ Reinyectar Manus</button>
+              </div>
             </div>
           </article>
 
@@ -101,20 +133,36 @@
             <div class="pilot-viewport-card__header">
               <div class="pilot-viewport-card__title-box">
                 <span class="pilot-viewport-card__icon">🖥️</span>
-                <span class="pilot-viewport-card__title">Desktop Win32 (:9000)</span>
+                <span class="pilot-viewport-card__title">Desktop Win32 (:<span data-port="desktop_bridge">--</span>)</span>
               </div>
-              <div id="status-pill-desktop" class="status-pill status-pill--connecting">
-                <span class="status-dot"></span>
-                <span>CONECTANDO</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div class="vdesktop-switcher" style="display: flex; gap: 4px; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-subtle);">
+                  <span style="font-size: 10px; color: var(--text-muted); align-self: center;">VD:</span>
+                  <button id="btn-vd-1" class="btn btn--secondary btn--xs" style="padding: 1px 6px; font-size: 10px;" title="Conmutar a Escritorio Virtual 1 (Regla 18)">D1</button>
+                  <button id="btn-vd-2" class="btn btn--secondary btn--xs" style="padding: 1px 6px; font-size: 10px;" title="Conmutar a Escritorio Virtual 2 (Regla 18)">D2</button>
+                  <button id="btn-vd-3" class="btn btn--secondary btn--xs" style="padding: 1px 6px; font-size: 10px; color: var(--accent-cyan); border-color: rgba(0,229,255,0.4);" title="Conmutar a Escritorio Virtual 3 (AI Sandbox Dedicado)">D3 [AI]</button>
+                </div>
+                <div id="status-pill-desktop" class="status-pill status-pill--connecting">
+                  <span class="status-dot"></span>
+                  <span>CONECTANDO</span>
+                </div>
               </div>
             </div>
             <div class="pilot-viewport-card__screen-wrapper" id="wrapper-desktop">
               <img id="img-desktop" class="pilot-viewport-card__image" alt="Win32 Desktop Stream" />
               <div id="overlay-desktop" class="pilot-viewport-card__overlay"></div>
             </div>
-            <div class="pilot-viewport-card__footer">
-              <span id="meta-desktop">1920x1080 px • Standby</span>
-              <span style="color: var(--accent-purple);">PyAutoGUI & DirectInput</span>
+            <div class="pilot-viewport-card__footer" style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <span id="meta-desktop">1920x1080 px • Standby</span>
+                <span style="color: var(--accent-purple);">Power-Grid :<span data-port="desktop_bridge">--</span> & DirectInput</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; width: 100%;">
+                <select id="select-desktop-windows" class="form-input" style="font-size: 11px; padding: 2px 6px; flex: 1;" title="Ventanas activas de Windows (WhatsApp, Outlook, Excel, etc.)">
+                  <option value="">Cargando ventanas...</option>
+                </select>
+                <button id="btn-focus-desktop-window" class="btn btn--secondary btn--xs" title="Enfocar y desocultar (Uncloak) ventana">⚡ Traer al Frente</button>
+              </div>
             </div>
           </article>
 
@@ -123,11 +171,14 @@
             <div class="pilot-viewport-card__header">
               <div class="pilot-viewport-card__title-box">
                 <span class="pilot-viewport-card__icon">📱</span>
-                <span class="pilot-viewport-card__title">Android Artemis (:5037)</span>
+                <span class="pilot-viewport-card__title">Android Artemis (ADB :<span data-port="adb_daemon">--</span>)</span>
               </div>
-              <div id="status-pill-mobile" class="status-pill status-pill--connecting">
-                <span class="status-dot"></span>
-                <span>CONECTANDO</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="btn-banking-shield" class="btn btn--secondary btn--xs" style="padding: 1px 6px; font-size: 10px; background: rgba(0,255,102,0.1); border-color: rgba(0,255,102,0.3); color: var(--accent-emerald);" title="Zero-Disconnect Banking Mask: Oculta depurador de bancos sin desconectar ADB">🛡️ Shield: OFF</button>
+                <div id="status-pill-mobile" class="status-pill status-pill--connecting">
+                  <span class="status-dot"></span>
+                  <span>CONECTANDO</span>
+                </div>
               </div>
             </div>
             <div class="pilot-viewport-card__screen-wrapper pilot-viewport-card__screen-wrapper--mobile" id="wrapper-mobile">
@@ -138,41 +189,45 @@
               <span id="meta-mobile">1080x2400 px • Standby</span>
               <span style="color: var(--accent-emerald);">UIAutomator & ADB</span>
             </div>
+            <div id="adb-pair-panel" style="display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; border-top: 1px solid var(--border-subtle);" title="Depuracion inalambrica: pantalla &quot;Emparejar dispositivo con codigo&quot; en Opciones de desarrollador">
+              <input id="adb-pair-target" class="form-input" placeholder="IP:puerto de emparejar" style="flex: 1; min-width: 120px; font-size: 11px; padding: 2px 6px;">
+              <input id="adb-pair-code" class="form-input" placeholder="codigo (6 digitos)" style="width: 90px; font-size: 11px; padding: 2px 6px;">
+              <input id="adb-connect-target" class="form-input" placeholder="IP:puerto de conectar" style="flex: 1; min-width: 120px; font-size: 11px; padding: 2px 6px;">
+              <button id="btn-adb-pair" class="btn btn--secondary btn--xs">Emparejar y conectar</button>
+              <span id="adb-pair-result" style="font-size: 10px; color: var(--text-tertiary);"></span>
+            </div>
           </article>
         </section>
 
-        <!-- Bottom Split Section: Macros & Terminal Logs -->
-        <section class="pilot-bottom-section">
-          <!-- Tactical Buttons Palette -->
-          <div class="pilot-panel">
+        <!-- Tokens por agente + consola por agente -->
+        <section class="cc-bottom">
+          <div class="pilot-panel cc-panel">
             <div class="pilot-panel__header">
-              <div class="pilot-panel__title">
-                <span>⚡</span>
-                <span>Botonera Táctica & Acciones Rápidas</span>
-              </div>
-              <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">0-TOKEN EXECUTION TIER</span>
+              <div class="pilot-panel__title"><span>&#128176;</span><span>Consumo de tokens por agente</span></div>
+              <span class="cc-muted" id="cc-token-total">--</span>
             </div>
             <div class="pilot-panel__body">
-              <div class="macro-grid" id="macro-grid">
-                <!-- Dynamically rendered macro cards -->
-              </div>
+              <div class="cc-token-legend"><span class="cc-dot cc-dot--used"></span>Consumidos <span class="cc-dot cc-dot--saved"></span>Ahorrados</div>
+              <div id="cc-token-list" class="cc-token-list"></div>
             </div>
           </div>
 
-          <!-- Real-Time Telemetry & Log Console -->
-          <div class="pilot-panel">
+          <div class="pilot-panel cc-panel">
             <div class="pilot-panel__header">
-              <div class="pilot-panel__title">
-                <span>📟</span>
-                <span>Terminal de Eventos & Telemetría Viva</span>
+              <div class="pilot-panel__title"><span>&#128223;</span><span>Consola por agente</span></div>
+              <div class="cc-console-tools">
+                <select id="cc-console-level" class="form-input cc-select" title="Nivel minimo">
+                  <option value="debug">debug+</option>
+                  <option value="info" selected>info+</option>
+                  <option value="warn">warn+</option>
+                  <option value="error">solo errores</option>
+                </select>
+                <button id="cc-console-pause" class="btn btn--secondary btn--xs">Pausar</button>
+                <button id="cc-console-clear" class="btn btn--secondary btn--xs">Limpiar</button>
               </div>
-              <span style="font-size: 11px; color: var(--accent-cyan); font-family: var(--font-mono);">LIVE STREAM</span>
             </div>
-            <div class="pilot-panel__body">
-              <div class="terminal-box" id="terminal-logs" role="log" aria-live="polite">
-                <!-- Dynamically populated log entries -->
-              </div>
-            </div>
+            <div class="cc-tabs" id="cc-console-tabs" role="tablist"></div>
+            <div class="cc-console" id="cc-console" role="log" aria-live="polite"></div>
           </div>
         </section>
       </div>
@@ -204,65 +259,128 @@
         </div>
       </div>
 
-      <!-- TAB 3: Estudio de Playbooks -->
+      <!-- TAB 3: Estudio de Playbooks Autónomo (Push-Button Engine) -->
       <div class="tab-content" id="tab-playbooks">
-        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px;">
+        <!-- Top Telemetry Strip -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px;">
+          <div style="background: hsla(220, 39%, 9%, 0.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px;">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Tokens Ahorrados Acumulados</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--accent-emerald); font-family: var(--font-mono); margin-top: 2px;" id="pb-total-tokens-saved">142,000+</div>
+          </div>
+          <div style="background: hsla(220, 39%, 9%, 0.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px;">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Ejecuciones Push-Button</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--accent-cyan); font-family: var(--font-mono); margin-top: 2px;" id="pb-total-runs">0</div>
+          </div>
+          <div style="background: hsla(220, 39%, 9%, 0.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px;">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Auto-Reparaciones AST</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--accent-purple); font-family: var(--font-mono); margin-top: 2px;" id="pb-total-repairs">0</div>
+          </div>
+          <div style="background: hsla(220, 39%, 9%, 0.85); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px;">
+            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Circuit Breaker Estado</div>
+            <div style="font-size: 14px; font-weight: 700; color: var(--accent-emerald); font-family: var(--font-mono); margin-top: 6px; display: flex; align-items: center; gap: 6px;">
+              <span class="status-dot"></span> <span>CLOSED (PROTECTED)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live DOM Drift & Self-Healing Simulator Strip -->
+        <div style="background: hsla(220, 35%, 11%, 0.95); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 18px;">⚡</span>
+            <div>
+              <div style="font-weight: 700; font-size: 12px; color: var(--accent-cyan); letter-spacing: 0.5px;">SIMULADOR DE DRIFT DE DOM & AUTO-REPARACIÓN AST EN VIVO</div>
+              <div style="font-size: 11px; color: var(--text-muted);">Prueba cómo el motor repara selectores rotos, descarta modales y perfora Shadow DOMs en caliente (<80 tokens).</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <select id="sim-drift-scenario" class="form-input" style="padding: 5px 10px; font-size: 11px; min-width: 220px;">
+              <option value="selector_outdated">Selector Desactualizado (Fuzzy Match)</option>
+              <option value="modal_backdrop">Modal Obscureciendo Botón (Backdrop)</option>
+              <option value="shadow_dom">Shadow DOM Encapsulado (Piercer)</option>
+            </select>
+            <button id="btn-trigger-drift-sim" class="btn btn--primary btn--sm" style="font-weight: 700;">
+              ⚡ Disparar Simulación & Diff
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Studio Grid -->
+        <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px;">
+          <!-- Left: Playbook Catalog & Push-Buttons -->
           <div class="pilot-panel">
             <div class="pilot-panel__header">
               <div class="pilot-panel__title">
                 <span>⚡</span>
-                <span>Compilador Autónomo de Playbooks (Auto-Synthesis)</span>
+                <span>Catálogo de Playbooks de Producción (Push-Buttons "Como aplastar botones")</span>
               </div>
-              <span style="color: var(--accent-emerald); font-size: 11px; font-family: var(--font-mono);">AST MACRO COMPILER</span>
+              <button id="btn-refresh-playbooks" class="btn btn--secondary btn--xs">🔄 Refrescar</button>
             </div>
             <div class="pilot-panel__body">
-              <form id="form-compile-playbook" style="display: flex; flex-direction: column; gap: 12px;">
-                <div class="form-group">
-                  <label class="form-label" for="pb-name">Nombre del Playbook</label>
-                  <input type="text" id="pb-name" class="form-input" placeholder="ej. odoo_send_statement" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="pb-desc">Descripción de la Tarea</label>
-                  <input type="text" id="pb-desc" class="form-input" placeholder="ej. Envía estado de cuenta mensual a socio en Odoo" required />
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="pb-surface">Superficie Primaria</label>
-                  <select id="pb-surface" class="form-input">
-                    <option value="web">Web (Chrome CDP)</option>
-                    <option value="desktop">Desktop (Win32)</option>
-                    <option value="mobile">Mobile (Artemis Android)</option>
-                    <option value="trinity">Trinity Híbrido</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="pb-steps">Pasos en JSON (Acciones secuenciales)</label>
-                  <textarea id="pb-steps" class="form-input" rows="5" style="font-family: var(--font-mono); font-size: 11px;">[
-  { "type": "navigate", "value": "https://aera.odoo.com" },
-  { "type": "wait", "value": 1000 },
-  { "type": "click", "target": "1" }
-]</textarea>
-                </div>
-                <button type="submit" class="btn btn--primary" style="margin-top: 6px;">Compilar & Registrar Botón Táctico</button>
-              </form>
+              <div id="compiled-playbooks-list" style="display: flex; flex-direction: column; gap: 10px; max-height: 480px; overflow-y: auto;">
+                <!-- Dynamically loaded playbooks with rich push-buttons -->
+              </div>
             </div>
           </div>
 
-          <div class="pilot-panel">
-            <div class="pilot-panel__header">
-              <div class="pilot-panel__title">
-                <span>🏆</span>
-                <span>Ledger de Ahorro Extremo de Tokens</span>
+          <!-- Right: Live Diff Inspector & Playbook Auto-Synthesizer -->
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <!-- Live Delta-Repair Telemetry Panel -->
+            <div class="pilot-panel">
+              <div class="pilot-panel__header">
+                <div class="pilot-panel__title">
+                  <span>🔬</span>
+                  <span>Telemetría de Reparación AST en Vivo</span>
+                </div>
+                <span id="pb-live-strategy-badge" style="font-size: 10px; background: hsla(280, 100%, 70%, 0.15); color: var(--accent-purple); padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono);">AST READY</span>
               </div>
-              <span style="color: var(--accent-cyan); font-size: 11px; font-family: var(--font-mono);">AEL TELEMETRY</span>
+              <div class="pilot-panel__body" style="display: flex; flex-direction: column; gap: 10px;">
+                <div id="pb-live-diff-container" class="diff-viewer" style="min-height: 140px;">
+                  <span class="diff-line--normal">// Telemetría de DeltaRepairEngine en espera...</span>
+                  <span class="diff-line--normal">// Ejecuta una reparación o simulación de drift para inspeccionar el diff AST.</span>
+                </div>
+              </div>
             </div>
-            <div class="pilot-panel__body" style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="background: hsla(220, 39%, 8%, 0.9); padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
-                <div style="font-size: 11px; color: var(--text-muted);">TOKENS AHORRADOS ACUMULADOS:</div>
-                <div style="font-size: 28px; font-weight: 800; color: var(--accent-emerald); font-family: var(--font-mono);" id="pb-total-tokens-saved">142,000+</div>
-                <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Reducción del 99.5% frente a re-exploración visual tradicional.</div>
+
+            <!-- Fast Playbook Synthesizer Form -->
+            <div class="pilot-panel">
+              <div class="pilot-panel__header">
+                <div class="pilot-panel__title">
+                  <span>🛠️</span>
+                  <span>Compilador Autónomo de Playbooks (Auto-Synthesis)</span>
+                </div>
+                <span style="color: var(--accent-emerald); font-size: 10px; font-family: var(--font-mono);">AST MACRO COMPILER</span>
               </div>
-              <div id="compiled-playbooks-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;">
-                <!-- Dynamically listed compiled playbooks -->
+              <div class="pilot-panel__body">
+                <form id="form-compile-playbook" style="display: flex; flex-direction: column; gap: 10px;">
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="form-group">
+                      <label class="form-label" for="pb-name" style="font-size: 10px;">Nombre</label>
+                      <input type="text" id="pb-name" class="form-input" style="padding: 4px 8px; font-size: 11px;" placeholder="ej. odoo_custom_task" required />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="pb-surface" style="font-size: 10px;">Superficie</label>
+                      <select id="pb-surface" class="form-input" style="padding: 4px 8px; font-size: 11px;">
+                        <option value="web">Web (Chrome CDP)</option>
+                        <option value="desktop">Desktop (Win32)</option>
+                        <option value="mobile">Mobile (Artemis)</option>
+                        <option value="enterprise">Enterprise (Odoo/Outlook)</option>
+                        <option value="trinity">Trinity Híbrido</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pb-desc" style="font-size: 10px;">Descripción</label>
+                    <input type="text" id="pb-desc" class="form-input" style="padding: 4px 8px; font-size: 11px;" placeholder="ej. Despacho automatizado de comprobante contable" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pb-steps" style="font-size: 10px;">Pasos en JSON</label>
+                    <textarea id="pb-steps" class="form-input" rows="3" style="font-family: var(--font-mono); font-size: 10px;">[
+  { "type": "click", "target": "1" },
+  { "type": "wait", "value": 500 }
+]</textarea>
+                  </div>
+                  <button type="submit" class="btn btn--primary btn--sm" style="font-weight: 700;">Compilar & Registrar Botón Táctico</button>
+                </form>
               </div>
             </div>
           </div>
@@ -305,6 +423,164 @@
           </div>
         </div>
       </div>
+
+      <!-- TAB 5: Servidor de Producción, Salud & Matriz de Puertos (Fase 10 Suprema) -->
+      <div class="tab-content" id="tab-server">
+        <!-- Top Telemetry KPI Ribbon -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;">
+          <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.7)); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-sm); padding: 14px 18px; backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);">
+            <div style="font-size: 10px; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">⏱️ Uptime del Servidor</div>
+            <div style="font-size: 24px; font-weight: 800; color: #f8fafc; font-family: var(--font-mono); margin-top: 4px;" id="server-uptime">--</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Motor Activo en Host</div>
+          </div>
+          <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.7)); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: var(--radius-sm); padding: 14px 18px; backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);">
+            <div style="font-size: 10px; color: var(--accent-purple); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">⚡ Proceso & Arquitectura</div>
+            <div style="font-size: 20px; font-weight: 800; color: #f8fafc; font-family: var(--font-mono); margin-top: 4px;" id="server-pid">--</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Windows x64 / Node.js</div>
+          </div>
+          <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.7)); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-sm); padding: 14px 18px; backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);">
+            <div style="font-size: 10px; color: var(--accent-emerald); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">🧠 Memoria RAM (RSS)</div>
+            <div style="font-size: 22px; font-weight: 800; color: #34d399; font-family: var(--font-mono); margin-top: 4px;" id="server-mem">--</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Heap Limpio & Optimizado</div>
+          </div>
+          <div style="background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.7)); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-sm); padding: 14px 18px; backdrop-filter: blur(12px); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);">
+            <div style="font-size: 10px; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700;">🤝 Clientes MCP Activos</div>
+            <div style="font-size: 22px; font-weight: 800; color: #fde68a; font-family: var(--font-mono); margin-top: 4px;" id="server-clients">--</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Antigravity / Claude / Cursor</div>
+          </div>
+        </div>
+
+        <!-- Main 2-Column Split -->
+        <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px;">
+          <!-- Left: Dynamic Port Matrix -->
+          <div class="pilot-panel" style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-subtle); border-radius: 8px; backdrop-filter: blur(10px);">
+            <div class="pilot-panel__header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding: 12px 16px;">
+              <div class="pilot-panel__title" style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent-cyan);">
+                <span style="font-size: 16px;">🔌</span>
+                <span>Matriz de Puertos Dinámicos (Cascada Contigua vs Selección Manual)</span>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button id="btn-scan-ports" class="btn btn--secondary btn--xs">🔍 Escanear</button>
+                <button id="btn-apply-ports" class="btn btn--primary btn--xs" style="font-weight: 700;">🔄 Reconectar en Caliente</button>
+              </div>
+            </div>
+            <div class="pilot-panel__body" style="padding: 16px;">
+              <!-- Mode Selection Bar -->
+              <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px;">
+                <div style="display: flex; gap: 18px; font-size: 12px;">
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-primary);">
+                    <input type="radio" name="port-mode" id="radio-port-cascade" value="cascade" checked />
+                    <span style="font-weight: 700; color: var(--accent-cyan);">Modo Cascada (11 puertos contiguos)</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-primary);">
+                    <input type="radio" name="port-mode" id="radio-port-manual" value="manual" />
+                    <span style="font-weight: 600;">Selección Manual Libre</span>
+                  </label>
+                </div>
+                <div id="group-cascade-base" style="display: flex; align-items: center; gap: 6px; font-size: 11px;">
+                  <span style="color: var(--text-muted); font-weight: 600;">Puerto Base:</span>
+                  <input type="number" id="input-cascade-base" data-port-input="cascade_base" value="" min="1024" max="65000" style="width: 75px; padding: 3px 8px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-subtle); color: var(--accent-cyan); border-radius: 4px; font-family: var(--font-mono); font-weight: 700;" />
+                </div>
+              </div>
+
+              <!-- Ports Table -->
+              <div style="overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: 6px; background: rgba(0,0,0,0.2);">
+                <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                  <thead>
+                    <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); text-align: left;">
+                      <th style="padding: 8px 12px;">Superficie / Servicio</th>
+                      <th style="padding: 8px 12px;">Offset</th>
+                      <th style="padding: 8px 12px;">Puerto</th>
+                      <th style="padding: 8px 12px;">Estado en Red</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ports-grid-body">
+                    <!-- Populated by server_control.js -->
+                  </tbody>
+                </table>
+              </div>
+              <div style="margin-top: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+                <span>💡</span>
+                <span>En modo cascada, los 11 puertos se mantienen estrictamente contiguos sin huecos. En modo manual puedes fijar números libres (ej. Chrome en 9222).</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Preflight Toolchain Health Center -->
+          <div class="pilot-panel" style="background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border-subtle); border-radius: 8px; backdrop-filter: blur(10px);">
+            <div class="pilot-panel__header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding: 12px 16px;">
+              <div class="pilot-panel__title" style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent-emerald);">
+                <span style="font-size: 16px;">🧰</span>
+                <span>Centro de Preflight & Auto-Instalación</span>
+              </div>
+              <span id="toolchain-overall-badge" class="badge badge--success" style="padding: 2px 10px; border-radius: 12px; font-size: 10px; font-weight: 800;">READY</span>
+            </div>
+            <div class="pilot-panel__body" style="padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+              <!-- 5 Health Cards -->
+              <div id="tool-node" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 700; font-size: 12px; color: #f8fafc;">Node.js Runtime & Módulos Nativos</div>
+                  <div class="tool-details-text" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Verificando...</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="status-dot"></span>
+                  <span class="tool-status-text" style="font-size: 11px; font-weight: 700;">OK</span>
+                </div>
+              </div>
+
+              <div id="tool-python" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 700; font-size: 12px; color: #f8fafc;">Python 3 Runtime & Paquetes (mss, opencv, pywin32)</div>
+                  <div class="tool-details-text" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Verificando...</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="status-dot"></span>
+                  <span class="tool-status-text" style="font-size: 11px; font-weight: 700;">OK</span>
+                </div>
+              </div>
+
+              <div id="tool-adb" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 700; font-size: 12px; color: #f8fafc;">Android ADB Platform-Tools & WSA Socket</div>
+                  <div class="tool-details-text" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Verificando...</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="status-dot"></span>
+                  <span class="tool-status-text" style="font-size: 11px; font-weight: 700;">OK</span>
+                </div>
+              </div>
+
+              <div id="tool-playwright" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 700; font-size: 12px; color: #f8fafc;">Playwright Chromium Headless/Visible</div>
+                  <div class="tool-details-text" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Verificando...</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="status-dot"></span>
+                  <span class="tool-status-text" style="font-size: 11px; font-weight: 700;">OK</span>
+                </div>
+              </div>
+
+              <div id="tool-bridge" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 700; font-size: 12px; color: #f8fafc;">Win32 Desktop Superbridge Daemon (:<span data-port="desktop_bridge">--</span>)</div>
+                  <div class="tool-details-text" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Verificando...</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="status-dot"></span>
+                  <span class="tool-status-text" style="font-size: 11px; font-weight: 700;">OK</span>
+                </div>
+              </div>
+
+              <button id="btn-install-toolchain" class="btn btn--primary" style="margin-top: 8px; width: 100%; font-weight: 800; padding: 10px; background: linear-gradient(135deg, var(--accent-emerald), #059669); border: none; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);">
+                🛠️ Instalar / Reparar Todo Push-Button
+              </button>
+
+              <pre id="toolchain-console" class="terminal-box" style="display: none; height: 130px; font-size: 10px; margin-top: 8px; overflow-y: auto; background: #020617; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 8px; font-family: var(--font-mono); color: #38bdf8;"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Port Settings Modal -->
@@ -318,17 +594,17 @@
           <div class="modal-body">
             <div class="form-group">
               <label class="form-label" for="input-chrome-port">
-                <span>Puerto Chrome CDP (Rango 9222..9230)</span>
-                <span style="color: var(--accent-cyan);">Zero-Taskkill</span>
+                <span>Puerto Chrome CDP (Power-Grid)</span>
+                <span style="color: var(--accent-cyan);">Visible / Capa Manus</span>
               </label>
-              <input type="number" id="input-chrome-port" class="form-input" min="9222" max="9230" value="9222" required />
+              <input type="number" id="input-chrome-port" class="form-input" min="1024" max="65000" data-port-input="chrome_cdp" value="" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="input-bridge-port">
-                <span>Puerto Desktop Superbridge (Rango 9000..9005)</span>
+                <span>Puerto Desktop Superbridge (Power-Grid)</span>
                 <span style="color: var(--accent-purple);">Win32 REST</span>
               </label>
-              <input type="number" id="input-bridge-port" class="form-input" min="9000" max="9005" value="9000" required />
+              <input type="number" id="input-bridge-port" class="form-input" min="1024" max="65000" data-port-input="desktop_bridge" value="" required />
             </div>
             <div style="background: hsla(220, 39%, 8%, 0.8); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted);">
               💡 <strong>Reconexión en Caliente</strong>: Los cambios de puerto se aplican de inmediato en memoria y presets sin reiniciar Antigravity ni tumbar los navegadores personales del usuario.
@@ -364,7 +640,7 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
               <div class="form-group">
                 <label class="form-label" for="cred-service">Servicio</label>
-                <input type="text" id="cred-service" class="form-input" placeholder="ej. odoo, outlook, netlife" required />
+                <input type="text" id="cred-service" class="form-input" placeholder="ej. odoo, outlook" required />
               </div>
               <div class="form-group">
                 <label class="form-label" for="cred-key">Clave / Campo</label>
@@ -387,10 +663,129 @@
       </div>
     </div>
 
+    <!-- Playbook Diff & Lineage Inspector Modal -->
+    <div class="modal-backdrop" id="playbook-diff-modal" role="dialog" aria-modal="true" aria-labelledby="modal-diff-title">
+      <div class="modal-card" style="max-width: 680px;">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-diff-title">📜 Auditoría de Parches AST & Diff Unificado</h2>
+          <button class="modal-close" id="btn-close-diff-modal" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; background: hsla(220, 39%, 8%, 0.8); padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan);" id="diff-modal-playbook-name">playbook.ts</div>
+              <div style="font-size: 10px; color: var(--text-muted); margin-top: 2px;" id="diff-modal-patch-meta">Parches aplicados: 0</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button id="btn-diff-modal-rollback" class="btn btn--secondary btn--xs" style="color: var(--accent-rose); border-color: hsla(350, 80%, 40%, 0.4);">
+                ⏪ Rollback Patch
+              </button>
+            </div>
+          </div>
+
+          <!-- Diff Display Area -->
+          <div id="diff-modal-content" class="diff-viewer" style="max-height: 320px;">
+            <!-- Formatted diff output -->
+          </div>
+
+          <!-- Lineage snapshots list -->
+          <div>
+            <div style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px;">Linaje de Versiones Históricas (.history/)</div>
+            <div id="diff-modal-lineage-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 120px; overflow-y: auto;">
+              <!-- Lineage items -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playbook Source Code Inspector Modal -->
+    <div class="modal-backdrop" id="playbook-code-modal" role="dialog" aria-modal="true" aria-labelledby="modal-code-title">
+      <div class="modal-card" style="max-width: 720px;">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-code-title">🔍 Inspector de Código Fuente del Playbook</h2>
+          <button class="modal-close" id="btn-close-code-modal" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; background: hsla(220, 39%, 8%, 0.8); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">
+            <span id="code-modal-filepath">.hyperion/learned_skills/playbooks/...</span>
+            <button id="btn-copy-code" class="btn btn--secondary btn--xs">📋 Copiar</button>
+          </div>
+          <pre id="code-modal-content" class="code-previewer">// Cargando código fuente...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playbook Parameterized Run Modal -->
+    <div class="modal-backdrop" id="playbook-params-modal" role="dialog" aria-modal="true" aria-labelledby="modal-params-title">
+      <div class="modal-card" style="max-width: 520px;">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-params-title">▶️ Ejecución Asistida con Parámetros</h2>
+          <button class="modal-close" id="btn-close-params-modal" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <div style="font-size: 12px; color: var(--text-secondary);" id="params-modal-desc">
+            Configura los parámetros tácticos para la ejecución o usa los valores por defecto.
+          </div>
+          <form id="form-run-params" style="display: flex; flex-direction: column; gap: 12px;">
+            <div id="params-modal-inputs" style="display: flex; flex-direction: column; gap: 10px;">
+              <!-- Dynamically populated parameter inputs -->
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
+              <button type="button" id="btn-run-params-default" class="btn btn--secondary btn--sm">Valores por Defecto</button>
+              <button type="submit" id="btn-run-params-submit" class="btn btn--primary btn--sm" style="font-weight: 700;">⚡ Ejecutar Ahora (0 Tokens)</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Token Consumption & Savings Telemetry Modal -->
+    <div class="modal-backdrop" id="token-meter-modal" role="dialog" aria-modal="true" aria-labelledby="modal-tokens-title">
+      <div class="modal-card" style="max-width: 680px;">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-tokens-title">📊 Medidor de Tokens por Agente en Tiempo Real</h2>
+          <button class="modal-close" id="btn-close-tokens-modal" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <!-- Global Summary Cards -->
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+            <div style="background: hsla(220, 39%, 8%, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; text-align: center;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Consumo Real</div>
+              <div style="font-size: 16px; font-weight: 700; color: #fb7185; margin: 4px 0;" id="token-total-consumed">0 TK</div>
+              <div style="font-size: 10px; color: var(--text-muted);" id="token-cost-consumed">$0.0000 USD</div>
+            </div>
+            <div style="background: hsla(220, 39%, 8%, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; text-align: center;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Ahorro Playbooks & Compresión</div>
+              <div style="font-size: 16px; font-weight: 700; color: #34d399; margin: 4px 0;" id="token-total-saved">0 TK</div>
+              <div style="font-size: 10px; color: var(--text-muted);" id="token-cost-saved">$0.0000 USD</div>
+            </div>
+            <div style="background: hsla(220, 39%, 8%, 0.8); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 10px; text-align: center;">
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Eficiencia Global</div>
+              <div style="font-size: 16px; font-weight: 700; color: var(--accent-cyan); margin: 4px 0;" id="token-efficiency-rate">100%</div>
+              <div style="font-size: 10px; color: var(--accent-emerald);">Zero-Token Tier</div>
+            </div>
+          </div>
+
+          <!-- Per-Agent Breakdown List -->
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Consumo y Ahorro por Agente del Enjambre</span>
+              <button id="btn-reset-tokens" class="btn btn--secondary btn--xs" style="color: var(--text-muted);">🔄 Reiniciar Sesión</button>
+            </div>
+            <div id="token-agent-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;">
+              <!-- Dynamically populated by token-meter-modal.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div class="toast-container" id="toast-container" aria-live="assertive"></div>
   </div>
 
   <script type="module" src="/js/app.js"></script>
+  <script src="/js/agent-profiles.js"></script>
 </body>
 </html>
