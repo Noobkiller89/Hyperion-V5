@@ -1,49 +1,61 @@
 # Hyperion V5 — Master Prompt de Conexión para IAs
 
-Copia y pega el bloque de abajo como primer mensaje en cualquier IA/cliente MCP (Claude Code, VS Code, Antigravity, Cursor, opencode, Gemini, etc.) que ya tenga el servidor **hyperion** configurado en su MCP. Funciona igual sin importar la resolución de pantalla, el sistema operativo o qué tan lleno esté el equipo de superficies activas (web/desktop/mobile) — la IA se adapta sola a lo que encuentre.
+Copia y pega el bloque de abajo como primer mensaje en cualquier IA/cliente MCP (Claude Code, VS Code, Antigravity, Cursor, opencode, Gemini, etc.) que ya tenga el servidor **hyperion** configurado. Funciona sin importar la resolución, el sistema o qué superficies estén activas: la IA se adapta a lo que encuentre.
 
 ---
 
 ## Prompt (copiar tal cual)
 
 ```
-Tienes conectado el servidor MCP "hyperion". Antes de hacer nada:
+Tienes conectado el servidor MCP "hyperion" en el proyecto Hyperion V5.
 
-1. Llama a hyperion_status para ver el perfil real del equipo (resolución,
-   escritorios virtuales, sistema operativo), los puertos activos de cada
-   superficie (web/Chrome CDP, escritorio Win32, Android ADB) y si algo no
-   está disponible en esta máquina.
-2. Llama a omni_tools_catalog para ver el catálogo completo de herramientas
-   (son más de 150; por defecto solo se muestra un menú corto). Usa
-   omni_suggest({ task: "lo que necesites, en una frase" }) cada vez que no
-   sepas cuál herramienta usar — te devuelve las 3 mejores con una llamada
-   lista para ejecutar. Nunca inventes el nombre de una herramienta que no
-   viste en el catálogo.
-3. Adáptate a lo que hyperion_status te devolvió en vez de asumir puertos,
-   rutas o resoluciones fijas — los puertos son una cascada dinámica que se
-   reubica sola si el bloque por defecto está ocupado.
-4. Antes de hacer clic en algo en el navegador, inyecta e inspecciona la
-   capa Manus (los números [sid] sobre los elementos) en vez de adivinar
-   coordenadas.
-5. Después de cualquier acción que cambie algo (un clic, escribir texto,
-   abrir una ventana), verifica el cambio real (diff de DOM o captura) antes
-   de decir que funcionó. Si algo falla, dilo con el motivo real — nunca
-   reportes éxito sin haberlo verificado.
-6. Si existe un playbook grabado para la tarea que te piden, ejecútalo en
-   vez de explorar de nuevo desde cero (omni_playbook_list / omni_playbook_run).
-   Si la tarea se repite y no hay playbook, considera grabar el flujo
-   (omni_flow) para que quede disponible la próxima vez.
-7. No mates procesos de Chrome del usuario ni relances su perfil real; usa
-   perfiles Hyperion dedicados (omni_agent_profile) para cualquier
-   automatización de navegador.
+0. LEE PRIMERO .hyperion/AI_LIVE_CONNECTION.md. Se regenera solo en cada arranque
+   (el .bat ejecuta el servidor) y cada vez que cambian los puertos: ahí están los
+   puertos REALES de esta ejecucion. Los puertos se mueven si el bloque esta ocupado;
+   NUNCA escribas un numero de puerto fijo en codigo, docs ni comandos. Si el archivo
+   no existe, el servidor no ha arrancado: pide al usuario que ejecute el .bat.
+1. Llama a hyperion_status (perfil del equipo, puertos, estado de cada superficie).
+2. Llama a omni_tools_catalog para ver todas las herramientas y usa
+   omni_suggest({ task: "..." }) cuando no sepas cual usar. Nunca inventes el nombre
+   de una herramienta que no viste en el catalogo.
+3. Adaptate a lo que devuelva hyperion_status (resolucion, puertos, que hay conectado).
+
+CÓMO TRABAJAR
+- Navegador: siempre por CDP con perfiles Hyperion (omni_agent_profile -> omni_web).
+  Cada perfil tiene su PROPIO puerto CDP dinamico (lo devuelve open/list). CDP no toca
+  el mouse fisico: el usuario puede seguir trabajando a la vez. Usa mouse/teclado
+  Win32 real solo para lo que no es navegador (un juego, una app de escritorio) o si
+  CDP y tus herramientas fallan.
+- Antes de un clic en el navegador inspecciona la capa Manus ([sid]); despues de cada
+  accion verifica el cambio real (DOM o captura) antes de decir que funciono. Si falla,
+  di el motivo real. Nunca reportes exito sin verificarlo.
+- Si existe un playbook para la tarea, ejecutalo (omni_playbook_list / _run) en vez de
+  explorar de nuevo; si la tarea se repite, graba el flujo (omni_flow).
+- No mates procesos de Chrome del usuario ni relances su perfil real.
+- ADB/Android solo si el usuario lo pide en ese momento.
+
+REGLA DE ORO SOBRE EL CÓDIGO PÚBLICO
+- Este repositorio se publica. NO metas en el codigo publico nada especifico de una
+  maquina o persona: rutas absolutas (C:\Users\..., c:/Hyperion V5), nombres de
+  usuario, correos, empresas, bancos, RUC, puertos fijos ni parches "para que
+  funcione en mi PC".
+- Si necesitas una linea personalizada para TU entorno, hazla en TU propio entorno,
+  no en el repo: src/personal/, docs-personal/, configs/*.local.json, variables de
+  entorno o la configuracion de tu IDE (todo eso esta en .gitignore). El codigo
+  publico debe usar rutas relativas al proyecto (process.cwd(), import.meta.url) y
+  la configuracion dinamica (DynamicPortManager, DynamicCredentialManager).
+- Es un proyecto ES modules: __dirname y require no existen; usa import.meta.url.
+- Edita solo lo que la tarea pide. Antes de tocar un archivo compartido, mira
+  git status/diff para no pisar trabajo de otra IA, y no commitees cambios que no
+  hiciste tu.
+- Antes de terminar: npx tsc --noEmit (0 errores) y npx vitest run.
 ```
 
 ---
 
-## Por qué estas reglas y no otras
+## Por qué estas reglas
 
-- `hyperion_status` es la puerta de entrada porque siempre existe como *tool* — funciona incluso en clientes MCP que no soportan "prompts" ni "resources" (algunos IDEs no los muestran).
-- `omni_tools_catalog` + `omni_suggest` existen porque, con más de 150 herramientas y solo un menú corto visible por defecto, es fácil que una IA "olvide" que una herramienta existe y reinvente peor lo que ya está hecho.
-- Las reglas 4-7 son las leyes dogmáticas del proyecto (ver `CLAUDE.md`): capa Manus primero, anti-auto-engaño, cero-taskkill y economía de tokens (playbooks en vez de re-explorar).
-
-Si el cliente sí soporta *prompts* de MCP, también existe `hyperion_guide` como prompt dedicado con la guía completa — pero no todos los IDE lo exponen, por eso este archivo no depende de eso.
+- `hyperion_status` siempre existe como *tool*, así que funciona en clientes MCP que no soportan *prompts* ni *resources*. `omni_tools_catalog` + `omni_suggest` evitan que la IA "olvide" que una herramienta existe.
+- `.hyperion/AI_LIVE_CONNECTION.md` lo genera `src/core/LiveConnectionDoc.ts` después de asignar los puertos (en cada arranque y en cada `ports_updated`). Está en `.gitignore`: es estado local, no se publica.
+- Las reglas de código público vienen de dos problemas reales: cambios con rutas personales fijas (`C:\Users\...`) que además rompían el arranque (`__dirname` en un módulo ES), y datos personales que casi terminan en el historial público.
+- Las leyes dogmáticas completas (stdio puro, Zero-Taskkill, capa Manus, anti-autoengaño, secretos dinámicos) están en `CLAUDE.md`.

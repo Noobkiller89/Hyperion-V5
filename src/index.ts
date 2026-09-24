@@ -252,6 +252,10 @@ async function main() {
   // here (unconditionally) rather than in startAuxiliaryServers, which --no-aux-servers can skip.
   process.env.ANDROID_ADB_SERVER_PORT = String(dynamicPortManager.getAllocatedPort('android_adb_daemon'));
 
+  // Tell any AI that opens the project where everything actually is this run (regenerated on every
+  // boot — the .bat runs this — and on every port change).
+  (await import('./core/LiveConnectionDoc.js')).startLiveConnectionDoc();
+
   // 4. Background Non-Blocking Preflight Audit (Self-Healing)
   preflightToolchainInstaller.auditToolchain().then((audit) => {
     if (audit.overallStatus !== 'READY') {
