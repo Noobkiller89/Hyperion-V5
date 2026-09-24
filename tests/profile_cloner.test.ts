@@ -26,11 +26,11 @@ describe('ProfileCloner', () => {
   });
 
   it('should generate distinct profile path per port', () => {
-    const p9222 = profileCloner.getTargetProfilePath(9222);
-    const p9225 = profileCloner.getTargetProfilePath(9225);
+    const p9005 = profileCloner.getTargetProfilePath(9005);
+    const p9007 = profileCloner.getTargetProfilePath(9007);
 
-    expect(p9222).toContain('port_9222');
-    expect(p9225).toContain('port_9225');
-    expect(p9222).not.toBe(p9225);
+    expect(p9005).toContain('port_9005');
+    expect(p9007).toContain('port_9007');
+    expect(p9005).not.toBe(p9007);
   });
 });

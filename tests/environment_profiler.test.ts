@@ -13,8 +13,8 @@ describe('EnvironmentProfiler', () => {
     expect(profile.os.cpus).toBeGreaterThan(0);
     expect(profile.display.width).toBeGreaterThan(0);
     expect(profile.display.height).toBeGreaterThan(0);
-    expect(profile.ports.chromeCdp.port).toBe(9222);
-    expect(profile.ports.desktopBridge.port).toBe(9000);
+    expect(profile.ports.chromeCdp.port).toBe(9905);
+    expect(profile.ports.desktopBridge.port).toBe(9903);
   });
 
   it('should render an exhaustive markdown report for the Master Prompt', async () => {

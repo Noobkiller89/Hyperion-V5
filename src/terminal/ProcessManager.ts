@@ -1,3 +1,4 @@
+import { safeEnv } from '../core/SafeEnv.js';
 import { spawn, ChildProcess, execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -43,11 +44,7 @@ export class ProcessManager {
       cwd,
       shell,
       stdio: ['pipe', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        PYTHONIOENCODING: 'utf-8',
-        ...options?.env,
-      },
+      env: safeEnv({ PYTHONIOENCODING: 'utf-8', ...options?.env }),
     });
 
     const managed: ManagedProcess = {
@@ -103,6 +100,18 @@ export class ProcessManager {
 
     try {
       proc.child.stdin.write(input.endsWith('\n') ? input : input + '\n');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Writes exactly `text` to the task's stdin (no line ending added). */
+  public writeRaw(id: string, text: string): boolean {
+    const proc = this.processes.get(id);
+    if (!proc || proc.status !== 'RUNNING' || !proc.child.stdin) return false;
+    try {
+      proc.child.stdin.write(text);
       return true;
     } catch {
       return false;

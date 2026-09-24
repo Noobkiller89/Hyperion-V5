@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { fileInterceptor } from '../src/browser/FileInterceptor.js';
 import path from 'node:path';
 import fs from 'node:fs';

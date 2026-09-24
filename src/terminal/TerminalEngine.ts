@@ -1,3 +1,4 @@
+import { safeEnv } from '../core/SafeEnv.js';
 import { exec, execSync, SpawnOptionsWithoutStdio } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -57,11 +58,7 @@ export class TerminalEngine {
           cwd,
           timeout,
           shell,
-          env: {
-            ...process.env,
-            PYTHONIOENCODING: 'utf-8',
-            ...options?.env,
-          },
+          env: safeEnv({ PYTHONIOENCODING: 'utf-8', ...options?.env }),
           maxBuffer: 10 * 1024 * 1024, // 10MB buffer
         },
         (error, stdout, stderr) => {
@@ -98,11 +95,7 @@ export class TerminalEngine {
         timeout,
         shell,
         encoding: 'utf8',
-        env: {
-          ...process.env,
-          PYTHONIOENCODING: 'utf-8',
-          ...options?.env,
-        },
+        env: safeEnv({ PYTHONIOENCODING: 'utf-8', ...options?.env }),
       });
 
       return {

@@ -14,7 +14,16 @@ import { PortsController } from './controllers/PortsController.js';
 import { MacroController } from './controllers/MacroController.js';
 import { VaultController } from './controllers/VaultController.js';
 import { CredentialsController } from './controllers/CredentialsController.js';
+import { DesktopController } from './controllers/DesktopController.js';
+import { BrowserController } from './controllers/BrowserController.js';
+import { getAgentLogs, subscribeAgentLogs } from './services/AgentConsole.js';
+import { MobileController } from './controllers/MobileController.js';
 import { visionController } from './controllers/VisionController.js';
+import { SwarmController } from './controllers/SwarmController.js';
+import { PlaybookController } from './controllers/PlaybookController.js';
+import { TemplateController } from './controllers/TemplateController.js';
+import { ServerUiController } from './controllers/ServerUiController.js';
+import { agentEventBus } from '../engines/AgentEventBus.js';
 import { SurfaceType } from './types/MissionControlTypes.js';
 import { terminalSocketBridge } from './services/TerminalSocketBridge.js';
 
@@ -66,20 +75,87 @@ export class MissionControlServer {
       }
     });
 
+    // Global Tools Catalog Discovery (140+ tools across all domains)
+    this.app.get('/api/tools', async (req, res) => {
+      try {
+        const { getToolsCatalog } = await import('../mcp/McpMenuRegistry.js');
+        const domain = (req.query.domain as string) || 'all';
+        const query = (req.query.query as string) || undefined;
+        const includeSchemas = req.query.schemas === 'true';
+        const catalog = await getToolsCatalog(domain, query, includeSchemas);
+        res.json(catalog);
+      } catch (err: any) {
+        res.status(500).json({ error: err.message });
+      }
+    });
+
+    // Real-Time Token Telemetry by Agent / Subchief
+    this.app.get('/api/agents/logs', (req, res) => {
+      const limit = Math.min(Number(req.query.limit) || 200, 1000);
+      res.json({ success: true, logs: getAgentLogs(String(req.query.agent || 'all'), limit) });
+    });
+    this.app.get('/api/tokens/usage', async (_req, res) => {
+      try {
+        const { agentTokenTracker } = await import('../engines/AgentTokenTracker.js');
+        res.json(agentTokenTracker.getSummary());
+      } catch (err: any) {
+        res.status(500).json({ error: err.message });
+      }
+    });
+
+    this.app.post('/api/tokens/reset', async (_req, res) => {
+      try {
+        const { agentTokenTracker } = await import('../engines/AgentTokenTracker.js');
+        agentTokenTracker.reset();
+        res.json({ success: true, message: 'Token telemetry reset successfully' });
+      } catch (err: any) {
+        res.status(500).json({ error: err.message });
+      }
+    });
+
     // Viewport Streaming & Interaction
     this.app.get('/api/stream/frame/:surface', StreamController.getFrame);
     this.app.post('/api/stream/click', StreamController.handleClick);
+    this.app.post('/api/stream/type', StreamController.handleType);
+
+    // Browser Tabs & Manus Overlay
+    this.app.get('/api/browser/tabs', BrowserController.getTabs);
+    this.app.get('/api/browser/profiles', BrowserController.getProfiles);
+    this.app.post('/api/browser/profile', BrowserController.setProfile);
+    this.app.get('/api/agent-profiles', BrowserController.agentProfiles);
+    this.app.post('/api/agent-profiles', BrowserController.agentProfiles);
+    this.app.get('/api/flows', BrowserController.flows);
+    this.app.get('/api/flows/:id', BrowserController.flows);
+    this.app.get('/api/flows/:id/:file', BrowserController.flows);
+    this.app.post('/api/browser/switch-tab', BrowserController.switchTab);
+    this.app.post('/api/browser/overlay/inject', BrowserController.injectOverlay);
+    this.app.post('/api/browser/overlay/kill', BrowserController.killOverlay);
+
+    // Server Management, Health & Preflight Toolchain (Fase 10)
+    this.app.get('/api/server/status', ServerUiController.getServerStatus);
+    this.app.get('/api/server/toolchain', ServerUiController.getToolchainStatus);
+    this.app.post('/api/server/toolchain/install', ServerUiController.installToolchain);
+    this.app.get('/api/server/ports/status', ServerUiController.getPortsStatus);
+    this.app.post('/api/server/ports/mode', ServerUiController.updatePortsMode);
+    this.app.get('/api/server/clients', ServerUiController.getClients);
 
     // Port Management
     this.app.get('/api/ports', PortsController.getPorts);
     this.app.post('/api/ports/scan', PortsController.scanRange);
     this.app.post('/api/ports/update', PortsController.updatePort);
 
-    // Tactical Macros & Playbooks
+    // Tactical Macros & Playbook Studio (Fase 8 Push-Button Engine)
     this.app.get('/api/macros', MacroController.getCatalog);
     this.app.post('/api/macros/execute', MacroController.executeMacro);
-    this.app.post('/api/macros/compile', MacroController.compilePlaybook);
-    this.app.get('/api/playbooks', MacroController.listPlaybooks);
+    this.app.post('/api/macros/compile', PlaybookController.compilePlaybook);
+    this.app.get('/api/playbooks', PlaybookController.listPlaybooks);
+    this.app.post('/api/playbooks/run', PlaybookController.runPlaybook);
+    this.app.post('/api/playbooks/repair', PlaybookController.repairPlaybook);
+    this.app.get('/api/playbooks/metrics', PlaybookController.getMetrics);
+    this.app.get('/api/playbooks/history', PlaybookController.getHistory);
+    this.app.get('/api/playbooks/source', PlaybookController.getPlaybookSource);
+    this.app.post('/api/playbooks/rollback', PlaybookController.rollbackPlaybook);
+    this.app.post('/api/playbooks/simulate-drift', PlaybookController.simulateDrift);
 
     // Asset & Workflow Vault
     this.app.get('/api/vault/assets', VaultController.getAssets);
@@ -96,6 +172,35 @@ export class MissionControlServer {
     this.app.get('/api/vision/vector/:surface', (req, res) => visionController.getVectorSnapshot(req, res));
     this.app.get('/api/vision/svg/:surface', (req, res) => visionController.getSvgWireframe(req, res));
     this.app.get('/api/vision/foveated/:surface', (req, res) => visionController.getFoveated(req, res));
+
+    // Win32 Desktop & Virtual Desktops (Fase 5 Suprema)
+    this.app.get('/api/desktop/desktops', DesktopController.getDesktops);
+    this.app.post('/api/desktop/switch', DesktopController.switchDesktop);
+    this.app.post('/api/desktop/scancode', DesktopController.sendScancode);
+    this.app.get('/api/desktop/windows', DesktopController.listWindows);
+    this.app.post('/api/desktop/focus-window', DesktopController.focusWindow);
+
+    // Android Artemis & Banking Shield (Fase 6 Suprema)
+    this.app.get('/api/mobile/devices', MobileController.getDevices);
+    this.app.post('/api/mobile/pair', MobileController.pairDevice);
+    this.app.get('/api/mobile/shield', MobileController.getShieldStatus);
+    this.app.post('/api/mobile/shield', MobileController.setShield);
+    this.app.post('/api/mobile/pull-voucher', MobileController.pullLatestVoucher);
+    this.app.get('/api/mobile/otp', MobileController.getLatestOtp);
+
+    // Multi-Agent Swarm & AI Dedicated Sandbox (Fase 7 Suprema)
+    this.app.get('/api/swarm/status', SwarmController.getStatus);
+    this.app.get('/api/swarm/events', SwarmController.getEvents);
+    this.app.post('/api/swarm/orchestrate', SwarmController.orchestrateGoal);
+    this.app.post('/api/swarm/reap-overlays', SwarmController.reapOverlays);
+    this.app.post('/api/swarm/virtual-chrome', SwarmController.toggleVirtualChrome);
+
+    // Email Templates Engine (Outlook & Odoo - Fase 9)
+    this.app.get('/api/templates', TemplateController.list);
+    this.app.get('/api/templates/:id', TemplateController.get);
+    this.app.post('/api/templates/render', TemplateController.render);
+    this.app.post('/api/templates/save', TemplateController.save);
+    this.app.delete('/api/templates/:id', TemplateController.delete);
 
     // Fallback SPA route
     this.app.get('*', (_req, res) => {
@@ -117,7 +222,14 @@ export class MissionControlServer {
     }
 
     const preferred = portOverride ?? dynamicPortManager.getAllocatedPort('mission_control') ?? config.ports.mission_control_primary;
-    const resolvedPort = await dynamicPortManager.resolvePort('mission_control', preferred);
+    let resolvedPort = await dynamicPortManager.resolvePort('mission_control', preferred);
+
+    // Auto-shift to free port if busy to prevent EADDRINUSE crash
+    const isFree = await dynamicPortManager.isPortAvailable(resolvedPort);
+    if (!isFree) {
+      resolvedPort = await dynamicPortManager.findAvailablePort(resolvedPort, [9900, 9990]);
+      logger.info('MISSION_CONTROL', `Port ${preferred} busy, shifted to available port ${resolvedPort}`);
+    }
 
     return new Promise((resolve, reject) => {
       this.server = http.createServer(this.app);
@@ -132,6 +244,7 @@ export class MissionControlServer {
       this.server.listen(resolvedPort, '0.0.0.0', () => {
         this.activePort = resolvedPort;
         this.isRunning = true;
+        dynamicPortManager.setAllocatedPort('mission_control', resolvedPort);
         logger.info('MISSION_CONTROL', `🚀 Pilot UI Dashboard ONLINE at http://localhost:${resolvedPort}`);
         resolve(resolvedPort);
       });
@@ -144,6 +257,20 @@ export class MissionControlServer {
   }
 
   private setupSocketIo(io: SocketIoServer): void {
+    // Inter-Agent Event Bus real-time stream
+    agentEventBus.onAny((event) => {
+      try {
+        io.emit('swarm:event', event);
+      } catch {}
+    });
+
+    // Per-agent console stream: every log line, classified by owning agent
+    subscribeAgentLogs((entry) => {
+      try {
+        io.emit('agent:log', entry);
+      } catch {}
+    });
+
     io.on('connection', (socket) => {
       logger.debug('SOCKET_IO', `Client connected to Mission Control: ${socket.id}`);
 

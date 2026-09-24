@@ -37,6 +37,7 @@ export interface SystemTelemetry {
     totalMacroExecutions: number;
     tokenSavingsAccumulated: number;
   };
+  tokenMetrics?: any;
 }
 
 export interface SurfaceFrame {

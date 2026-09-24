@@ -11,9 +11,10 @@ export interface OdooAuthCredentials {
 
 export class OdooSuperpowers {
   private static instance: OdooSuperpowers;
-  private url = 'https://aera.odoo.com';
-  private db = 'aera-18-0-19532908';
-  private username = 'quito@aera.ec';
+  // Connection settings come from the credential vault or the ODOO_URL / ODOO_DB / ODOO_USERNAME / ODOO_PASSWORD variables.
+  private url = '';
+  private db = '';
+  private username = '';
   private password = '';
   private uid: number | null = null;
 
@@ -32,6 +33,15 @@ export class OdooSuperpowers {
     this.uid = null;
   }
 
+  /** Exposes the live, propagated credential state — used by tests to
+   * verify DynamicCredentialManager.propagateCredential() actually reached
+   * this instance instead of only checking the credential vault re-reads
+   * its own value back. */
+  public getCredentials(): Required<Omit<OdooAuthCredentials, 'password'>> {
+    const auth = this.getAuth();
+    return { url: auth.url, db: auth.db, username: auth.username };
+  }
+
   private async jsonRpc(endpoint: string, method: string, params: any): Promise<any> {
     const payload = {
       jsonrpc: '2.0',
@@ -40,7 +50,11 @@ export class OdooSuperpowers {
       id: Math.floor(Math.random() * 1000000),
     };
 
-    const res = await axios.post(`${this.url}${endpoint}`, payload, {
+    const baseUrl = this.getAuth().url;
+    if (!baseUrl) {
+      throw new Error('Odoo is not configured: set the "odoo" credentials (url, db, username, password) or the ODOO_URL / ODOO_DB / ODOO_USERNAME / ODOO_PASSWORD variables.');
+    }
+    const res = await axios.post(`${baseUrl}${endpoint}`, payload, {
       headers: { 'Content-Type': 'application/json' },
       timeout: 10000,
     });
@@ -63,6 +77,9 @@ export class OdooSuperpowers {
   public async authenticate(): Promise<number> {
     if (this.uid) return this.uid;
     const auth = this.getAuth();
+    if (!auth.url || !auth.db || !auth.username) {
+      throw new Error('Odoo is not configured: set url, db, username and password for the "odoo" service (omni_credential_set) or the ODOO_URL / ODOO_DB / ODOO_USERNAME / ODOO_PASSWORD variables.');
+    }
     logger.info('ODOO', `Authenticating against ${auth.url} (${auth.db}) as ${auth.username}`);
     const uid = await this.jsonRpc('/jsonrpc', 'call', {
       service: 'common',
@@ -102,10 +119,11 @@ export class OdooSuperpowers {
     return res?.[0] || null;
   }
 
-  public async getInvoices(partnerId?: number, state = 'posted', limit = 10): Promise<any[]> {
+  public async getInvoices(partnerId?: number, state = 'posted', limit = 10, invoiceId?: number): Promise<any[]> {
     const domain: any[] = [['move_type', 'in', ['out_invoice', 'in_invoice']]];
     if (partnerId) domain.push(['partner_id', '=', partnerId]);
     if (state) domain.push(['state', '=', state]);
+    if (invoiceId) domain.push(['id', '=', invoiceId]);
 
     return this.executeKw(
       'account.move',
@@ -116,37 +134,11 @@ export class OdooSuperpowers {
   }
 
   public async checkVersion(): Promise<any> {
-    try {
-      return await this.jsonRpc('/jsonrpc', 'call', { service: 'common', method: 'version', args: [] });
-    } catch {
-      return { server_version: '18.0-saas' };
-    }
-  }
-
-  /**
-   * Dynamically discovers live session_id cookie and user details from active Chrome CDP instance.
-   */
-  public async discoverSessionFromBrowser(): Promise<{ discovered: boolean; sessionId?: string; url: string; username: string }> {
-    try {
-      const { cdpNativeTools } = await import('../browser/CdpNativeTools.js');
-      const cookies = await cdpNativeTools.getCookies(['https://aera.odoo.com']);
-      const sessionCookie = cookies?.find((c: any) => c.name === 'session_id');
-
-      if (sessionCookie && sessionCookie.value) {
-        logger.info('ODOO', `Discovered live Odoo session_id from Chrome CDP (${sessionCookie.value.slice(0, 8)}...)`);
-        dynamicCredentialManager.setCredential('odoo', 'session_id', sessionCookie.value, true, 'Auto-discovered from Chrome CDP');
-        return {
-          discovered: true,
-          sessionId: sessionCookie.value,
-          url: this.url,
-          username: this.username,
-        };
-      }
-    } catch (err: any) {
-      logger.warn('ODOO', `Session auto-discovery from Chrome failed: ${err.message}`);
-    }
-
-    return { discovered: false, url: this.url, username: this.username };
+    // No more catch-and-fabricate: a genuinely unreachable Odoo instance
+    // must propagate, not silently report a fake "18.0-saas" version as if
+    // the connection were live (see AeraSystemBridge.getStatus() for the
+    // {online:false, error} pattern this should have matched all along).
+    return this.jsonRpc('/jsonrpc', 'call', { service: 'common', method: 'version', args: [] });
   }
 }
 

@@ -1,3 +1,4 @@
+import { stateRoot } from '../core/StatePaths.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -33,7 +34,7 @@ export class AssetVaultManager {
   private mailTemplates: Map<string, MailTemplate> = new Map();
 
   private constructor() {
-    this.vaultDir = path.resolve(process.cwd(), '.hyperion', 'vault');
+    this.vaultDir = path.join(stateRoot(), 'vault');
     this.indexFile = path.join(this.vaultDir, 'vault_index.json');
     this.initDirs();
     this.loadIndex();
@@ -91,23 +92,13 @@ export class AssetVaultManager {
 
   private seedDefaultTemplates(): void {
     this.saveMailTemplate({
-      id: 'netlife_cancellation',
-      name: 'Cancelación Oficial de Servicio Netlife',
-      to: 'evbravo@netlife.net.ec',
-      cc: 'mrosero@netlife.net.ec; cuentasvipuio@netlife.net.ec; EstevesRA@state.gov; msuarez@netlife.net.ec',
-      subject: 'Cancelar servicio Netlife [LOGIN]',
-      body: `Estimados,\n\nFavor su ayuda cancelando el servicio de internet el dia de hoy [DD/MM/YYYY]:\n\n[LOGIN]\n[APELLIDO, NOMBRE DEL TITULAR]\n\nSaludos Cordiales,\n\nErick Ricaurte\nAERA Contabilidad`,
-      tags: ['netlife', 'cancelacion', 'servicios', 'aera'],
-    });
-
-    this.saveMailTemplate({
-      id: 'voucher_notification',
-      name: 'Notificación de Comprobante de Pago AERA',
-      to: '[DESTINATARIO]',
-      cc: 'EstevesRA@state.gov',
-      subject: 'Comprobante de Pago AERA - [REFERENCIA]',
-      body: `Estimado(a),\n\nAdjunto remitimos el comprobante de pago correspondiente a [CONCEPTO].\n\nCualquier duda por favor hacérnosla saber.\n\nSaludos Cordiales,\n\nErick Ricaurte\nAERA Contabilidad`,
-      tags: ['voucher', 'pago', 'contabilidad'],
+      id: 'sample_notification',
+      name: 'Sample notification',
+      to: '[RECIPIENT]',
+      cc: '',
+      subject: 'Notification - [REFERENCE]',
+      body: 'Hello,\n\nPlease find attached the document for [CONCEPT].\n\nBest regards',
+      tags: ['sample'],
     });
   }
 
@@ -128,6 +119,7 @@ export class AssetVaultManager {
     const id = `ast_${crypto.randomBytes(4).toString('hex')}`;
     const targetPath = path.join(this.vaultDir, category, `${id}_${fileName}`);
 
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     fs.copyFileSync(absSource, targetPath);
 
     const asset: VaultAsset = {

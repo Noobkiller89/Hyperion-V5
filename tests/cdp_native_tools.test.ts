@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { cdpNativeTools } from '../src/browser/CdpNativeTools.js';
-import { browserInputTools } from '../src/browser/tools/BrowserInputTools.js';
+
 import { browserNavigationTools } from '../src/browser/tools/BrowserNavigationTools.js';
 
 describe('Chrome Core V2 & CDP Native Tools Suite', () => {

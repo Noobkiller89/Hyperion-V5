@@ -44,6 +44,13 @@ export class FramebufferStreamer {
   private async captureChromeFrame(): Promise<SurfaceFrame> {
     const timestamp = Date.now();
     try {
+      if (!chromeConnection.isSocketConnected()) {
+        await Promise.race([
+          chromeConnection.getOrConnectWs(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Chrome connect timeout')), 1500)),
+        ]).catch(() => {});
+      }
+
       if (chromeConnection.isSocketConnected()) {
         const res = await chromeConnection.send('Page.captureScreenshot', {
           format: 'jpeg',

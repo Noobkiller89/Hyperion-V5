@@ -7,8 +7,8 @@ import { orchestrator } from '../src/core/TrinityOrchestrator.js';
 describe('HYPERION V5: FASE 1 FOUNDATION TESTS', () => {
   it('TEST-1.1: Config loads successfully with dynamic ports', () => {
     expect(config.version).toBe('5.0.0');
-    expect(config.ports.chrome_cdp_primary).toBe(9222);
-    expect(config.ports.desktop_bridge_primary).toBe(9000);
+    expect(config.ports.chrome_cdp_primary).toBe(9905);
+    expect(config.ports.desktop_bridge_primary).toBe(9903);
     expect(config.token_economy.enabled).toBe(true);
   });
 

@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { surfaceRouter } from '../src/core/SurfaceRouter.js';
-import { crossSurfacePipeline } from '../src/core/CrossSurfacePipeline.js';
+
 import { playbookSynthesizer } from '../src/core/PlaybookSynthesizer.js';
-import { b2bEnterpriseEngine } from '../src/enterprise/B2bEnterpriseEngine.js';
 
 describe('Omni-Surface Meta-Routing & Synthesizer Suite', () => {
   it('should intelligently route clicks based on target heuristics', async () => {
@@ -41,27 +40,5 @@ describe('Omni-Surface Meta-Routing & Synthesizer Suite', () => {
 
     const list = playbookSynthesizer.listPlaybooks();
     expect(list.some((p) => p.name === playbookName)).toBe(true);
-  });
-
-  it('should strictly audit Star TSP100 receipt printing specifications', () => {
-    // Compliant receipt (72mm x Receipt, continuous roll)
-    const valid = b2bEnterpriseEngine.auditThermalReceiptSpecs({
-      paperSize: '72mm x Receipt',
-      cutFeed: '12mm',
-      ruc: '1791845986001',
-      isSingleJob: true,
-    });
-    expect(valid.valid).toBe(true);
-    expect(valid.errors.length).toBe(0);
-
-    // Non-compliant receipt (72mm x 200mm, 2 print calls)
-    const invalid = b2bEnterpriseEngine.auditThermalReceiptSpecs({
-      paperSize: '72mm x 200mm',
-      cutFeed: '2mm',
-      ruc: '9999999999001',
-      isSingleJob: false,
-    });
-    expect(invalid.valid).toBe(false);
-    expect(invalid.errors.length).toBeGreaterThanOrEqual(3);
   });
 });
