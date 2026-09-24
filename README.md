@@ -40,27 +40,40 @@ Para la IA, operar Hyperion V5 **no requiere 20 turnos de exploración ni gastar
 
 ---
 
-## 🚀 Inicio Rápido (Setup en 1 Clic)
+## 🚀 Inicio Rápido (Setup Autónomo en 1 Clic)
 
-Consulta la guía detallada en [**`SETUP_AND_DEPENDENCIES.md`**](SETUP_AND_DEPENDENCIES.md).
-
-### En Windows:
+### Opción 1: Ejecutor Elevado con Permisos de Administrador (Recomendado en Windows)
+Haz doble clic en el acceso directo del escritorio o ejecuta:
 ```cmd
-setup.bat
+START_HYPERION_ADMIN.bat
 ```
+*Auto-eleva privilegios vía UAC, genera el acceso directo en el escritorio `HYPERION V5 ADMIN.lnk`, verifica la Power-Grid de 9 puertos (9900..9908) y levanta la UI del Servidor en `http://127.0.0.1:9900`.*
 
-### En Linux / macOS:
+### Opción 2: Ejecutable Global NPM (npx)
 ```bash
-chmod +x setup.sh
-./setup.sh
+# Asistente Autónomo de Instalación Preflight (Node, Python, ADB, Playwright)
+npx hyperion-v5 --setup
+
+# Levantar Servidor MCP en Stdio para IDEs
+npx hyperion-v5 --mcp
+
+# Levantar UI del Servidor de Mission Control en el navegador
+npx hyperion-v5 --ui
+
+# Levantar Servidor MCP y UI simultáneamente
+npx hyperion-v5 --both
+
+# Diagnóstico Integral del Sistema
+npx hyperion-v5 --doctor
 ```
 
-### O vía npm:
+### Opción 3: Clon Local
 ```bash
 npm install
 npx playwright install chromium
 npm run build
 pip install -r requirements.txt
+npm start
 ```
 
 ---
@@ -117,8 +130,8 @@ claude mcp add hyperion-v5 node "c:/Hyperion V5/dist/index.js" --mcp
 
 * [📖 **`SETUP_AND_DEPENDENCIES.md`**](SETUP_AND_DEPENDENCIES.md): Catálogo completo de dependencias Node y Python.
 * [🤖 **`INSTRUCTIONS_FOR_AI.md`**](INSTRUCTIONS_FOR_AI.md): Directivas del sistema y guía para modelos de IA.
-* [🗺️ **`MASTER_IMPLEMENTATION_PLAN.md`**](_docs/implementation_plans/MASTER_IMPLEMENTATION_PLAN.md): Arquitectura militar en 10 fases con diagramas Gantt y matrices de fallbacks.
-* [📦 **`FASE_1_IMPLEMENTATION_PLAN.md`**](_docs/implementation_plans/FASE_1_IMPLEMENTATION_PLAN.md): Especificación detallada de la Fase 1.
+* [🔧 **`_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`**](_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md): Referencia técnica.
+* [✅ **`_docs/PLAN_AUDITORIA_FUNCIONAL.md`**](_docs/PLAN_AUDITORIA_FUNCIONAL.md): Plan de auditoría funcional y de buenas prácticas.
 
 ---
 

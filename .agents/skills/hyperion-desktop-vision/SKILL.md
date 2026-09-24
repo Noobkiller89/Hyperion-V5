@@ -1,6 +1,6 @@
 ---
 name: hyperion-desktop-vision
-description: Automatizar el escritorio de Windows a bajo nivel mediante capturas ultrarrápidas MSS, template matching con OpenCV (DesktopVisionEngine), puente Win32 en puerto 9000, control de ratón/teclado con PyAutoGUI y gestión de ventanas cloaked en multi-escritorio virtual (Regla 18).
+description: Automatizar el escritorio de Windows a bajo nivel mediante capturas ultrarrápidas MSS, template matching con OpenCV (DesktopVisionEngine), puente Win32 en su puerto dinámico (base 9903), control de ratón/teclado con PyAutoGUI y gestión de ventanas cloaked en multi-escritorio virtual (Regla 18).
 ---
 
 # Hyperion Desktop Vision & Win32 Bridge — Master Runbook
@@ -9,13 +9,13 @@ Este runbook instruye al agente sobre la interacción de hardware y visión por 
 
 ## 1. La Regla Dogmática de los 2 Escritorios Virtuales (Regla 18)
 
-- En la estación de trabajo de Erick existen **DOS (2) Escritorios Virtuales**:
-  - Escritorio 1: Entorno de contabilidad / IDE / desarrollo.
+- En la estación de trabajo del usuario existen **DOS (2) Escritorios Virtuales**:
+  - Escritorio 1: Entorno de accounting / IDE / desarrollo.
   - Escritorio 2: Ventanas productivas de usuario (Google Chrome con POS/WhatsApp, Brave, etc.).
 - **Comportamiento Crítico**:
   - Cuando una ventana reside en el otro escritorio, Windows le asigna el flag `DWMWA_CLOAKED` y sus coordenadas retornan en `(-32000, -32000)`.
   - **NUNCA** asumir que una aplicación está cerrada o que la pantalla falló si la captura se visualiza vacía.
-  - Usar el puente Win32 en puerto 9000 (`desktop_bridge_call` con subacción `focus` o `switch_desktop`) para traer la ventana al primer plano de forma no destructiva.
+  - Usar el puente Win32 en su puerto dinámico (base 9903) (`desktop_bridge_call` con subacción `focus` o `switch_desktop`) para traer la ventana al primer plano de forma no destructiva.
 
 ## 2. Visión y Template Matching con OpenCV
 

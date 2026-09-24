@@ -1,0 +1,53 @@
+name: 🐛 Bug Report
+description: Report a defect or unexpected behavior in Hyperion V5
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report an issue in Hyperion V5! Please provide as much detail as possible.
+  - type: input
+    id: version
+    attributes:
+      label: Hyperion V5 Version
+      description: What version or commit are you running? (Run `npx hyperion-v5 -v`)
+      placeholder: v5.0.0
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected Surface / Subsystem
+      options:
+        - Chrome CDP / Manus Overlay V5
+        - Desktop Win32 / Multi-Virtual Desktops
+        - Android Mobile Artemis / ADB
+        - Swarm 4x4 Orchestrator
+        - Preflight Toolchain / Ports Grid
+        - Mission Control Server UI
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: Clear and concise description of what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Exact steps or command line used.
+      placeholder: |
+        1. Run `npx hyperion-v5 --mcp`
+        2. Invoke tool `omni_see` with surface `desktop`
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Stderr Logs
+      description: Relevant output from stderr.
+      render: shell

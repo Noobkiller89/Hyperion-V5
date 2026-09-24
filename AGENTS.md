@@ -5,7 +5,7 @@
 
 ## 📌 COMPENDIOS MAESTROS DE CONOCIMIENTO (MEMORIA VIVA)
 Antes de planificar, auditar o ejecutar cualquier acción en este repositorio, consulta obligatoriamente los compendios técnicos oficiales:
-1. [`_docs/BITACORA_HYPERION_V5.md`](file:///c:/Hyperion%20V5/_docs/BITACORA_HYPERION_V5.md): Historial cronológico de sesiones, requerimientos verbatim de Erick Ricaurte, lecciones aprendidas y bitácora de cada fase.
+1. [`_docs/BITACORA_HYPERION_V5.md`](file:///c:/Hyperion%20V5/_docs/BITACORA_HYPERION_V5.md): Historial cronológico de sesiones, requerimientos verbatim de the maintainer, lecciones aprendidas y bitácora de cada fase.
 2. [`_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`](file:///c:/Hyperion%20V5/_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md): Arquitectura interna de los 6 pilares, motor de perfiles aislados, Capa Manus, pipeline Anti-Autoengaño, Mission Control Pilot UI y Bóveda Cifrada.
 3. [`_docs/BIBLIOTECA_REFERENCIA_IA.md`](file:///c:/Hyperion%20V5/_docs/BIBLIOTECA_REFERENCIA_IA.md): Cheatsheet rápido push-button para IAs, catálogo exhaustivo de herramientas MCP, protocolos de rescate, recetas multisuperficie y suite de scripts reutilizables.
 4. [`configs/ENVIRONMENT_HOST_PROFILE.md`](file:///c:/Hyperion%20V5/configs/ENVIRONMENT_HOST_PROFILE.md): Radiografía viva del hardware, monitores, resoluciones, DPI, escritorios virtuales de Windows y puertos activos (auto-generado).
@@ -23,7 +23,7 @@ Antes de planificar, auditar o ejecutar cualquier acción en este repositorio, c
 
 ### 2. Prohibición Absoluta de `taskkill /f /im chrome.exe` (Regla Zero-Taskkill)
 - **NUNCA matar los navegadores personales o productivos del usuario**:
-  - Erick mantiene ventanas críticas activas (Gmail, POS Odoo, WhatsApp Web, Banca).
+  - the user mantiene ventanas críticas activas (Gmail, POS Odoo, WhatsApp Web, Banca).
   - Hyperion **NUNCA** debe enlazar ni bloquear por junction el directorio nativo `AppData\Local\Google\Chrome\User Data`.
 - **Aislamiento Total de Perfiles**:
   - Cada instancia de Chrome gestionada por Hyperion corre en su propio perfil aislado por puerto (`.hyperion/profiles/..._port_XXXX/`), clonando cookies y sesiones mediante `seedProfileIfNew` sin conflictos de `SingletonLock`.
@@ -43,7 +43,7 @@ Antes de planificar, auditar o ejecutar cualquier acción en este repositorio, c
   - Si el DOM y el hash perceptual no mutan, el sistema reporta `Self-Deception Warning` y activa el mecanismo de reintento o fallback biomecánico.
 
 ### 5. Adaptabilidad Universal de Resoluciones y Multi-Escritorio Virtual (Regla 18)
-- **Erick trabaja con DOS (2) Escritorios Virtuales en Windows 10/11**:
+- **the user trabaja con DOS (2) Escritorios Virtuales en Windows 10/11**:
   - Windows marca como *cloaked* (`DWMWA_CLOAKED`) las ventanas en el escritorio no activo, retornando coordenadas `(-32000, -32000)`.
   - **PROHIBICIÓN ABSOLUTA**: **NUNCA** asumir que una ventana está cerrada si la captura de pantalla sale vacía. Está en el otro escritorio virtual.
 - **Normalización Matemática**:
@@ -74,7 +74,7 @@ c:\Hyperion V5\
 │   │   └── tools/          # Browser Media, Nav, Evaluation
 │   ├── desktop/            # Pilar 3: PyAutoGUI, OpenCV DesktopVisionEngine, Win32 Bridge Client
 │   ├── mobile/             # Pilar 5: Artemis Android Engine (ADB Inalámbrico, Flash/Pro Runner)
-│   ├── enterprise/         # Pilar 6: Outlook Desktop COM (.Reply, No .Save), Odoo 18 RPC, AERA Bridge
+│   ├── enterprise/         # Pilar 6: Outlook Desktop COM (.Reply, No .Save), Odoo 18 RPC, the company Bridge
 │   ├── terminal/           # Pilar 2: PTY Interactivo, Virtual Buffer 2D 80x24, Persistent REPL
 │   ├── code/               # Pilar 1: Quirúrgico File System, Git Superpowers, Toolchains
 │   ├── overlay/            # Capa Manus V5 Dinámica & Pipeline Anti-Autoengaño

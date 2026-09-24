@@ -19,8 +19,8 @@
 - Comparar snapshot visual y diff de DOM antes y después de cada acción (400-800ms) para certificar mutación real de la UI.
 
 ## Ley 5: Multi-Escritorio Virtual y Adaptabilidad (Regla 18)
-- Erick usa 2 escritorios virtuales en Windows. Las ventanas en el otro escritorio están marcadas como cloaked (`DWMWA_CLOAKED`) con coordenadas `(-32000, -32000)`.
-- No asumir que una ventana está cerrada cuando la captura salga vacía. Usar el bridge del puerto 9000 para enfocar o alternar.
+- the user usa 2 escritorios virtuales en Windows. Las ventanas en el otro escritorio están marcadas como cloaked (`DWMWA_CLOAKED`) con coordenadas `(-32000, -32000)`.
+- No asumir que una ventana está cerrada cuando la captura salga vacía. Usar el bridge Win32 (puerto dinámico, base 9903) para enfocar o alternar.
 - Coordenadas normalizadas $(u, v \in [0.0, 1.0])$ para compatibilidad multi-resolución y multi-DPI.
 
 ## Ley 6: Operación Push-Button y Economía de Tokens
