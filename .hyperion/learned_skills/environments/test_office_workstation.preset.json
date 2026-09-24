@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-09-19T12:27:36.419Z",
+  "timestamp": "2026-09-24T14:46:12.601Z",
   "os": {
     "platform": "win32",
     "release": "10.0.19045",
@@ -18,19 +18,19 @@
   },
   "ports": {
     "chromeCdp": {
-      "port": 9222,
+      "port": 9905,
       "status": "OFFLINE"
     },
     "desktopBridge": {
-      "port": 9000,
+      "port": 9903,
       "status": "ONLINE"
     },
     "adbDaemon": {
-      "port": 5037,
-      "status": "ONLINE"
+      "port": 9909,
+      "status": "OFFLINE"
     },
     "missionControl": {
-      "port": 9100,
+      "port": 9900,
       "status": "OFFLINE"
     }
   },

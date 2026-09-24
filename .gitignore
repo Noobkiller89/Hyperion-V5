@@ -43,3 +43,27 @@ Thumbs.db
 .vscode/
 .idea/
 *.sublime-workspace
+
+# Junctions to the user real browser data (never commit)
+.hyperion/browser_data/
+.hyperion/chrome_profile.txt
+
+# Hyperion agent profiles (sessions, cookies, passwords)
+.hyperion/agent_profiles/
+.hyperion/shots/
+.hyperion/flows/
+.hyperion/audit/
+
+# Private pack: personal accounts, companies and games (never published)
+src/personal/
+tests/personal/
+personal/
+docs-personal/
+
+# Everything Hyperion generates or learns on a machine stays local
+.hyperion/
+configs/ENVIRONMENT_HOST_PROFILE.md
+configs/WORKFLOW_USER_JOURNAL.md
+
+# Old private V2 archive (never published)
+(Archive) Hyperion v2/
