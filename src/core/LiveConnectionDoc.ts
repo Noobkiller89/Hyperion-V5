@@ -63,11 +63,47 @@ export function writeLiveConnectionDoc(): void {
   }
 }
 
+const PROMPT_START = '# >>> PUERTOS (auto) >>>';
+const PROMPT_END = '# <<< PUERTOS (auto) <<<';
+
+/**
+ * Rewrites the block between the PUERTOS markers inside AI_MASTER_PROMPT.md with the ports this
+ * run got, so the prompt the user copies to any AI already carries the real ports. No timestamp on
+ * purpose: the file only changes when the ports actually change.
+ */
+export function updatePromptPorts(): void {
+  if (process.env.VITEST) return;
+  try {
+    const file = path.resolve(process.cwd(), 'AI_MASTER_PROMPT.md');
+    if (!fs.existsSync(file)) return;
+    const original = fs.readFileSync(file, 'utf8');
+    const start = original.indexOf(PROMPT_START);
+    const end = original.indexOf(PROMPT_END);
+    if (start === -1 || end === -1 || end < start) return;
+    const rows = Object.entries(dynamicPortManager.getAllAllocations()) as [PortSurface, number][];
+    const block = [
+      PROMPT_START,
+      `PUERTOS REALES de esta ejecucion (modo ${dynamicPortManager.getMode()}, base ${dynamicPortManager.getCascadeBasePort()}; se actualizan solos al arrancar el .bat):`,
+      ...rows.map(([surface, port]) => `- ${surface}: ${port}${ROLES[surface]?.url ? '  ' + ROLES[surface].url!(port) : ''}`),
+      'Los perfiles de Chrome (omni_agent_profile) usan cada uno su PROPIO puerto CDP: sale al abrirlos.',
+      PROMPT_END,
+    ].join('\n');
+    const next = original.slice(0, start) + block + original.slice(end + PROMPT_END.length);
+    if (next !== original) fs.writeFileSync(file, next, 'utf8');
+  } catch (err: any) {
+    logger.warn('LIVE_DOC', `Could not update AI_MASTER_PROMPT.md: ${err.message}`);
+  }
+}
+
 let wired = false;
 /** Writes now and again on every port change. Safe to call more than once. */
 export function startLiveConnectionDoc(): void {
-  writeLiveConnectionDoc();
+  const refresh = () => {
+    writeLiveConnectionDoc();
+    updatePromptPorts();
+  };
+  refresh();
   if (wired) return;
   wired = true;
-  dynamicPortManager.on('ports_updated', () => writeLiveConnectionDoc());
+  dynamicPortManager.on('ports_updated', refresh);
 }

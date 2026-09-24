@@ -9,6 +9,10 @@ Copia y pega el bloque de abajo como primer mensaje en cualquier IA/cliente MCP 
 ```
 Tienes conectado el servidor MCP "hyperion" en el proyecto Hyperion V5.
 
+# >>> PUERTOS (auto) >>>
+(Sin arrancar todavia: ejecuta el .bat y este bloque se llena solo con los puertos reales.)
+# <<< PUERTOS (auto) <<<
+
 0. LEE PRIMERO .hyperion/AI_LIVE_CONNECTION.md. Se regenera solo en cada arranque
    (el .bat ejecuta el servidor) y cada vez que cambian los puertos: ahí están los
    puertos REALES de esta ejecucion. Los puertos se mueven si el bloque esta ocupado;
