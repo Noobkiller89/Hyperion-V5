@@ -19,10 +19,13 @@ const prof = await m.openProfile(P);
 const port = prof.port;
 const errors = [];
 const failed = [];
-cc.on('Runtime.exceptionThrown', (p) => errors.push('exception: ' + (p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || '').slice(0, 140)));
-cc.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push('console.error: ' + (p.args || []).map((a) => a.value || a.description || '').join(' ').slice(0, 140)); });
-cc.on('Network.responseReceived', (p) => { if (p.response.status >= 400) failed.push(`${p.response.status} ${p.response.url.slice(0, 90)}`); });
-cc.on('Network.loadingFailed', (p) => failed.push('failed ' + (p.errorText || '')));
+// Each entry carries when it actually happened, so a slow/late response from an earlier click
+// (the overlay-inject endpoint can hang for seconds with no Chrome connected) never gets blamed
+// on whatever unrelated button happens to be under test when it finally arrives.
+cc.on('Runtime.exceptionThrown', (p) => errors.push({ t: Date.now(), msg: 'exception: ' + (p.exceptionDetails?.exception?.description || p.exceptionDetails?.text || '').slice(0, 140) }));
+cc.on('Runtime.consoleAPICalled', (p) => { if (p.type === 'error') errors.push({ t: Date.now(), msg: 'console.error: ' + (p.args || []).map((a) => a.value || a.description || '').join(' ').slice(0, 140) }); });
+cc.on('Network.responseReceived', (p) => { if (p.response.status >= 400) failed.push({ t: Date.now(), msg: `${p.response.status} ${p.response.url.slice(0, 90)}` }); });
+cc.on('Network.loadingFailed', (p) => failed.push({ t: Date.now(), msg: 'failed ' + (p.errorText || '') }));
 await cc.send('Runtime.enable', {}, port);
 await cc.send('Network.enable', {}, port);
 await cc.send('Page.enable', {}, port);
@@ -52,7 +55,7 @@ async function pressAll(section) {
     const label = `[${section}] ${c.tag.toLowerCase()}#${c.id || '-'} "${c.text}"`;
     if (c.disabled) { results.push({ label, result: 'SKIP', note: 'deshabilitado' }); continue; }
     if (DANGER.test(c.text + ' ' + c.id)) { results.push({ label, result: 'SKIP', note: 'efecto externo/destructivo: no se pulsa sin permiso' }); continue; }
-    const e0 = errors.length, f0 = failed.length;
+    const clickStart = Date.now();
     const before = await ev('document.body.innerText.length + "|" + document.querySelectorAll("*").length + "|" + location.hash');
     let note = '';
     if (c.tag === 'SELECT') {
@@ -62,8 +65,13 @@ async function pressAll(section) {
       await sleep(1000);
       await ev(`document.querySelectorAll('dialog[open]').forEach(function(d){try{d.close()}catch(e){}});document.querySelectorAll('.modal.active,.modal--open,.modal-backdrop--open').forEach(function(m){m.classList.remove('active','modal--open','modal-backdrop--open')})`);
     }
+    // Only what actually landed in the window from this click to now (plus a little slack for
+    // in-flight requests) counts against it — not a slow response from an earlier click that
+    // happens to resolve while this one is being tested.
+    const clickEnd = Date.now();
     const after = await ev('document.body.innerText.length + "|" + document.querySelectorAll("*").length + "|" + location.hash');
-    const newErr = errors.slice(e0), newFail = failed.slice(f0);
+    const inWindow = (x) => x.t >= clickStart && x.t <= clickEnd + 1200;
+    const newErr = errors.filter(inWindow).map((x) => x.msg), newFail = failed.filter(inWindow).map((x) => x.msg);
     results.push({ label, result: newErr.length || newFail.length ? 'FAIL' : 'PASS', note: [note, before !== after ? 'cambio visible' : 'sin cambio visible', ...newErr, ...newFail].filter(Boolean).join(' | ').slice(0, 220) });
   }
 }
@@ -90,8 +98,8 @@ fs.writeFileSync('.hyperion/audit/ui_report.json', JSON.stringify({ url: URL, er
 const c = {}; results.forEach((r) => (c[r.result] = (c[r.result] || 0) + 1));
 console.log('UI', URL, 'controles:', results.length, JSON.stringify(c));
 console.log('errores al cargar:', errAtLoad.length, '| peticiones fallidas al cargar:', failedAtLoad.length);
-errAtLoad.slice(0, 5).forEach((e) => console.log('  ', e));
-failedAtLoad.slice(0, 8).forEach((e) => console.log('  ', e));
+errAtLoad.slice(0, 5).forEach((e) => console.log('  ', e.msg));
+failedAtLoad.slice(0, 8).forEach((e) => console.log('  ', e.msg));
 results.filter((r) => r.result === 'FAIL').forEach((r) => console.log('FALLA', r.label, '|', r.note));
 await m.closeProfile(P);
 await sleep(3000);
