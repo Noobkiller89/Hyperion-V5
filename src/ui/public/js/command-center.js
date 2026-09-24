@@ -28,6 +28,36 @@ const fmtNum = (n) => Number(n || 0).toLocaleString('es-EC');
 const fmtTime = (ts) => new Date(ts).toLocaleTimeString('es-EC', { hour12: false });
 
 /* ------------------------------------------------------------------ */
+/* Cada fetch fallido de la UI (red caida, 4xx/5xx) entra a la misma    */
+/* consola en vivo que los logs del servidor, sin tocar cada llamador. */
+/* ------------------------------------------------------------------ */
+(function wrapFetchIntoConsole() {
+  if (typeof window === 'undefined' || !window.fetch || window.fetch.__hyperionLogged) return;
+  const real = window.fetch.bind(window);
+  const wrapped = async (input, init) => {
+    const url = typeof input === 'string' ? input : input?.url || '';
+    try {
+      const res = await real(input, init);
+      if (!res.ok && url.startsWith('/api/')) {
+        pushLine({ agent: 'system', module: 'UI_FETCH', level: 'warn', message: `${init?.method || 'GET'} ${url} -> HTTP ${res.status}`, ts: new Date().toISOString() });
+        renderTabs();
+        renderConsole(false);
+      }
+      return res;
+    } catch (err) {
+      if (url.startsWith('/api/')) {
+        pushLine({ agent: 'system', module: 'UI_FETCH', level: 'error', message: `${init?.method || 'GET'} ${url} -> ${err.message}`, ts: new Date().toISOString() });
+        renderTabs();
+        renderConsole(false);
+      }
+      throw err;
+    }
+  };
+  wrapped.__hyperionLogged = true;
+  window.fetch = wrapped;
+})();
+
+/* ------------------------------------------------------------------ */
 /* Tokens por agente                                                   */
 /* ------------------------------------------------------------------ */
 async function refreshTokens() {
