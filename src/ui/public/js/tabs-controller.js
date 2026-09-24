@@ -14,9 +14,12 @@ export function setupTabs() {
       tabs.forEach((t) => t.classList.remove('pilot-nav__tab--active'));
       tab.classList.add('pilot-nav__tab--active');
 
-      // Toggle tab contents
+      // Toggle tab contents. targetId is data-tab's value, which is already the full content id
+      // (e.g. "tab-terminal") — NOT a bare suffix needing "tab-" prepended. Prepending it here used
+      // to compare against "tab-tab-terminal", which never matched anything: every tab but the
+      // first (already active by default in the HTML) silently failed to show its content on click.
       contents.forEach((c) => {
-        if (c.id === `tab-${targetId}`) {
+        if (c.id === targetId) {
           c.classList.add('tab-content--active');
         } else {
           c.classList.remove('tab-content--active');
