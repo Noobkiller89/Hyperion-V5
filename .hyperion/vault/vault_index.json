@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1789820795010,
+  "updatedAt": 1790234488272,
   "assets": [
     {
       "id": "ast_e2339684",
@@ -119,6 +119,1138 @@
       },
       "createdAt": 1789820795010,
       "updatedAt": 1789820795010
+    },
+    {
+      "id": "ast_125cc082",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_125cc082_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789826159951,
+      "updatedAt": 1789826159951
+    },
+    {
+      "id": "ast_9bfa56a6",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_9bfa56a6_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789826537275,
+      "updatedAt": 1789826537275
+    },
+    {
+      "id": "ast_eaca5443",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_eaca5443_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789827845777,
+      "updatedAt": 1789827845777
+    },
+    {
+      "id": "ast_ae09cabf",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_ae09cabf_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789834430719,
+      "updatedAt": 1789834430719
+    },
+    {
+      "id": "ast_db2e2185",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_db2e2185_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789840451675,
+      "updatedAt": 1789840451675
+    },
+    {
+      "id": "ast_51626166",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_51626166_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789840680791,
+      "updatedAt": 1789840680791
+    },
+    {
+      "id": "ast_053b61c0",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_053b61c0_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789840817209,
+      "updatedAt": 1789840817209
+    },
+    {
+      "id": "ast_a65ab4e1",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_a65ab4e1_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789844445336,
+      "updatedAt": 1789844445336
+    },
+    {
+      "id": "ast_0758a315",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_0758a315_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789845325072,
+      "updatedAt": 1789845325072
+    },
+    {
+      "id": "ast_e2010214",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_e2010214_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789845773808,
+      "updatedAt": 1789845773808
+    },
+    {
+      "id": "ast_521b7262",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_521b7262_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789847981955,
+      "updatedAt": 1789847981955
+    },
+    {
+      "id": "ast_1a43d7d4",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_1a43d7d4_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789848026419,
+      "updatedAt": 1789848026419
+    },
+    {
+      "id": "ast_870bf25a",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_870bf25a_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789848070939,
+      "updatedAt": 1789848070939
+    },
+    {
+      "id": "ast_dce322be",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_dce322be_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789848137628,
+      "updatedAt": 1789848137628
+    },
+    {
+      "id": "ast_680d5e4a",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_680d5e4a_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789850750459,
+      "updatedAt": 1789850750459
+    },
+    {
+      "id": "ast_baa49601",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_baa49601_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789851411760,
+      "updatedAt": 1789851411760
+    },
+    {
+      "id": "ast_04d3a244",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_04d3a244_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789871344384,
+      "updatedAt": 1789871344384
+    },
+    {
+      "id": "ast_96a9b3d8",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_96a9b3d8_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789909763280,
+      "updatedAt": 1789909763280
+    },
+    {
+      "id": "ast_ed5a00b3",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_ed5a00b3_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789913009904,
+      "updatedAt": 1789913009904
+    },
+    {
+      "id": "ast_b44fd3fa",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_b44fd3fa_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789914610403,
+      "updatedAt": 1789914610403
+    },
+    {
+      "id": "ast_886c78c3",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_886c78c3_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1789916749460,
+      "updatedAt": 1789916749460
+    },
+    {
+      "id": "ast_dc8da91d",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_dc8da91d_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790007826615,
+      "updatedAt": 1790007826615
+    },
+    {
+      "id": "ast_1bc3f39b",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_1bc3f39b_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790009527820,
+      "updatedAt": 1790009527820
+    },
+    {
+      "id": "ast_955c2057",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_955c2057_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790017958026,
+      "updatedAt": 1790017958026
+    },
+    {
+      "id": "ast_3181f90a",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_3181f90a_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790039466939,
+      "updatedAt": 1790039466939
+    },
+    {
+      "id": "ast_235888fb",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_235888fb_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790040926705,
+      "updatedAt": 1790040926705
+    },
+    {
+      "id": "ast_d0f8dfbc",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_d0f8dfbc_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790042857109,
+      "updatedAt": 1790042857109
+    },
+    {
+      "id": "ast_01331c4d",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_01331c4d_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790042986788,
+      "updatedAt": 1790042986788
+    },
+    {
+      "id": "ast_22cadc3e",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_22cadc3e_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790044702563,
+      "updatedAt": 1790044702563
+    },
+    {
+      "id": "ast_de8554c1",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_de8554c1_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790090298734,
+      "updatedAt": 1790090298734
+    },
+    {
+      "id": "ast_6738e0ba",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_6738e0ba_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790090351947,
+      "updatedAt": 1790090351947
+    },
+    {
+      "id": "ast_9419b376",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_9419b376_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790090605737,
+      "updatedAt": 1790090605737
+    },
+    {
+      "id": "ast_932ae095",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_932ae095_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790097324272,
+      "updatedAt": 1790097324272
+    },
+    {
+      "id": "ast_5141eb0b",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_5141eb0b_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790098198979,
+      "updatedAt": 1790098198979
+    },
+    {
+      "id": "ast_e12525d1",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_e12525d1_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790108166805,
+      "updatedAt": 1790108166805
+    },
+    {
+      "id": "ast_25037c59",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_25037c59_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790109132509,
+      "updatedAt": 1790109132509
+    },
+    {
+      "id": "ast_9af3c9f8",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_9af3c9f8_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790109173362,
+      "updatedAt": 1790109173362
+    },
+    {
+      "id": "ast_df9ffeb1",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_df9ffeb1_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790109439533,
+      "updatedAt": 1790109439533
+    },
+    {
+      "id": "ast_47df4fdd",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_47df4fdd_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790109924399,
+      "updatedAt": 1790109924399
+    },
+    {
+      "id": "ast_bee3df74",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_bee3df74_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790171438740,
+      "updatedAt": 1790171438740
+    },
+    {
+      "id": "ast_f99e3773",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_f99e3773_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790171517586,
+      "updatedAt": 1790171517586
+    },
+    {
+      "id": "ast_e19f52f4",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_e19f52f4_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790172434330,
+      "updatedAt": 1790172434330
+    },
+    {
+      "id": "ast_9a834bc1",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_9a834bc1_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790172479849,
+      "updatedAt": 1790172479849
+    },
+    {
+      "id": "ast_6c09fca5",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_6c09fca5_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790172638187,
+      "updatedAt": 1790172638187
+    },
+    {
+      "id": "ast_2c97bb2e",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_2c97bb2e_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790173648009,
+      "updatedAt": 1790173648009
+    },
+    {
+      "id": "ast_39833a70",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_39833a70_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790173721136,
+      "updatedAt": 1790173721136
+    },
+    {
+      "id": "ast_1a4c37ac",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_1a4c37ac_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790173868469,
+      "updatedAt": 1790173868469
+    },
+    {
+      "id": "ast_0d1879cf",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_0d1879cf_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790174762845,
+      "updatedAt": 1790174762845
+    },
+    {
+      "id": "ast_a004fac5",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_a004fac5_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790175005494,
+      "updatedAt": 1790175005494
+    },
+    {
+      "id": "ast_0e1a54f8",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_0e1a54f8_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790190069007,
+      "updatedAt": 1790190069007
+    },
+    {
+      "id": "ast_77f7bd60",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_77f7bd60_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790190287507,
+      "updatedAt": 1790190287507
+    },
+    {
+      "id": "ast_c86cef23",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_c86cef23_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790193776638,
+      "updatedAt": 1790193776638
+    },
+    {
+      "id": "ast_8b41d36e",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_8b41d36e_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790194957321,
+      "updatedAt": 1790194957321
+    },
+    {
+      "id": "ast_c75b2674",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_c75b2674_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790207424191,
+      "updatedAt": 1790207424191
+    },
+    {
+      "id": "ast_5ad19dd0",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_5ad19dd0_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790207635631,
+      "updatedAt": 1790207635631
+    },
+    {
+      "id": "ast_c1efff9a",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_c1efff9a_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790221085379,
+      "updatedAt": 1790221085379
+    },
+    {
+      "id": "ast_bef697fd",
+      "name": "asset_prueba.txt",
+      "category": "audit",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\audit\\ast_bef697fd_asset_prueba.txt",
+      "sizeBytes": 6,
+      "tags": [
+        "audit"
+      ],
+      "metadata": {},
+      "createdAt": 1790223991232,
+      "updatedAt": 1790223991232
+    },
+    {
+      "id": "ast_34555f53",
+      "name": "asset_prueba.txt",
+      "category": "audit",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\audit\\ast_34555f53_asset_prueba.txt",
+      "sizeBytes": 6,
+      "tags": [
+        "audit"
+      ],
+      "metadata": {},
+      "createdAt": 1790224114475,
+      "updatedAt": 1790224114475
+    },
+    {
+      "id": "ast_1a5f172e",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_1a5f172e_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790226385795,
+      "updatedAt": 1790226385795
+    },
+    {
+      "id": "ast_e3b58f2c",
+      "name": "asset_prueba.txt",
+      "category": "audit",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\audit\\ast_e3b58f2c_asset_prueba.txt",
+      "sizeBytes": 6,
+      "tags": [
+        "audit"
+      ],
+      "metadata": {},
+      "createdAt": 1790228940017,
+      "updatedAt": 1790228940017
+    },
+    {
+      "id": "ast_8543b5c2",
+      "name": "asset_prueba.txt",
+      "category": "audit",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\audit\\ast_8543b5c2_asset_prueba.txt",
+      "sizeBytes": 6,
+      "tags": [
+        "audit"
+      ],
+      "metadata": {},
+      "createdAt": 1790229075844,
+      "updatedAt": 1790229075844
+    },
+    {
+      "id": "ast_3b00c4d2",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_3b00c4d2_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790231792011,
+      "updatedAt": 1790231792011
+    },
+    {
+      "id": "ast_4936ae07",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_4936ae07_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790231858316,
+      "updatedAt": 1790231858316
+    },
+    {
+      "id": "ast_41d6d172",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_41d6d172_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790231990468,
+      "updatedAt": 1790231990468
+    },
+    {
+      "id": "ast_8d542cf2",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_8d542cf2_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790232149255,
+      "updatedAt": 1790232149255
+    },
+    {
+      "id": "ast_9baf4965",
+      "name": "test_voucher.txt",
+      "category": "vouchers",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\vouchers\\ast_9baf4965_test_voucher.txt",
+      "sizeBytes": 34,
+      "tags": [
+        "test",
+        "voucher",
+        "aera"
+      ],
+      "metadata": {
+        "amount": 150
+      },
+      "createdAt": 1790232732200,
+      "updatedAt": 1790232732200
+    },
+    {
+      "id": "ast_33e7467a",
+      "name": "asset_prueba.txt",
+      "category": "audit",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\audit\\ast_33e7467a_asset_prueba.txt",
+      "sizeBytes": 6,
+      "tags": [
+        "audit"
+      ],
+      "metadata": {},
+      "createdAt": 1790234340306,
+      "updatedAt": 1790234340306
+    },
+    {
+      "id": "ast_5376f3f1",
+      "name": "asset_prueba.txt",
+      "category": "audit",
+      "filePath": "C:\\Hyperion V5\\.hyperion\\vault\\audit\\ast_5376f3f1_asset_prueba.txt",
+      "sizeBytes": 6,
+      "tags": [
+        "audit"
+      ],
+      "metadata": {},
+      "createdAt": 1790234488272,
+      "updatedAt": 1790234488272
     }
   ],
   "mailTemplates": [

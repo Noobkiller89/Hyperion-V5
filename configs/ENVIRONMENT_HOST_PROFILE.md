@@ -1,6 +1,6 @@
 # 🖥️ HYPERION V5: PERFIL PRECONFIGURADO DEL ENTORNO HOST
 > **Generado automáticamente por EnvironmentProfiler**
-> **Última actualización**: 2026-09-19T12:27:46.315Z | **Host**: DESKTOP-FIM2HBI
+> **Última actualización**: 2026-09-24T14:46:18.153Z | **Host**: DESKTOP-FIM2HBI
 
 ## 🏛️ 1. Sistema Operativo y Hardware
 - **Sistema Operativo**: win32 (10.0.19045) - Arquitectura: `x64`
@@ -14,10 +14,10 @@
 - **Escritorios Virtuales Detectados**: 2 (Regla Dogmática 18: DWMWA_CLOAKED awareness activo)
 
 ## 🌐 3. Puertos Dinámicos Activos
-- **Google Chrome CDP**: Puerto `9222` (OFFLINE)
-- **Win32 Desktop Bridge**: Puerto `9000` (ONLINE)
-- **Android ADB Daemon**: Puerto `5037` (ONLINE)
-- **Mission Control Web UI**: Puerto `9100` (OFFLINE)
+- **Google Chrome CDP**: Puerto `9005` (OFFLINE)
+- **Win32 Desktop Bridge**: Puerto `9903` (ONLINE)
+- **Android ADB Daemon**: Puerto `9909` (OFFLINE)
+- **Mission Control Web UI**: Puerto `9900` (OFFLINE)
 
 ## 📦 4. Entornos y Librerías del Sistema
 - **Node.js**: `v24.18.0`
