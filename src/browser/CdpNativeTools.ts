@@ -1,7 +1,6 @@
 import { browserNavigationTools } from './tools/BrowserNavigationTools.js';
 import { browserInputTools } from './tools/BrowserInputTools.js';
 import { browserInspectionTools, ScreenshotOptions } from './tools/BrowserInspectionTools.js';
-import { browserOverlayTools } from './tools/BrowserOverlayTools.js';
 import { browserMediaTools } from './tools/BrowserMediaTools.js';
 import { browserEmulationTools, DeviceMetrics } from './tools/BrowserEmulationTools.js';
 import { screencastEngine } from './ScreencastEngine.js';
@@ -17,8 +16,13 @@ export class CdpNativeTools {
   public waitForSelector = (selector: string, timeoutMs?: number) => browserNavigationTools.waitForSelector(selector, timeoutMs);
 
   // Input
-  public click = (x: number, y: number, button?: 'left' | 'right' | 'middle', clickCount?: number) =>
-    browserInputTools.click(x, y, button, clickCount);
+  public click = (xOrSelector: number | string, y?: number, button?: 'left' | 'right' | 'middle', clickCount?: number) => {
+    if (typeof xOrSelector === 'string') {
+      return browserInputTools.clickSelector(xOrSelector);
+    }
+    return browserInputTools.click(xOrSelector, y ?? 0, button, clickCount);
+  };
+  public clickSelector = (selector: string) => browserInputTools.clickSelector(selector);
   public type = (text: string, selector?: string, clearFirst?: boolean) =>
     browserInputTools.type(text, selector, clearFirst);
   public hover = (x: number, y: number) => browserInputTools.hover(x, y);
@@ -39,13 +43,6 @@ export class CdpNativeTools {
     browserInspectionTools.setCookie(cookie);
   public clearCookies = () => browserInspectionTools.clearCookies();
   public extract = (targetType?: 'tables' | 'forms' | 'text') => browserInspectionTools.extract(targetType);
-
-  // Overlays
-  public overlayInject = () => browserOverlayTools.injectOverlay();
-  public overlayGet = () => browserOverlayTools.getBadges();
-  public overlayClear = () => browserOverlayTools.clearOverlay();
-  public overlayClick = (badgeId: number) => browserOverlayTools.clickBadge(badgeId);
-  public layerDetect = (x: number, y: number) => browserOverlayTools.detectLayer(x, y);
 
   // Media
   public uploadFile = (filePath: string, selector?: string) =>

@@ -69,14 +69,21 @@ export class ScreencastEngine {
   public async stopScreencast(): Promise<boolean> {
     if (!this.streaming) return true;
 
+    let cdpStopped = true;
     try {
       await chromeConnection.send('Page.stopScreencast');
-    } catch {}
+    } catch (err: any) {
+      // Local state still resets below regardless (safe cleanup either
+      // way), but a genuine failure to stop the Chrome-side screencast is
+      // now logged instead of silently discarded.
+      cdpStopped = false;
+      logger.warn('VISION', `Page.stopScreencast failed (local state reset anyway): ${err.message}`);
+    }
 
     this.streaming = false;
     this.latestFrame = null;
     logger.info('VISION', `Screencast streaming stopped (Hyperion Legacy vision-stop)`);
-    return true;
+    return cdpStopped;
   }
 
   public getLatestFrame(): ScreencastFrame | null {

@@ -50,6 +50,25 @@ export class BrowserInputTools {
   }
 
   /**
+   * Clicks an element matching a CSS selector via DOM script dispatch.
+   */
+  public async clickSelector(selector: string): Promise<boolean> {
+    logger.info('BROWSER', `Clicking selector "${selector}"`);
+    const script = `
+      (() => {
+        const el = document.querySelector('${selector.replace(/'/g, "\\'")}');
+        if (el) {
+          el.click();
+          return true;
+        }
+        return false;
+      })()
+    `;
+    const res = await chromeConnection.send('Runtime.evaluate', { expression: script, returnByValue: true });
+    return res?.result?.value === true;
+  }
+
+  /**
    * Stochastic human-like typing with randomized intervals between key strokes.
    */
   public async type(text: string, selector?: string, clearFirst = false): Promise<boolean> {

@@ -29,7 +29,7 @@ export class FoveatedVisionPipeline {
 
     const resizedBuffer = await sharp(imageBuffer)
       .resize(targetWidth, targetHeight, { fit: 'inside' })
-      .jpeg({ quality: 75 })
+      .jpeg({ quality: 40 })
       .toBuffer();
 
     return {
@@ -62,15 +62,21 @@ export class FoveatedVisionPipeline {
       return { base64: '', width: 0, height: 0 };
     }
 
+    // 1:1 for readable digits, but capped (a huge RoI would cost thousands of tokens) and JPEG.
+    const cap = 640;
+    const scale = Math.min(1, cap / Math.max(width, height));
+    const outW = Math.max(1, Math.round(width * scale));
+    const outH = Math.max(1, Math.round(height * scale));
     const croppedBuffer = await sharp(imageBuffer)
       .extract({ left, top, width, height })
-      .png()
+      .resize(outW, outH, { fit: 'fill' })
+      .jpeg({ quality: 70 })
       .toBuffer();
 
     return {
       base64: croppedBuffer.toString('base64'),
-      width,
-      height,
+      width: outW,
+      height: outH,
     };
   }
 

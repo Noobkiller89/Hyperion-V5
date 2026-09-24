@@ -57,7 +57,14 @@ function getVisibleInteractableElements() {
       if (!onTop) continue;
 
       var aria = el.getAttribute('aria-label') || el.getAttribute('title') || '';
-      var rawText = aria || el.innerText || el.textContent || el.value || '';
+      var tagU = el.tagName;
+      var isField = tagU === 'INPUT' || tagU === 'TEXTAREA' || tagU === 'SELECT';
+      var fieldName = '';
+      if (isField) {
+        var lbl = el.labels && el.labels.length ? (el.labels[0].innerText || el.labels[0].textContent || '') : '';
+        fieldName = el.getAttribute('placeholder') || lbl || el.getAttribute('name') || el.id || '';
+      }
+      var rawText = aria || (isField ? fieldName : (el.innerText || el.textContent || el.value || ''));
       var cleanText = rawText.replace(/[\\u200b-\\u200f\\ufeff\\u00ad]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 30);
 
       valid.push({

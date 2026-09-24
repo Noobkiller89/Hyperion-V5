@@ -6,6 +6,8 @@ export interface CloneOptions {
   sourceUserDataDir?: string;
   targetBaseDir?: string;
   forceFresh?: boolean;
+  /** Chrome profile folder to clone/use (e.g. "Default", "Profile 2"). Defaults to "Default". */
+  profileName?: string;
 }
 
 export class ProfileCloner {
@@ -107,8 +109,10 @@ export class ProfileCloner {
     const sourceDir = options?.sourceUserDataDir || this.getDefaultChromeUserDataDir();
     const targetDir = this.getTargetProfilePath(targetPort, options?.targetBaseDir);
 
+    const profileName = options?.profileName || 'Default';
+
     if (fs.existsSync(targetDir) && !options?.forceFresh) {
-      const defaultDir = path.join(targetDir, 'Default');
+      const defaultDir = path.join(targetDir, profileName);
       if (fs.existsSync(defaultDir)) {
         logger.debug('CLONER', `Isolated profile for port ${targetPort} already exists at ${targetDir}`);
         return targetDir;
@@ -133,9 +137,10 @@ export class ProfileCloner {
       } catch {}
     }
 
-    // Copy Default profile cookies and preferences
-    const defaultSrc = path.join(sourceDir, 'Default');
-    const defaultDest = path.join(targetDir, 'Default');
+    // Copy the selected profile's cookies and preferences (same folder name,
+    // so Chrome's --profile-directory matches it inside the clone)
+    const defaultSrc = path.join(sourceDir, profileName);
+    const defaultDest = path.join(targetDir, profileName);
 
     if (fs.existsSync(defaultSrc)) {
       fs.mkdirSync(defaultDest, { recursive: true });

@@ -1,8 +1,5 @@
-import WebSocket from 'ws';
-import axios from 'axios';
 import { logger } from '../core/Logger.js';
-import { config } from '../core/Config.js';
-import { dynamicPortManager } from '../core/DynamicPortManager.js';
+import { chromeConnection } from '../browser/ChromeConnection.js';
 import { ScreenResolutionAdapter } from '../desktop/ScreenResolutionAdapter.js';
 import { buildManusOverlayInjectionScript, OverlayElementDescriptor } from './ManusOverlayScript.js';
 
@@ -28,72 +25,53 @@ export class ManusOverlayEngine {
     return ManusOverlayEngine.instance;
   }
 
-  private async getActivePageWsUrl(port: number): Promise<string> {
+  /**
+   * All CDP traffic routes through the single shared ChromeConnection socket
+   * (chromeConnection.send) instead of opening its own ephemeral WebSocket
+   * per call — this is what lets a fresh CDP connection auto-carry the Manus
+   * overlay with it instead of the two being separate manual steps.
+   */
+  /**
+   * The adapter used to construct `normalized` {u,v} coordinates defaulted
+   * to a hardcoded 1920x1080 and nothing ever called setDimensions() — every
+   * normalized value was silently wrong on any other resolution (laptop,
+   * 4K, partial window). Best-effort, non-fatal: if the layout metrics call
+   * fails, normalization just keeps whatever dimensions it already had.
+   */
+  private async refreshAdapterDimensions(portOverride?: number): Promise<void> {
     try {
-      const resp = await axios.get(`http://127.0.0.1:${port}/json/list`, { timeout: 1500 });
-      const pages = resp.data;
-      if (!Array.isArray(pages) || pages.length === 0) {
-        throw new Error(`No active Chrome tabs found on port ${port}`);
+      const metrics = await chromeConnection.send('Page.getLayoutMetrics', {}, portOverride);
+      const viewport = metrics?.cssVisualViewport || metrics?.visualViewport || metrics?.layoutViewport;
+      const width = viewport?.clientWidth;
+      const height = viewport?.clientHeight;
+      if (width > 0 && height > 0) {
+        this.adapter.setDimensions(width, height);
       }
-
-      // Prioritize standard page targets
-      const target = pages.find((p: any) => p.type === 'page') || pages[0];
-      if (!target.webSocketDebuggerUrl) {
-        throw new Error(`Target tab has no webSocketDebuggerUrl on port ${port}`);
-      }
-      return target.webSocketDebuggerUrl;
-    } catch (err: any) {
-      throw new Error(`Failed to query Chrome tabs at http://127.0.0.1:${port}: ${err.message}`);
+    } catch {
+      // Non-fatal — normalization just uses whatever dimensions it already had.
     }
   }
 
-  private async executeCdp(wsUrl: string, method: string, params: any = {}): Promise<any> {
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(wsUrl);
-      const id = Math.floor(Math.random() * 1000000);
-      const timeout = setTimeout(() => {
-        try {
-          ws.close();
-        } catch {}
-        reject(new Error(`CDP command ${method} timed out after 4000ms`));
-      }, 4000);
-
-      ws.on('open', () => {
-        ws.send(JSON.stringify({ id, method, params }));
-      });
-
-      ws.on('message', (data: WebSocket.Data) => {
-        try {
-          const msg = JSON.parse(data.toString());
-          if (msg.id === id) {
-            clearTimeout(timeout);
-            ws.close();
-            if (msg.error) {
-              reject(new Error(JSON.stringify(msg.error)));
-            } else {
-              resolve(msg.result);
-            }
-          }
-        } catch (e) {}
-      });
-
-      ws.on('error', (err) => {
-        clearTimeout(timeout);
-        reject(err);
-      });
-    });
-  }
-
   public async injectOverlay(portOverride?: number): Promise<{ count: number; elements: NormalizedOverlayElement[] }> {
-    const port = portOverride ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
-    const wsUrl = await this.getActivePageWsUrl(port);
-
+    await this.refreshAdapterDimensions(portOverride);
     const script = buildManusOverlayInjectionScript();
-    const result = await this.executeCdp(wsUrl, 'Runtime.evaluate', {
+    const result = await chromeConnection.send('Runtime.evaluate', {
       expression: script,
       returnByValue: true,
       awaitPromise: true,
-    });
+    }, portOverride);
+
+    // chromeConnection.send() only rejects on a CDP protocol-level error
+    // (msg.error) — an in-page exception thrown by the injection script
+    // itself (CSP block, DOM not settled, page not ready) instead comes back
+    // as a NORMALLY-resolved response with result.exceptionDetails set. Left
+    // unchecked, that silently resolved as "0 elements badged" — a false
+    // positive: the overlay was never actually installed, but nothing here
+    // said so.
+    if (result?.exceptionDetails) {
+      const msg = result.exceptionDetails.exception?.description || result.exceptionDetails.text || 'unknown in-page exception';
+      throw new Error(`Manus overlay injection threw in-page: ${msg}`);
+    }
 
     const val = result?.result?.value;
     const rawElements: OverlayElementDescriptor[] = val?.elements || [];
@@ -114,9 +92,7 @@ export class ManusOverlayEngine {
   }
 
   public async getBadgedElements(portOverride?: number): Promise<{ count: number; elements: NormalizedOverlayElement[] }> {
-    const port = portOverride ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
-    const wsUrl = await this.getActivePageWsUrl(port);
-
+    await this.refreshAdapterDimensions(portOverride);
     const script = `
       (function() {
         if (!window.__HY_MANUS_SINGLETON) return [];
@@ -124,10 +100,10 @@ export class ManusOverlayEngine {
       })();
     `;
 
-    const result = await this.executeCdp(wsUrl, 'Runtime.evaluate', {
+    const result = await chromeConnection.send('Runtime.evaluate', {
       expression: script,
       returnByValue: true,
-    });
+    }, portOverride);
 
     const rawElements: OverlayElementDescriptor[] = result?.result?.value || [];
     const elements: NormalizedOverlayElement[] = rawElements.map((el) => {
@@ -144,10 +120,23 @@ export class ManusOverlayEngine {
     };
   }
 
-  public async clearOverlay(portOverride?: number): Promise<boolean> {
-    const port = portOverride ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
-    const wsUrl = await this.getActivePageWsUrl(port);
+  /**
+   * Cheap presence check (no injection) — used by the CDP health check to
+   * decide whether a live connection also has an active Manus overlay.
+   */
+  public async isOverlayActive(portOverride?: number): Promise<boolean> {
+    try {
+      const result = await chromeConnection.send('Runtime.evaluate', {
+        expression: '!!window.__HY_MANUS_SINGLETON',
+        returnByValue: true,
+      }, portOverride);
+      return result?.result?.value === true;
+    } catch {
+      return false;
+    }
+  }
 
+  public async clearOverlay(portOverride?: number): Promise<boolean> {
     const script = `
       (function() {
         if (window.__HY_MANUS_SINGLETON) {
@@ -158,7 +147,7 @@ export class ManusOverlayEngine {
       })();
     `;
 
-    await this.executeCdp(wsUrl, 'Runtime.evaluate', { expression: script });
+    await chromeConnection.send('Runtime.evaluate', { expression: script }, portOverride);
     logger.info('WEB', 'Manus Overlay destroyed and cleaned from active tab.');
     return true;
   }

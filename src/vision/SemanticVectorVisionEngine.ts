@@ -11,6 +11,7 @@ import { desktopVisionEngine } from '../desktop/DesktopVisionEngine.js';
 import { desktopBridgeClient } from '../desktop/DesktopBridgeClient.js';
 import { win32Superpowers } from '../desktop/Win32Superpowers.js';
 import { chromeConnection } from '../browser/ChromeConnection.js';
+import { artemisSuperpowers } from '../mobile/ArtemisSuperpowers.js';
 import { logger } from '../core/Logger.js';
 
 export class SemanticVectorVisionEngine {
@@ -70,7 +71,7 @@ export class SemanticVectorVisionEngine {
                 const tag = el.tagName.toLowerCase();
                 const isInput = tag === 'input' || tag === 'textarea' || tag === 'select';
                 const isAction = tag === 'button' || tag === 'a' || el.getAttribute('role') === 'button';
-                const text = el.innerText || (el as any).value || (el as any).placeholder || '';
+                const text = el.innerText || el.value || el.placeholder || '';
                 
                 results.push({
                   id: sidCounter,
@@ -91,6 +92,9 @@ export class SemanticVectorVisionEngine {
         returnByValue: true,
       });
 
+      if (evalRes?.exceptionDetails) {
+        throw new Error(evalRes.exceptionDetails.exception?.description || evalRes.exceptionDetails.text || 'in-page script error');
+      }
       const data = evalRes.result?.value || { width: 1920, height: 1080, elements: [] };
       const elements: VectorElement[] = (data.elements || []).map((el: any) => ({
         ...el,
@@ -137,13 +141,14 @@ export class SemanticVectorVisionEngine {
 
     const elements: VectorElement[] = [];
 
-    // Query active window status from Win32 superpowers
+    // 1. Query active window status from Win32 superpowers
     try {
       const windows = await win32Superpowers.listWindows();
       const active = windows.find((w) => !w.isCloaked) || windows[0];
       if (active) {
         elements.push({
           id: 1,
+          sid: 1,
           role: 'window',
           text: active.title,
           interactive: true,
@@ -167,6 +172,97 @@ export class SemanticVectorVisionEngine {
       // Ignored fallback
     }
 
+    // 2. Query rich interactive UIAutomation tree from UiaTreeEngine (sub-50ms)
+    try {
+      const { uiaTreeEngine } = await import('../desktop/UiaTreeEngine.js');
+      const uiaRoot = await uiaTreeEngine.captureHierarchy();
+      if (uiaRoot) {
+        const interactiveNodes = uiaTreeEngine.flattenInteractiveNodes(uiaRoot);
+        const uiaElements = uiaTreeEngine.toVectorElements(interactiveNodes, width, height);
+        // Offset IDs to avoid collision with window root element
+        for (let i = 0; i < uiaElements.length; i++) {
+          const uEl = uiaElements[i];
+          uEl.id = elements.length + 1;
+          uEl.sid = elements.length + 1;
+          elements.push(uEl);
+        }
+      }
+    } catch {
+      // Fallback gracefully without throwing
+    }
+
+    return { elements, width, height, screenshotBuffer };
+  }
+
+  /**
+   * Captures semantic vector elements from Android Mobile (Artemis UIAutomator).
+   */
+  private async extractMobileVectorElements(): Promise<{
+    elements: VectorElement[];
+    width: number;
+    height: number;
+    screenshotBuffer?: Buffer;
+  }> {
+    const width = 1080;
+    const height = 2400;
+    let screenshotBuffer: Buffer | undefined;
+
+    try {
+      const shotB64 = await artemisSuperpowers.screenshot();
+      if (shotB64) {
+        screenshotBuffer = Buffer.from(shotB64, 'base64');
+      }
+    } catch {
+      // Graceful fallback
+    }
+
+    const elements: VectorElement[] = [];
+    try {
+      const androidNodes = await artemisSuperpowers.dumpUiHierarchy();
+      let sidCounter = 1;
+      for (const node of androidNodes) {
+        const text = node.text || node.contentDesc || '';
+        const isAction = Boolean(
+          node.className?.includes('Button') ||
+          node.className?.includes('ImageButton') ||
+          node.resourceId
+        );
+        const isInput = Boolean(
+          node.className?.includes('EditText') ||
+          node.className?.includes('Input')
+        );
+        const w = node.bounds.right - node.bounds.left;
+        const h = node.bounds.bottom - node.bounds.top;
+
+        if (w > 10 && h > 10) {
+          elements.push({
+            id: sidCounter,
+            sid: isAction || isInput ? sidCounter : undefined,
+            role: isInput ? 'input' : isAction ? 'button' : 'text',
+            text: text.trim().substring(0, 80),
+            color: isAction ? '#10b981' : isInput ? '#38bdf8' : '#cbd5e1',
+            interactive: isAction || isInput,
+            bbox: {
+              x: node.bounds.left,
+              y: node.bounds.top,
+              width: w,
+              height: h,
+            },
+            normalizedBbox: {
+              u: Number((node.bounds.left / width).toFixed(4)),
+              v: Number((node.bounds.top / height).toFixed(4)),
+              uw: Number((w / width).toFixed(4)),
+              vh: Number((h / height).toFixed(4)),
+            },
+            surface: 'mobile',
+          });
+          sidCounter++;
+        }
+      }
+    } catch (err: any) {
+      logger.warn('SEMANTIC_VISION', `Mobile vector extraction fallback: ${err.message}`);
+    }
+
     return { elements, width, height, screenshotBuffer };
   }
 
@@ -188,6 +284,8 @@ export class SemanticVectorVisionEngine {
 
     if (surface === 'web') {
       extraction = await this.extractWebVectorElements();
+    } else if (surface === 'mobile') {
+      extraction = await this.extractMobileVectorElements();
     } else {
       extraction = await this.extractDesktopVectorElements();
     }
@@ -242,6 +340,9 @@ export class SemanticVectorVisionEngine {
       screenshotBuffer = webRes.screenshotBuffer || (await desktopVisionEngine.captureScreenFast()).base64
         ? Buffer.from((await desktopVisionEngine.captureScreenFast()).base64, 'base64')
         : Buffer.alloc(0);
+    } else if (surface === 'mobile') {
+      const mobRes = await this.extractMobileVectorElements();
+      screenshotBuffer = mobRes.screenshotBuffer || Buffer.alloc(0);
     } else {
       const shot = await desktopVisionEngine.captureScreenFast();
       screenshotBuffer = Buffer.from(shot.base64, 'base64');

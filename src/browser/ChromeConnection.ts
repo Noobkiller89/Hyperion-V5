@@ -12,12 +12,29 @@ export interface CdpTarget {
   webSocketDebuggerUrl: string;
 }
 
+interface CdpPortState {
+  ws: WebSocket | null;
+  host: string;
+  messageCallbacks: Map<number, { resolve: (val: any) => void; reject: (err: any) => void }>;
+  connectingPromise: Promise<WebSocket> | null;
+}
+
 export class ChromeConnection {
   private static instance: ChromeConnection;
-  private ws: WebSocket | null = null;
-  private currentPort = 9222;
-  private messageCallbacks: Map<number, { resolve: (val: any) => void; reject: (err: any) => void }> = new Map();
+  // Keyed by port — each Chrome instance (visible chrome_cdp, headless
+  // virtual_chrome, etc.) gets its own independent WebSocket, host, and
+  // in-flight message table. Previously this was a single flat `this.ws`
+  // shared across every port: calling send() for the headless port while
+  // already connected to the visible one silently reused the wrong,
+  // already-open socket instead of reconnecting, because the "already
+  // connected?" check never compared against the requested port.
+  private connections: Map<number, CdpPortState> = new Map();
   private eventListeners: Map<string, Array<(params: any) => void>> = new Map();
+  private lastUsedPort: number;
+
+  private constructor() {
+    this.lastUsedPort = this.getDefaultPort();
+  }
 
   public static getInstance(): ChromeConnection {
     if (!ChromeConnection.instance) {
@@ -26,46 +43,131 @@ export class ChromeConnection {
     return ChromeConnection.instance;
   }
 
-  public async getActiveTarget(portOverride?: number): Promise<CdpTarget> {
-    const port = portOverride ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
-    this.currentPort = port;
+  /**
+   * The Hyperion agent profile the legacy tools (vision, overlay, click, ...)
+   * act on when no port is passed. Set when a profile is opened, cleared when
+   * it closes; omni_web still takes an explicit profile per call.
+   */
+  private activePort: number | null = null;
 
-    const resp = await axios.get(`http://127.0.0.1:${port}/json/list`, { timeout: 2000 });
-    const targets: CdpTarget[] = resp.data;
-    const pageTarget = targets.find((t) => t.type === 'page' && !t.url.startsWith('chrome-extension://')) || targets[0];
+  public setActivePort(port: number | null): void {
+    this.activePort = port;
+    if (port) this.lastUsedPort = port;
+  }
+
+  public getActivePort(): number | null {
+    return this.activePort;
+  }
+
+  private getDefaultPort(): number {
+    return this.activePort ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary ?? 9905;
+  }
+
+  private resolvePort(portOverride?: number): number {
+    return portOverride ?? this.getDefaultPort();
+  }
+
+  private getState(port: number): CdpPortState {
+    let state = this.connections.get(port);
+    if (!state) {
+      state = { ws: null, host: 'localhost', messageCallbacks: new Map(), connectingPromise: null };
+      this.connections.set(port, state);
+    }
+    return state;
+  }
+
+  public getCurrentPort(): number {
+    return this.lastUsedPort;
+  }
+
+  public async listTargets(portOverride?: number): Promise<CdpTarget[]> {
+    const port = this.resolvePort(portOverride);
+    this.lastUsedPort = port;
+    const state = this.getState(port);
+
+    const hostsToTry = ['localhost', '127.0.0.1'];
+    for (const h of hostsToTry) {
+      try {
+        const resp = await axios.get(`http://${h}:${port}/json/list`, { timeout: 1500 });
+        if (Array.isArray(resp.data) && resp.data.length > 0) {
+          state.host = h;
+          return resp.data;
+        }
+      } catch {}
+    }
+    return [];
+  }
+
+  public async getActiveTarget(portOverride?: number): Promise<CdpTarget> {
+    const port = this.resolvePort(portOverride);
+    const targets = await this.listTargets(port);
+    // Skip Chrome's own profile picker / extension pages: attaching to
+    // chrome://profile-picker means no profile was ever selected.
+    const isRealPage = (t: CdpTarget) =>
+      t.type === 'page' && !t.url.startsWith('chrome-extension://') && !t.url.startsWith('chrome://profile-picker');
+    const pageTarget = targets.find(isRealPage) || targets.find((t) => t.type === 'page') || targets[0];
 
     if (!pageTarget || !pageTarget.webSocketDebuggerUrl) {
-      throw new Error(`No active CDP page target found on port ${port}`);
+      throw new Error(`No active CDP page target found on probed ports [${port}]`);
     }
     return pageTarget;
   }
 
+  public async activateTarget(targetId: string, portOverride?: number): Promise<boolean> {
+    const port = this.resolvePort(portOverride);
+    const state = this.getState(port);
+    try {
+      await axios.get(`http://${state.host}:${port}/json/activate/${targetId}`, { timeout: 2000 });
+      // Reset this port's ws so its next command binds to the newly focused target.
+      if (state.ws) {
+        try { state.ws.close(); } catch {}
+        state.ws = null;
+      }
+      return true;
+    } catch (err: any) {
+      logger.warn('CDP', `Failed to activate tab ${targetId} on port ${port}: ${err.message}`);
+      return false;
+    }
+  }
+
   public async getOrConnectWs(portOverride?: number): Promise<WebSocket> {
-    const target = await this.getActiveTarget(portOverride);
-    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      return this.ws;
+    const port = this.resolvePort(portOverride);
+    const state = this.getState(port);
+    this.lastUsedPort = port;
+
+    if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+      return state.ws;
     }
 
-    return new Promise((resolve, reject) => {
+    // Coalesce concurrent connect attempts to the same port into one socket.
+    if (state.connectingPromise) {
+      return state.connectingPromise;
+    }
+
+    const target = await this.getActiveTarget(port);
+
+    state.connectingPromise = new Promise((resolve, reject) => {
       const ws = new WebSocket(target.webSocketDebuggerUrl);
       const timeout = setTimeout(() => {
         try { ws.close(); } catch {}
+        state.connectingPromise = null;
         reject(new Error(`WebSocket connection timeout to ${target.webSocketDebuggerUrl}`));
       }, 5000);
 
       ws.on('open', () => {
         clearTimeout(timeout);
-        this.ws = ws;
-        logger.info('CDP', `Connected to Chrome target: "${target.title}" on port ${this.currentPort}`);
+        state.ws = ws;
+        state.connectingPromise = null;
+        logger.info('CDP', `Connected to Chrome target: "${target.title}" on port ${port}`);
         resolve(ws);
       });
 
       ws.on('message', (data: WebSocket.Data) => {
         try {
           const msg = JSON.parse(data.toString());
-          if (msg.id !== undefined && this.messageCallbacks.has(msg.id)) {
-            const cb = this.messageCallbacks.get(msg.id)!;
-            this.messageCallbacks.delete(msg.id);
+          if (msg.id !== undefined && state.messageCallbacks.has(msg.id)) {
+            const cb = state.messageCallbacks.get(msg.id)!;
+            state.messageCallbacks.delete(msg.id);
             if (msg.error) cb.reject(new Error(JSON.stringify(msg.error)));
             else cb.resolve(msg.result);
           } else if (msg.method) {
@@ -78,27 +180,31 @@ export class ChromeConnection {
       });
 
       ws.on('error', (err) => {
-        logger.warn('CDP', `WebSocket error: ${err.message}`);
+        logger.warn('CDP', `WebSocket error on port ${port}: ${err.message}`);
       });
 
       ws.on('close', () => {
-        this.ws = null;
-        logger.info('CDP', 'WebSocket connection closed');
+        state.ws = null;
+        logger.info('CDP', `WebSocket connection closed (port ${port})`);
       });
     });
+
+    return state.connectingPromise;
   }
 
-  public async send(method: string, params: any = {}, portOverride?: number): Promise<any> {
-    const ws = await this.getOrConnectWs(portOverride);
+  public async send(method: string, params: any = {}, portOverride?: number, timeoutMs = 15000): Promise<any> {
+    const port = this.resolvePort(portOverride);
+    const ws = await this.getOrConnectWs(port);
+    const state = this.getState(port);
     const id = Math.floor(Math.random() * 1000000);
 
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
-        this.messageCallbacks.delete(id);
-        reject(new Error(`CDP command ${method} timed out (15s)`));
-      }, 15000);
+        state.messageCallbacks.delete(id);
+        reject(new Error(`CDP command ${method} timed out (${Math.round(timeoutMs / 1000)}s)`));
+      }, timeoutMs);
 
-      this.messageCallbacks.set(id, {
+      state.messageCallbacks.set(id, {
         resolve: (res) => {
           clearTimeout(timer);
           resolve(res);
@@ -126,8 +232,14 @@ export class ChromeConnection {
     this.eventListeners.set(event, arr.filter((cb) => cb !== callback));
   }
 
-  public isSocketConnected(): boolean {
-    return this.ws !== null && this.ws.readyState === WebSocket.OPEN;
+  /**
+   * With no port given, checks the default chrome_cdp (primary/visible) port
+   * specifically — never whichever port some unrelated caller last touched.
+   */
+  public isSocketConnected(portOverride?: number): boolean {
+    const port = this.resolvePort(portOverride);
+    const state = this.connections.get(port);
+    return !!state && state.ws !== null && state.ws.readyState === WebSocket.OPEN;
   }
 }
 
