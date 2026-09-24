@@ -93,7 +93,7 @@ export const core: any[] = [
         ports: {
           type: 'object',
           description:
-            'Any surface -> port, e.g. {"virtual_chrome":9950,"terminal_admin":9951}. Valid surfaces: mission_control, backend_core, master_orchestrator, desktop_bridge, desktop_bridge_virtual, chrome_cdp, virtual_chrome, terminal_admin, cli_bridge, android_adb, sse.',
+            'Any surface -> port, e.g. {"virtual_chrome":9950,"terminal_admin":9951}. Valid surfaces: mission_control, backend_core, master_orchestrator, desktop_bridge, desktop_bridge_virtual, chrome_cdp, virtual_chrome, terminal_admin, cli_bridge, android_adb, android_adb_daemon, sse.',
         },
       },
     },

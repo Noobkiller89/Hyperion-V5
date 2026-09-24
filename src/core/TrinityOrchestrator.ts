@@ -77,7 +77,7 @@ export class TrinityOrchestrator {
   }
 
   public async checkMobileHealth(): Promise<SurfaceHealth> {
-    const port = config.android.adb_port;
+    const port = dynamicPortManager.getAllocatedPort('android_adb_daemon') || config.android.adb_port;
     const endpoint = `127.0.0.1:${port}`;
     const start = Date.now();
 

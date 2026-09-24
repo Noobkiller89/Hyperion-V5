@@ -198,6 +198,9 @@ async function startCliBridge(port: number): Promise<void> {
  * surfaces in their own right.
  */
 export async function startAuxiliaryServers(): Promise<void> {
+  // ANDROID_ADB_SERVER_PORT (real adb.exe daemon, not the status proxy below) is set once,
+  // unconditionally, right after port allocation in index.ts — this function can be skipped
+  // entirely with --no-aux-servers, so it must not be the only place that sets it.
   await Promise.all([
     startBackendCore(dynamicPortManager.getAllocatedPort('backend_core')),
     startMasterOrchestrator(dynamicPortManager.getAllocatedPort('master_orchestrator')),

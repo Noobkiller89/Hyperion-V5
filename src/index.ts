@@ -246,6 +246,12 @@ async function main() {
     await dynamicPortManager.setCascadeMode(dynamicPortManager.getCascadeBasePort(), true);
   }
 
+  // The real `adb.exe` server reads this env var to pick its own port; every `adb ...` child
+  // process spawned anywhere in the app inherits process.env, so this alone moves it off the
+  // system default 5037 onto the cascade-allocated port — no server to start, so it has to happen
+  // here (unconditionally) rather than in startAuxiliaryServers, which --no-aux-servers can skip.
+  process.env.ANDROID_ADB_SERVER_PORT = String(dynamicPortManager.getAllocatedPort('android_adb_daemon'));
+
   // 4. Background Non-Blocking Preflight Audit (Self-Healing)
   preflightToolchainInstaller.auditToolchain().then((audit) => {
     if (audit.overallStatus !== 'READY') {

@@ -95,7 +95,7 @@ export class TelemetryBroadcaster {
         chrome_cdp: dynamicPortManager.getAllocatedPort('chrome_cdp'),
         desktop_bridge: dynamicPortManager.getAllocatedPort('desktop_bridge'),
         mission_control: dynamicPortManager.getAllocatedPort('mission_control'),
-        adb: config.android.adb_port,
+        adb: (dynamicPortManager.getAllocatedPort('android_adb_daemon') || config.android.adb_port),
       },
       stats: {
         activeSessions: 1,
@@ -224,7 +224,7 @@ export class TelemetryBroadcaster {
       return {
         surface: 'mobile',
         state: hasDevice ? 'online' : 'offline',
-        port: config.android.adb_port,
+        port: (dynamicPortManager.getAllocatedPort('android_adb_daemon') || config.android.adb_port),
         latencyMs: Date.now() - start,
         details: {
           deviceFound: hasDevice,
@@ -235,7 +235,7 @@ export class TelemetryBroadcaster {
       return {
         surface: 'mobile',
         state: 'offline',
-        port: config.android.adb_port,
+        port: (dynamicPortManager.getAllocatedPort('android_adb_daemon') || config.android.adb_port),
         latencyMs: -1,
         lastSeen: 0,
       };

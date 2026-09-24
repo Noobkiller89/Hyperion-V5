@@ -223,8 +223,8 @@ export default playbook;`;
     });
   });
 
-  describe('Pilar 4: Consecutive Power-Grid Ports Audit (9000..9010)', () => {
-    it('confirms the 11 contiguous ports are strictly consecutive with no gaps', async () => {
+  describe('Pilar 4: Consecutive Power-Grid Ports Audit (9000..9011)', () => {
+    it('confirms the 12 contiguous ports are strictly consecutive with no gaps', async () => {
       await dynamicPortManager.setCascadeMode(9000);
       const ports = dynamicPortManager.getAllocatedPorts();
       const portValues = [
@@ -238,7 +238,8 @@ export default playbook;`;
         ports.terminal_admin,         // 9007
         ports.cli_bridge,             // 9008
         ports.android_adb,            // 9009
-        ports.sse,                    // 9010
+        ports.android_adb_daemon,     // 9010
+        ports.sse,                    // 9011
       ];
 
       for (let i = 0; i < portValues.length; i++) {

@@ -117,15 +117,15 @@ describe('Multi-Agent Swarm Foundational Evolution (Phase 1 to Phase 8)', () => 
     });
   });
 
-  describe('5. Consecutive Ports Power-Grid (9000..9010)', () => {
-    it('verifies dynamicPortManager defines strictly consecutive ports 9000 to 9010', async () => {
+  describe('5. Consecutive Ports Power-Grid (9000..9011)', () => {
+    it('verifies dynamicPortManager defines strictly consecutive ports 9000 to 9011', async () => {
       await dynamicPortManager.setCascadeMode(9000);
       const grid = dynamicPortManager.getPowerGridOverview();
       const ports = Object.values(grid).map((g) => g.port);
 
       // Verify range 9000..9010
       expect(Math.min(...ports)).toBe(9000);
-      expect(Math.max(...ports)).toBe(9010);
+      expect(Math.max(...ports)).toBe(9011);
 
       // Verify consecutive (no gaps)
       const sorted = [...new Set(ports)].sort((a, b) => a - b);
