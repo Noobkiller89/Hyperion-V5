@@ -1,34 +1,23 @@
 {
-  "version": "5.0.0",
-  "name": "hyperion-v5",
-  "environment": "production",
-  "ports": {
-    "chrome_cdp_primary": 9222,
-    "chrome_cdp_range": [9222, 9230],
-    "desktop_bridge_primary": 9000,
-    "desktop_bridge_range": [9000, 9005],
-    "mission_control_primary": 9100,
-    "mission_control_range": [9100, 9110],
-    "sse_primary": 9300,
-    "sse_range": [9300, 9310]
+  "port_mode": "manual",
+  "cascade_base_port": 10010,
+  "manual_ports": {
+    "chrome_cdp": 10015,
+    "desktop_bridge": 10013,
+    "mission_control": 10010
   },
-  "android": {
-    "adb_port": 5037,
-    "preferred_device_serial": "192.168.137.175:41443",
-    "platform_tools_path": "C:\\Users\\contabilidad\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe",
-    "wireless_fallback": "192.168.137.175:41443"
+  "active_allocations": {
+    "mission_control": 10010,
+    "backend_core": 10011,
+    "master_orchestrator": 10012,
+    "desktop_bridge": 10013,
+    "desktop_bridge_virtual": 10014,
+    "chrome_cdp": 10015,
+    "virtual_chrome": 10016,
+    "terminal_admin": 10017,
+    "cli_bridge": 10018,
+    "android_adb": 10019,
+    "sse": 10020
   },
-  "timeouts": {
-    "cdp_connection_ms": 3000,
-    "bridge_connection_ms": 1500,
-    "adb_connection_ms": 4000,
-    "action_assertion_ms": 800,
-    "manus_overlay_loop_ms": 250
-  },
-  "token_economy": {
-    "enabled": true,
-    "phash_threshold_pct": 2.0,
-    "dom_compression": true,
-    "playbook_auto_synthesis": true
-  }
+  "updated_at": "2026-09-24T14:28:18.718Z"
 }

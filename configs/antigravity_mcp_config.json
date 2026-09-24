@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "hyperion": {
+      "command": "node",
+      "args": ["<HYPERION_DIR>/dist/index.js", "--mcp"],
+      "env": {
+        "NODE_ENV": "production",
+        "HYPERION_PORT_MODE": "cascade",
+        "HYPERION_CASCADE_BASE_PORT": "9900"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "hyperion_status",
+        "hyperion_doctor",
+        "omni_env_get",
+        "omni_see",
+        "omni_click",
+        "omni_type",
+        "omni_button_press",
+        "omni_playbook_list"
+      ]
+    }
+  }
+}

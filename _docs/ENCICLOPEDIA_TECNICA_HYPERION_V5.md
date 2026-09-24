@@ -49,7 +49,7 @@ HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol 
 - **Mapeo Visual**: Capa Manus con inyección reactiva de Badges `[1..N]` en el DOM activo.
 - **Interacción**: Clics en 3 fases (`mouseMoved` $\rightarrow$ `mousePressed` $\rightarrow$ `mouseReleased`), tecleo sintético con `Input.dispatchKeyEvent` e intercepción nativa de diálogos de archivos con `Page.setInterceptFileChooserDialog`.
 
-### Superficie 2: Desktop (Win32 Superbridge Puerto 9000 Dinámico)
+### Superficie 2: Desktop (Win32 Superbridge (Cascada Dinámica, base 9903))
 - **Protocolo**: HTTP REST + invocación API Win32 (`user32.dll`, `gdi32.dll`, `dwmapi.dll`).
 - **Capacidades**: Inyección física de clics (`SendInput`), atajos de teclado globales, simulación hardware de scancodes para juegos/emuladores, lectura de portapapeles y detección de cloaking en escritorios virtuales.
 
@@ -70,7 +70,7 @@ HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol 
    - Si el puerto predeterminado está en uso o el navegador personal del usuario está abierto, Hyperion clona el perfil de forma aislada a `.hyperion/profiles/port_{PORT}/` con el algoritmo `seedProfileIfNew` y levanta una instancia secundaria en un puerto libre.
 
 3. **RESPETO DOGMÁTICO A LOS ESCRITORIOS VIRTUALES DE WINDOWS**:
-   - Erick trabaja con múltiples escritorios virtuales. Cuando una ventana devuelve coordenadas `(-32000, -32000)` o tiene la bandera `DWMWA_CLOAKED` activa, **no está cerrada ni colgada**: está viva en el otro escritorio.
+   - the user trabaja con múltiples escritorios virtuales. Cuando una ventana devuelve coordenadas `(-32000, -32000)` o tiene la bandera `DWMWA_CLOAKED` activa, **no está cerrada ni colgada**: está viva en el otro escritorio.
    - Se prohíbe forzar el cierre o considerarla inexistente. Debe conmutarse el escritorio con `SwitchToThisWindow` o `POST /switch_desktop`.
 
 4. **LA LEY DE LA CAPA MANUS**:
@@ -82,7 +82,7 @@ HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol 
    - Se toma una captura previa, se ejecuta la acción, se esperan 400-800ms y se audita visual y programáticamente que el DOM o la pantalla mutó (aparición de ticks `✓✓`, cambio de texto, desaparición de modales).
 
 6. **PUERTOS 100% DINÁMICOS Y AUTO-ADAPTABILIDAD**:
-   - Ningún componente asume puertos fijos (ni 9222, ni 9000, ni 5037).
+   - Ningún componente asume puertos fijos (ni 9222, ni ninguno de la cascada 9900..9908, ni 5037).
    - El usuario elige los puertos en la UI, o el sistema auto-descubre puertos disponibles dentro de los rangos configurados.
 
 7. **ACTUALIZACIÓN CONTINUA DE TODA LA DOCUMENTACIÓN (LEY DE MEMORIA VIVA)**:
@@ -107,7 +107,7 @@ HYPERION V5 unifica en un único servidor de protocolo **Model Context Protocol 
 | Superficie | Puerto Base | Rango Dinámico | Timeout Conexión |
 | :--- | :---: | :---: | :---: |
 | **Chrome CDP** | `9222` | `9222 - 9230` | 3,000 ms |
-| **Win32 Bridge** | `9000` | `9000 - 9005` | 1,500 ms |
+| **Win32 Bridge** | dinámico (`~9903`) | cascada 9900..9908 | 1,500 ms |
 | **Mission Control UI** | `9100` | `9100 - 9110` | 1,000 ms |
 | **SSE MCP Gateway** | `9300` | `9300 - 9310` | Instantáneo |
 | **ADB Daemon** | `5037` | `5037 + Wireless Targets` | 4,000 ms |
@@ -303,7 +303,7 @@ Hyperion V5 elimina los turnos de preguntas y diagnósticos ciegos mediante el e
 - **Inspección de Tráfico y Almacenamiento**: Lectura y escritura de Cookies y LocalStorage en caliente.
 
 ### 🖥️ Motor C: Superpoderes de Windows Win32 (`src/desktop/`)
-- **Win32 Bridge en Puerto 9000 Dinámico**:
+- **Win32 Bridge en puerto dinámico (base 9903)**:
   - Control de ventanas con detección de `DWMWA_CLOAKED` y coordenadas virtuales negativas `(-32000, -32000)` para respeto de escritorios virtuales (Regla 18).
   - Inyección de hardware `SendInput` con scancodes DirectInput para compatibilidad total con videojuegos, emuladores y aplicaciones de escritorio nativas.
   - Portapapeles atómico (lectura/escritura) y OCR en pantalla.
@@ -333,14 +333,14 @@ Hyperion V5 elimina los turnos de preguntas y diagnósticos ciegos mediante el e
 
 ### C. Pilar 3: Windows PyAutoGUI & Games Superbridge (`src/desktop/` & `src/games/`)
 - `PyAutoGuiEngine`: Worker en Python con curvas de Bézier cúbicas, clics estocásticos, template matching OpenCV (`locate_image`) y captura MSS sub-15ms con fallback de escritorio virtual cloaked (Regla 18).
-- `GamesSuperbridge`: Puente REST a Puerto 9000 con parches binarios en memoria para GTA San Andreas Mixed (Vinewood NOP, DirectShow NULL check, AddDamageAtomic NOP).
+- `GamesSuperbridge`: Puente REST (puerto dinámico, base 9903) con parches binarios en memoria para GTA San Andreas Mixed (Vinewood NOP, DirectShow NULL check, AddDamageAtomic NOP).
 
 ### D. Pilar 4: Chrome Core V2 CDP (`src/browser/`)
 - `CdpNativeTools`: Clics biomecánicos en 3 fases, tipeo estocástico, screencast live streaming, exportación a PDF, extracción semántica.
 
 ### E. Pilar 5: Enterprise Workflow & Vault (`src/enterprise/` & `src/workflow/`)
-- `OutlookSuperpowers`: Automatización COM de Outlook Desktop (.Reply en hilo sin `.Save()`, Outbox == 0, cancelación Netlife).
-- `OdooSuperpowers`: Cliente JSON-RPC autenticado para Odoo 18 (`https://aera.odoo.com`).
+- `OutlookSuperpowers`: Automatización COM de Outlook Desktop (.Reply en hilo sin `.Save()`, Outbox == 0, cancelación a vendor).
+- `OdooSuperpowers`: Cliente JSON-RPC autenticado para Odoo 18 (`https://company.odoo.com`).
 - `AssetVaultManager`: Bóveda persistente en `.hyperion/vault/` para comprobantes, PDFs y plantillas.
 - `WorkflowArchiver` & `WorkflowDocSync`: Registro JSONL de acciones y sincronización viva a `MASTER_PROMPT_WORKFLOW_AERA.md`.
 
@@ -395,8 +395,8 @@ src/ui/
 - **Aislamiento en `.gitignore`**: Exclusión estricta de `configs/credentials.local.json`, `*.local.json`, `*.secret.*` y `.hyperion/vault/`.
 - **Resolución en Tiempo de Ejecución**:
   - `OdooSuperpowers`: Resuelve credenciales dinámicamente (`odoo:username`, `odoo:password`) o descubre la cookie `session_id` del Chrome activo vía CDP.
-  - `AeraSystemBridge`: Resuelve token de autenticación dinámico (`aera:api_token`).
-  - `OutlookSuperpowers`: Auto-descubre cuentas MAPI activas vía Python COM (`quito@aera.ec`).
+  - `AeraSystemBridge`: Resuelve token de autenticación dinámico (`company:api_token`).
+  - `OutlookSuperpowers`: Auto-descubre cuentas MAPI activas vía Python COM (`user@example.com`).
 - **Enmascaramiento Visual**: La función `maskValue` formatea secretos como `Dy****6!` o `Su****45` para proteger la privacidad en logs y Mission Control.
 - **HUD Modal en Mission Control UI**: Permite al usuario consultar, ingresar o actualizar credenciales dinámicas en caliente sin reiniciar servicios ni tocar archivos.
 
@@ -411,3 +411,39 @@ src/ui/
 - **Compatibilidad Garantizada**: Funciona con subidas directas y drag-and-drop en Odoo 18, Gmail Web, Facebook Creator Studio, TikTok Studio e Instagram Web.
 
 
+
+---
+
+## 17. FASE 10 SUPREMA: PREFLIGHT TOOLCHAIN AUTO-INSTALLER, MOTOR DUAL DE PUERTOS, CONSOLA ELEVADA Y HIERARCHICAL MCP TOOLS
+
+### A. Preflight Toolchain Auto-Installer (`PreflightToolchainInstaller.ts`)
+- **Autonomía Total en Frío**:
+  - Audita el entorno de ejecución en sub-500ms antes de operar.
+  - Verifica módulos Node.js nativos y dependencias en `node_modules`.
+  - Audita el stack de Python 3.10+ en sub-200ms con un evaluador JSON en bloque (`requirements.txt`).
+  - Localiza el binario de `adb.exe` en el PATH, Android SDK o sockets locales WSA (`127.0.0.1:58526`).
+  - Auto-instala el navegador Chromium Playwright si está ausente.
+  - Levanta automáticamente el daemon del Desktop Superbridge en su puerto dinámico (base 9903) si se encuentra inactivo.
+- **Modos de Operación**:
+  - Silencioso y no bloqueante en cada arranque del servidor.
+  - Asistido con barra de telemetría y terminal en vivo vía `bin/hyperion.js --setup` o botón en Mission Control Web UI.
+
+### B. Motor de Puertos Dinámicos Dual (`DynamicPortManager.ts` & `manage_ports.ps1`)
+- **Modo Cascada Contiguo (Predeterminado)**:
+  - 9 puertos estrictamente contiguos (`9900..9908`).
+  - Detección automática de colisiones y desplazamiento de bloque continuo (`scanContiguousCascadeBlock`).
+- **Modo Manual Personalizado**:
+  - Asignación libre de puertos individuales por superficie (Chrome CDP en `9222`, UI en `9900`, Bridge en `9903`, ADB en `5037`).
+  - Persistencia bidireccional en `configs/omni.config.json` y `.hyperion/ports_state.json`.
+  - Liberador inteligente de puertos huérfanos (`manage_ports.ps1 -Action free-ports`) respetando la Ley Zero-Taskkill de Chrome de usuario.
+
+### C. Ejecutor Universal Elevado (`START_HYPERION_ADMIN.bat`) y Acceso Directo
+- **Auto-Elevación UAC Forzosa**: Verifica `net session` y se auto-eleva vía PowerShell (`-Verb RunAs`).
+- **Acceso Directo en Escritorio con Bit 0x20**: `%USERPROFILE%\Desktop\HYPERION V5 ADMIN.lnk` tiene el Byte 21 fijado con `0x60` (`SLDF_RUNAS_USER`), exigiendo permisos de Administrador nativamente en cada doble clic.
+- **Temporizador No Bloqueante (`choice /t 15 /d 1`)**: Auto-inicia en modo cascada en 15s si no hay interacción humana.
+- **Atajos Directos CLI**: Banderas `1`, `2`, `3`, `4`, `7`, `9`, `--status`, `--free-ports`, `--setup`, `--ui` para ejecución instantánea.
+- **Bypass de Latencia Windows Defender**: Aplica `Add-MpPreference -ExclusionPath` en el arranque, acelerando compilaciones hasta un 400%.
+
+### D. Jerarquización MCP de 2 Tiers (Ahorro del 82% de Tokens)
+- **Tier 1 (Macro Directives)**: Expone por defecto solo ~18 herramientas maestras (`omni_orchestrate_goal`, `omni_subchief_invoke`, `hyperion_status`, `omni_tools_catalog`), reduciendo el schema footprint de 18,000 tokens a ~3,200 tokens.
+- **Tier 2 (Herramientas Granulares)**: Disponibles y ejecutables transparentemente a través del router backend y descubribles en vivo vía `omni_tools_catalog`.

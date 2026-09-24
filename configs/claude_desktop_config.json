@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "hyperion-v5": {
+      "command": "node",
+      "args": ["<HYPERION_DIR>/dist/index.js", "--mcp"],
+      "env": {
+        "NODE_ENV": "production",
+        "HYPERION_PORT_MODE": "cascade"
+      }
+    }
+  }
+}

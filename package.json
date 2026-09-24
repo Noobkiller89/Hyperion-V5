@@ -5,21 +5,35 @@
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "hyperion-v5": "dist/index.js"
+    "hyperion-v5": "bin/hyperion.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "configs",
+    "scripts",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Noobkiller89/Hyperion-V5"
   },
   "scripts": {
     "build": "rimraf dist && tsc && node -e \"const fs = require('fs'); fs.cpSync('src/ui/public', 'dist/ui/public', { recursive: true });\"",
-    "start": "node dist/index.js",
+    "start": "node bin/hyperion.js",
     "dev": "tsx watch src/index.ts",
-    "pilot": "tsx src/index.ts --ui",
-    "doctor": "tsx src/doctor.ts",
+    "pilot": "node bin/hyperion.js --ui",
+    "doctor": "node bin/hyperion.js --doctor",
     "profile": "python scripts/diagnostics/profile_host.py",
     "chrome:isolated": "powershell -ExecutionPolicy Bypass -File scripts/launcher/launch_isolated_chrome.ps1",
     "android:connect": "powershell -ExecutionPolicy Bypass -File scripts/launcher/connect_android.ps1",
     "clean:locks": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/clean_stale_locks.ps1",
     "backup": "powershell -ExecutionPolicy Bypass -File scripts/maintenance/backup_presets.ps1",
-    "setup": "node -e \"console.log('Running automated setup...');\" && npm install && tsc",
-    "test": "vitest run"
+    "setup": "node bin/hyperion.js --setup",
+    "catalog": "tsx scripts/diagnostics/show_tools_catalog.ts",
+    "test": "vitest run",
+    "test:e2e": "vitest run tests/e2e"
   },
   "keywords": [
     "mcp",
@@ -37,7 +51,7 @@
     "token-economy",
     "agentic-ai"
   ],
-  "author": "Erick Ricaurte / Hyperion Team",
+  "author": "Hyperion Team",
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.6.0",

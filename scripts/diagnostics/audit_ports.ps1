@@ -2,7 +2,7 @@
 .SYNOPSIS
     Escanea en 1 segundo los puertos clave de Hyperion V5 y muestra el estado y PID.
 #>
-$portsToCheck = @(9222, 9223, 9224, 9225, 9000, 9001, 5037, 9100, 9300)
+$portsToCheck = @(9222, 9223, 9224, 9225, 9900, 9901, 9902, 9903, 9904, 9905, 9906, 9907, 9908, 5037)
 
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host "  HYPERION V5: ESCANEO DE PUERTOS Y PROCESOS ACTIVOS" -ForegroundColor Cyan
@@ -21,10 +21,15 @@ $results = foreach ($port in $portsToCheck) {
             ProcessName = if ($proc) { $proc.ProcessName } else { "N/A" }
             Surface     = switch ($port) {
                 { $_ -ge 9222 -and $_ -le 9230 } { "Chrome CDP" }
-                { $_ -ge 9000 -and $_ -le 9005 } { "Win32 Bridge" }
-                5037                             { "Android ADB" }
-                9100                             { "Mission Control" }
-                9300                             { "SSE MCP" }
+                { $_ -eq 9900 } { "Mission Control" }
+                { $_ -eq 9901 } { "Backend Core API" }
+                { $_ -eq 9902 } { "Master Orchestrator" }
+                { $_ -eq 9903 } { "Win32 Bridge" }
+                { $_ -eq 9904 } { "Terminal Admin" }
+                { $_ -eq 9905 } { "Chrome CDP (cascada)" }
+                { $_ -eq 9906 } { "Android ADB Proxy" }
+                { $_ -eq 9907 } { "Virtual Chrome" }
+                { $_ -eq 9908 } { "SSE Stream" }
                 default                          { "Auxiliar" }
             }
         }
@@ -36,10 +41,15 @@ $results = foreach ($port in $portsToCheck) {
             ProcessName = "-"
             Surface     = switch ($port) {
                 { $_ -ge 9222 -and $_ -le 9230 } { "Chrome CDP" }
-                { $_ -ge 9000 -and $_ -le 9005 } { "Win32 Bridge" }
-                5037                             { "Android ADB" }
-                9100                             { "Mission Control" }
-                9300                             { "SSE MCP" }
+                { $_ -eq 9900 } { "Mission Control" }
+                { $_ -eq 9901 } { "Backend Core API" }
+                { $_ -eq 9902 } { "Master Orchestrator" }
+                { $_ -eq 9903 } { "Win32 Bridge" }
+                { $_ -eq 9904 } { "Terminal Admin" }
+                { $_ -eq 9905 } { "Chrome CDP (cascada)" }
+                { $_ -eq 9906 } { "Android ADB Proxy" }
+                { $_ -eq 9907 } { "Virtual Chrome" }
+                { $_ -eq 9908 } { "SSE Stream" }
                 default                          { "Auxiliar" }
             }
         }
