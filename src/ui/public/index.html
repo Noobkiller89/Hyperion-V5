@@ -208,11 +208,14 @@
               </div>
             </div>
             <div class="pilot-viewport-card__screen-wrapper" id="wrapper-desktop_virtual">
-              <img id="img-desktop_virtual" class="pilot-viewport-card__image" alt="Virtual Desktop Stream" />
+              <img id="img-desktop_virtual" class="pilot-viewport-card__image" alt="Virtual Desktop Stream" style="display: none;" />
+              <div id="desktop_virtual-note" style="padding: 12px; font-size: 12px; color: var(--text-muted); line-height: 1.5;">
+                Windows no deja leer un escritorio virtual inactivo sin cambiar a el (no hay un segundo framebuffer que capturar). No hay vista en vivo honesta aqui sin sacarte de tu escritorio real. Pulsa el boton para una captura puntual: cambia tu pantalla al escritorio 2 un instante, la captura, y vuelve.
+              </div>
             </div>
             <div class="pilot-viewport-card__footer">
-              <span id="meta-desktop_virtual">1920x1080 px • Standby</span>
-              <span style="color: var(--accent-amber);">Escritorio virtual 2 de Windows (Regla 18)</span>
+              <span id="meta-desktop_virtual">Sin capturar todavia</span>
+              <button id="btn-capture-desktop_virtual" class="btn btn--secondary btn--xs">📸 Capturar ahora (cambia tu pantalla 1s)</button>
             </div>
           </article>
 
