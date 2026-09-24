@@ -3,6 +3,10 @@
 
 Hyperion V5 is the unified agentic automation framework merging Chrome CDP, low-level Win32 Desktop Bridge, and Android Artemis (ADB 5037). Ports are a dynamic cascade starting at 9900 (Mission Control 9900, Backend 9901, Orchestrator 9902, Desktop Bridge 9903, Desktop Bridge Virtual 9904, Chrome CDP 9905, Virtual Chrome 9906, Terminal Admin 9907, CLI Bridge 9908, Android ADB proxy 9909, SSE 9910) — auto-relocated on boot if that block is occupied. Desktop Bridge (9903) and Chrome CDP (9905) act on what the user sees; their "Virtual" twins (9904, 9906) are dedicated to the AI's own secondary virtual desktop / headless Chrome, kept on separate ports specifically so the two are never confused for one another. See `configs/omni.config.json`.
 
+### 🧭 Antes de empezar (todas las IAs)
+1. Lee `.hyperion/AI_LIVE_CONNECTION.md`: se regenera solo en cada arranque (el `.bat`) con los puertos REALES de esta ejecución. Nunca escribas un puerto fijo.
+2. Usa el prompt de `AI_MASTER_PROMPT.md`. Lo específico de tu máquina o persona (rutas absolutas, usuarios, correos, parches "para mi PC") va en TU propio entorno (`src/personal/`, `docs-personal/`, `configs/*.local.json`, variables de entorno), nunca en el código público. El proyecto es ES modules: sin `__dirname`.
+
 ### 🚨 Critical Dogmatic Rules (Never Break)
 1. **Stdio Purity**: Keep `stdout` strictly dedicated to JSON-RPC 2.0 messages. All logs must go through `logger.*` to `stderr`. Never use `console.log`.
 2. **Zero-Taskkill**: NEVER run `taskkill /f /im chrome.exe`. User sessions are sacred. Use isolated profiles in `.hyperion/profiles/`.
