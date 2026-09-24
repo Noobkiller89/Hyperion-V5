@@ -5,7 +5,9 @@ import { pyAutoGuiEngine } from '../desktop/PyAutoGuiEngine.js';
 import { artemisSuperpowers } from '../mobile/ArtemisSuperpowers.js';
 import { manusOverlayEngine } from '../overlay/ManusOverlayEngine.js';
 import { antiSelfDeception } from '../overlay/AntiSelfDeception.js';
+import { browserNavigationTools } from '../browser/tools/BrowserNavigationTools.js';
 import { framebufferStreamer } from '../ui/services/FramebufferStreamer.js';
+import { semanticVectorVisionEngine } from '../vision/SemanticVectorVisionEngine.js';
 import { logger } from './Logger.js';
 
 export interface RouteClickResult {
@@ -16,10 +18,19 @@ export interface RouteClickResult {
   verifiedMutation?: boolean;
 }
 
+export interface RouteSeeOptions {
+  format?: 'frame' | 'vector' | 'svg' | 'foveated';
+  roi?: { x: number; y: number; width: number; height: number };
+  includeThumbnail?: boolean;
+}
+
 export interface RouteSeeResult {
   surface: 'web' | 'desktop' | 'mobile' | 'all';
   timestamp: number;
-  frames: Record<string, any>;
+  frames?: Record<string, any>;
+  vectorSnapshot?: any;
+  svgWireframe?: any;
+  foveatedResult?: any;
   activeElementsCount?: number;
   summary: string;
 }
@@ -38,10 +49,50 @@ export class SurfaceRouter {
 
   /**
    * Unified visual perception across Web, Desktop, Mobile, or Composite All.
+   * Supports raw framebuffers, semantic vector SOM-V snapshots, crisp SVG wireframes, or dual-channel foveated vision.
    */
-  public async routeSee(surface: 'web' | 'desktop' | 'mobile' | 'all' = 'all'): Promise<RouteSeeResult> {
+  public async routeSee(
+    surface: 'web' | 'desktop' | 'mobile' | 'all' = 'all',
+    options?: RouteSeeOptions
+  ): Promise<RouteSeeResult> {
     const timestamp = Date.now();
-    logger.info('ROUTER', `Inspecting visual surface: ${surface}`);
+    logger.info('ROUTER', `Inspecting visual surface: ${surface} (format: ${options?.format || 'frame'})`);
+
+    // Handle Semantic Vector Vision formats (SOM-V, SVG, Foveated)
+    if (options?.format === 'vector' && surface !== 'all') {
+      const vectorSnapshot = await semanticVectorVisionEngine.captureVectorized(surface, {
+        roi: options.roi,
+        includeThumbnail: options.includeThumbnail,
+      });
+      return {
+        surface,
+        timestamp,
+        vectorSnapshot,
+        activeElementsCount: vectorSnapshot.elements.length,
+        summary: `SOM-V Vector Snapshot on ${surface}: ${vectorSnapshot.elements.length} elements, saved ${vectorSnapshot.tokenSavingsPercent}% tokens`,
+      };
+    }
+
+    if (options?.format === 'svg' && surface !== 'all') {
+      const svgWireframe = await semanticVectorVisionEngine.exportSvg(surface);
+      return {
+        surface,
+        timestamp,
+        svgWireframe,
+        activeElementsCount: svgWireframe.elementCount,
+        summary: `SVG Wireframe on ${surface}: ${svgWireframe.elementCount} elements (<18KB crisp XML)`,
+      };
+    }
+
+    if (options?.format === 'foveated' && surface !== 'all') {
+      const foveatedResult = await semanticVectorVisionEngine.captureFoveated(surface, options.roi);
+      return {
+        surface,
+        timestamp,
+        foveatedResult,
+        summary: `Foveated Vision on ${surface}: Macro Overview + Micro Crop 1:1 RoI`,
+      };
+    }
 
     if (surface === 'all') {
       const [chromeFrame, desktopFrame, mobileFrame] = await Promise.all([
@@ -126,7 +177,9 @@ export class SurfaceRouter {
           return this.executeWebClick(found.sid);
         }
       }
-    } catch {}
+    } catch (err: any) {
+      logger.debug('ROUTER', `Strategy skipped: ${err.message}`);
+    }
 
     // Fallback 2: Android Text Search
     try {
@@ -134,7 +187,9 @@ export class SurfaceRouter {
       if (ok) {
         return { success: true, surface: 'mobile', targetType: 'android_id', details: { text: target } };
       }
-    } catch {}
+    } catch (err: any) {
+      logger.debug('ROUTER', `Strategy skipped: ${err.message}`);
+    }
 
     // Default to Desktop Click
     return this.executeDesktopClick(target);
@@ -161,14 +216,24 @@ export class SurfaceRouter {
 
       if (evalRes?.result?.value?.success) {
         const { center } = evalRes.result.value;
+
+        const { url: preUrl } = await browserNavigationTools.getUrl();
+        const preBadges = (await manusOverlayEngine.getBadgedElements()).elements;
+        const preSnapshot = antiSelfDeception.createSnapshot(preUrl, preBadges);
+
         const clickOk = await cdpNativeTools.click(center.x, center.y);
-        const mutation = await antiSelfDeception.verifyPostClickMutation(center.x, center.y);
+        await new Promise((r) => setTimeout(r, 400 + Math.floor(Math.random() * 400)));
+
+        const { url: postUrl } = await browserNavigationTools.getUrl();
+        const postBadges = (await manusOverlayEngine.getBadgedElements()).elements;
+        const postSnapshot = antiSelfDeception.createSnapshot(postUrl, postBadges);
+        const mutation = antiSelfDeception.evaluateMutation(preSnapshot, postSnapshot);
 
         return {
-          success: clickOk,
+          success: clickOk && mutation.mutated,
           surface: 'web',
           targetType: 'badge',
-          details: { sid: target, center },
+          details: { sid: target, center, mutationReasons: mutation.reasons },
           verifiedMutation: mutation.mutated,
         };
       }
@@ -191,7 +256,9 @@ export class SurfaceRouter {
       if (evalCenter?.result?.value) {
         center = evalCenter.result.value;
       }
-    } catch {}
+    } catch (err: any) {
+      logger.debug('ROUTER', `Strategy skipped: ${err.message}`);
+    }
 
     const ok = await cdpNativeTools.click(center.x, center.y, 'left');
     return { success: ok, surface: 'web', targetType: 'selector', details: { target, center } };
@@ -245,7 +312,11 @@ export class SurfaceRouter {
       case 'desktop':
         return pyAutoGuiEngine.keyboardType(text, 0.02);
       case 'mobile':
-        return artemisSuperpowers.click({ locatorText: text } as any).catch(() => false);
+        // artemisSuperpowers.click() has no 'locatorText' field — passing one
+        // via `as any` silently matched nothing and always fell through to
+        // `return false`. typeText() is the real, already-implemented method
+        // for this and previously had zero callers anywhere in the repo.
+        return artemisSuperpowers.typeText(text).catch(() => false);
     }
   }
 }

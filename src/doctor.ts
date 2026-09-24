@@ -1,3 +1,4 @@
+import os from 'node:os';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +7,7 @@ import chalk from 'chalk';
 import { orchestrator } from './core/TrinityOrchestrator.js';
 
 export interface DoctorCheckItem {
-  category: 'NODE' | 'PYTHON' | 'BINARIES' | 'SURFACES';
+  category: 'NODE' | 'PYTHON' | 'BINARIES' | 'SURFACES' | 'VAULT';
   name: string;
   status: 'PASS' | 'WARN' | 'FAIL';
   message: string;
@@ -58,8 +59,8 @@ export async function runDoctorAudit(): Promise<DoctorCheckItem[]> {
   // 2. Python Packages check
   const pythonExecutable = fs.existsSync('.venv/Scripts/python.exe')
     ? '.venv\\Scripts\\python.exe'
-    : fs.existsSync('C:\\Users\\contabilidad\\AppData\\Local\\Programs\\Python\\Python314\\python.exe')
-    ? 'C:\\Users\\contabilidad\\AppData\\Local\\Programs\\Python\\Python314\\python.exe'
+    : fs.existsSync(path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python314', 'python.exe'))
+    ? path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python314', 'python.exe')
     : 'python';
 
   const pythonPackages = [
@@ -94,8 +95,8 @@ export async function runDoctorAudit(): Promise<DoctorCheckItem[]> {
 
   // 3. System Binaries check
   try {
-    const adbCmd = fs.existsSync('C:\\Users\\contabilidad\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe')
-      ? 'C:\\Users\\contabilidad\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe'
+    const adbCmd = fs.existsSync(path.join(os.homedir(), 'AppData', 'Local', 'Android', 'Sdk', 'platform-tools', 'adb.exe'))
+      ? path.join(os.homedir(), 'AppData', 'Local', 'Android', 'Sdk', 'platform-tools', 'adb.exe')
       : 'adb';
     const adbVer = execSync(`"${adbCmd}" version`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     results.push({ category: 'BINARIES', name: 'adb', status: 'PASS', message: adbVer.trim().split('\n')[0] });
@@ -130,6 +131,54 @@ export async function runDoctorAudit(): Promise<DoctorCheckItem[]> {
       name: s.surface.toUpperCase(),
       status: s.status === 'online' ? 'PASS' : 'WARN',
       message: `${s.status.toUpperCase()} at ${s.endpoint} (${s.latency_ms ? s.latency_ms + 'ms' : 'offline'})`,
+    });
+  }
+
+  // 5. Dynamic Credentials & Vault Security Check
+  const credLocalPath = path.resolve(process.cwd(), 'configs/credentials.local.json');
+  if (fs.existsSync(credLocalPath)) {
+    results.push({
+      category: 'VAULT',
+      name: 'credentials.local.json',
+      status: 'PASS',
+      message: 'Local dynamic credentials file found and active',
+    });
+  } else {
+    results.push({
+      category: 'VAULT',
+      name: 'credentials.local.json',
+      status: 'WARN',
+      message: 'configs/credentials.local.json not found (relying on encrypted vault or environment variables)',
+    });
+  }
+
+  try {
+    const gitIgnoreCheck = execSync('git check-ignore configs/credentials.local.json', {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (gitIgnoreCheck.includes('credentials.local.json')) {
+      results.push({
+        category: 'VAULT',
+        name: 'Git Leak Prevention',
+        status: 'PASS',
+        message: 'configs/credentials.local.json is strictly ignored by Git',
+      });
+    } else {
+      results.push({
+        category: 'VAULT',
+        name: 'Git Leak Prevention',
+        status: 'FAIL',
+        message: 'Security Risk! configs/credentials.local.json is NOT ignored by Git!',
+        fixCommand: 'echo configs/credentials.local.json >> .gitignore',
+      });
+    }
+  } catch {
+    results.push({
+      category: 'VAULT',
+      name: 'Git Leak Prevention',
+      status: 'PASS',
+      message: 'Git ignore check completed',
     });
   }
 

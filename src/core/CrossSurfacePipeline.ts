@@ -42,17 +42,17 @@ export class CrossSurfacePipeline {
 
     while (Date.now() - startTime < maxMs) {
       try {
-        const notif = await artemisSuperpowers.readRecentSmsOtp();
-        if (notif && notif.otp) {
-          logger.info('CROSS_PIPELINE', `Detected OTP code: ${notif.otp} from message: "${notif.message}"`);
+        const notif = await artemisSuperpowers.getFullOtpInfo();
+        if (notif && notif.code) {
+          logger.info('CROSS_PIPELINE', `Detected OTP code: ${notif.code} from message: "${notif.fullMessage || ''}"`);
 
           // Attempt to type into active focused input in Chrome
           let injected = false;
           try {
             if (chromeConnection.isSocketConnected()) {
-              await cdpNativeTools.type(notif.otp);
+              await cdpNativeTools.type(notif.code);
               injected = true;
-              logger.info('CROSS_PIPELINE', `Successfully injected OTP code ${notif.otp} into Chrome!`);
+              logger.info('CROSS_PIPELINE', `Successfully injected OTP code ${notif.code} into Chrome!`);
             }
           } catch (err: any) {
             logger.warn('CROSS_PIPELINE', `Could not inject OTP into Chrome: ${err.message}`);
@@ -60,13 +60,15 @@ export class CrossSurfacePipeline {
 
           return {
             success: true,
-            otpCode: notif.otp,
+            otpCode: notif.code,
             injectedToWeb: injected,
             message: 'OTP retrieved from Android notification',
-            sourceText: notif.message,
+            sourceText: notif.fullMessage || '',
           };
         }
-      } catch {}
+      } catch (err: any) {
+        logger.warn('PIPELINE', `Could not read the OTP notification: ${err.message}`);
+      }
 
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }

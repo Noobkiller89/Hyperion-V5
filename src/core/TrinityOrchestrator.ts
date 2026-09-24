@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { config } from './Config.js';
 import { logger } from './Logger.js';
+import { environmentProfiler } from './EnvironmentProfiler.js';
+import { dynamicPortManager } from './DynamicPortManager.js';
 
 export interface SurfaceHealth {
   surface: 'web' | 'desktop' | 'mobile';
@@ -23,7 +25,13 @@ export class TrinityOrchestrator {
   }
 
   public async checkWebHealth(): Promise<SurfaceHealth> {
-    const port = config.ports.chrome_cdp_primary;
+    // Resolve the live cascade port the same way every other consumer does
+    // (ChromeConnection, ChromeLauncher, MissionControlServer, ...) — this
+    // used to read only the static config default, so a boot-time cascade
+    // relocation (the exact scenario CLAUDE.md's dynamic-port note
+    // describes) made this report the surface offline even while it was
+    // genuinely running, just on a different port.
+    const port = dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
     const endpoint = `http://127.0.0.1:${port}/json/version`;
     const start = Date.now();
     try {
@@ -46,7 +54,7 @@ export class TrinityOrchestrator {
   }
 
   public async checkDesktopHealth(): Promise<SurfaceHealth> {
-    const port = config.ports.desktop_bridge_primary;
+    const port = dynamicPortManager.getAllocatedPort('desktop_bridge') ?? config.ports.desktop_bridge_primary;
     const endpoint = `http://127.0.0.1:${port}/status`;
     const start = Date.now();
     try {
@@ -71,14 +79,33 @@ export class TrinityOrchestrator {
   public async checkMobileHealth(): Promise<SurfaceHealth> {
     const port = config.android.adb_port;
     const endpoint = `127.0.0.1:${port}`;
+    const start = Date.now();
+
+    // Real probes, matching checkWebHealth/checkDesktopHealth — this used to
+    // unconditionally report 'online' with zero verification.
+    const adbDaemonReachable = await environmentProfiler.probePort(port);
+    const devices = environmentProfiler.getConnectedAndroidDevices();
+
+    if (!adbDaemonReachable) {
+      return {
+        surface: 'mobile',
+        status: 'offline',
+        endpoint,
+        details: { message: `ADB daemon not reachable on port ${port}` },
+      };
+    }
+
     return {
       surface: 'mobile',
-      status: 'online',
+      status: devices.length > 0 ? 'online' : 'degraded',
       endpoint,
+      latency_ms: Date.now() - start,
       details: {
         adb_port: port,
         wireless_target: config.android.wireless_fallback,
         platform_tools: config.android.platform_tools_path,
+        connectedDevices: devices,
+        message: devices.length > 0 ? undefined : 'ADB daemon reachable but no device/emulator is connected',
       },
     };
   }
