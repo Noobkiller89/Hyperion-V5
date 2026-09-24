@@ -47,10 +47,42 @@ export class BrowserOverlayTools {
     const audit = antiSelfDeception.evaluateMutation(preSnapshot, postSnapshot);
 
     return {
-      success: true,
+      success: audit.mutated,
       mutationVerified: audit.mutated,
-      message: audit.reasons.join('; ') || 'UI mutated successfully',
+      message: audit.reasons.join('; ') || (audit.mutated ? 'UI mutated successfully' : 'Click dispatched but no verified UI mutation followed'),
     };
+  }
+
+  /**
+   * Flashes a temporary neon-green bounding border around a Manus badge's
+   * known rect for ~1.2s, then self-removes. Draws directly at the badge's
+   * already-computed page coordinates (same source the overlay itself uses),
+   * rather than re-querying the DOM, so it stays correct even if the
+   * underlying element has since scrolled or re-rendered.
+   */
+  public async highlightBadge(badgeId: number): Promise<{ success: boolean; badgeId: number }> {
+    const badges = await this.getBadges();
+    const target = badges.find((b: NormalizedOverlayElement) => b.sid === badgeId);
+
+    if (!target) {
+      throw new Error(`Manus badge [${badgeId}] not found among ${badges.length} active badges`);
+    }
+
+    const { left, top, width, height } = target.rect;
+    const script = `
+      (() => {
+        const el = document.createElement('div');
+        el.style.cssText = 'position:fixed;left:${left}px;top:${top}px;width:${width}px;height:${height}px;' +
+          'border:3px solid #39ff14;box-shadow:0 0 8px 2px #39ff14;border-radius:4px;' +
+          'pointer-events:none;z-index:2147483647;transition:opacity 300ms ease-out;';
+        document.body.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; }, 900);
+        setTimeout(() => { el.remove(); }, 1200);
+        return true;
+      })()
+    `;
+    await chromeConnection.send('Runtime.evaluate', { expression: script, returnByValue: true });
+    return { success: true, badgeId };
   }
 
   public async detectLayer(x: number, y: number): Promise<any> {

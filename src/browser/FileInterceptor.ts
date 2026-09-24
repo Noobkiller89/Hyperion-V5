@@ -131,10 +131,27 @@ export class FileInterceptor {
       });
       // Allow brief pause for event loop interception
       await new Promise((r) => setTimeout(r, 600));
+
+      // The armed injection only really happened if setupEventListener's
+      // Page.fileChooserOpened handler actually fired and consumed it
+      // (clearing pendingFileToInject back to null). If the trigger selector
+      // never matched, or no dialog ever opened, it's still armed here —
+      // that's a real failure, not a successful upload.
+      if (this.pendingFileToInject !== null) {
+        this.pendingFileToInject = null;
+        throw new Error(`File chooser dialog never opened for trigger selector "${selector}" — no file was uploaded.`);
+      }
       return true;
     } catch (err: any) {
       throw new Error(`Failed to upload file via trigger "${selector}": ${err.message}`);
     }
+  }
+
+  /**
+   * Alias for uploadFileZeroPopup.
+   */
+  public async uploadZeroPopup(filePath: string, selector = 'input[type="file"]'): Promise<boolean> {
+    return this.uploadFileZeroPopup(filePath, selector);
   }
 }
 

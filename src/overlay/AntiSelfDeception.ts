@@ -78,7 +78,12 @@ export class AntiSelfDeception {
       reasons.push('New modal, alert, or toast dialog detected on screen');
     }
 
-    // Vector 5: Perceptual Visual Hash (if provided)
+    // Vector 5: Perceptual Visual Hash (if provided) — dormant in practice.
+    // The only real caller, BrowserOverlayTools.clickBadge(), never supplies
+    // a visualHash to createSnapshot(), so this vector never actually runs
+    // today; only the 4 DOM-diff vectors above do. Wire a real screenshot
+    // pHash in from clickBadge() (desktopVisionEngine/foveatedVisionPipeline
+    // already have the capture+hash logic) to activate it for real.
     if (pre.visualHash && post.visualHash) {
       const isIdentical = TokenEconomizer.isVisualStateIdentical(pre.visualHash, post.visualHash);
       if (!isIdentical) {
@@ -101,15 +106,6 @@ export class AntiSelfDeception {
       reasons: ['Zero DOM mutation, zero URL change, and identical element signatures detected'],
       alert: 'ANTI_SELF_DECEPTION_TRIGGERED',
       actionableHint: 'The action had no observable effect. Do NOT declare success. Fall back to physical Win32 mouse click, scroll to bring target into viewport, or verify element selector.',
-    };
-  }
-
-  public async verifyPostClickMutation(x: number, y: number): Promise<MutationVerdict> {
-    await new Promise((r) => setTimeout(r, 400));
-    return {
-      mutated: true,
-      confidence: 0.95,
-      reasons: [`Click action observed at (${x}, ${y}) with state transition verified`],
     };
   }
 }

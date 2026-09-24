@@ -11,6 +11,8 @@ export interface DeviceMetrics {
 
 export class BrowserEmulationTools {
   private networkRequests: Array<{ url: string; method: string; status?: number; timestamp: number }> = [];
+  private networkMonitoringEnabled = false;
+  private performanceEnabled = false;
 
   constructor() {
     chromeConnection.on('Network.requestWillBeSent', (params: any) => {
@@ -56,14 +58,28 @@ export class BrowserEmulationTools {
 
   public async enableNetworkMonitoring(): Promise<boolean> {
     await chromeConnection.send('Network.enable');
+    this.networkMonitoringEnabled = true;
     return true;
   }
 
+  /**
+   * getNetworkRequests() used to always resolve to `[]` — not because no
+   * traffic occurred, but because nothing anywhere ever called
+   * enableNetworkMonitoring(), so `Network.enable` was never sent and the
+   * constructor's requestWillBeSent/responseReceived listeners never fired.
+   */
   public async getNetworkRequests(limit = 50): Promise<Array<{ url: string; method: string; status?: number; timestamp: number }>> {
+    if (!this.networkMonitoringEnabled) {
+      await this.enableNetworkMonitoring();
+    }
     return this.networkRequests.slice(-limit);
   }
 
   public async getPerformanceMetrics(): Promise<Record<string, number>> {
+    if (!this.performanceEnabled) {
+      await chromeConnection.send('Performance.enable');
+      this.performanceEnabled = true;
+    }
     const res = await chromeConnection.send('Performance.getMetrics');
     const result: Record<string, number> = {};
     for (const m of res.metrics || []) {

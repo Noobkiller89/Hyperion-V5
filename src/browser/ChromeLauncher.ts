@@ -3,7 +3,12 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { logger } from '../core/Logger.js';
+import { dynamicPortManager } from '../core/DynamicPortManager.js';
+import { config } from '../core/Config.js';
 import { profileCloner } from './ProfileCloner.js';
+import { chromeProfileManager } from './ChromeProfileManager.js';
+import { realChromeManager } from './RealChromeManager.js';
+import type { BrowserId } from './BrowserCatalog.js';
 
 export interface LaunchOptions {
   port?: number;
@@ -11,10 +16,39 @@ export interface LaunchOptions {
   headless?: boolean;
   urls?: string[];
   timeoutMs?: number;
+  /** Chrome profile folder inside userDataDir (e.g. "Default", "Profile 1"). Auto-resolved when omitted. */
+  profileDirectory?: string;
 }
 
 export class ChromeLauncher {
+  /**
+   * Chrome shows the "Who's using Chrome?" picker (and a blank/failed first
+   * navigation) when launched against a multi-profile user-data-dir without an
+   * explicit --profile-directory. Hyperion must always pick one itself:
+   * explicit option > HYPERION_CHROME_PROFILE env > the profile Chrome last
+   * used in this user-data-dir (Local State) > first existing profile folder > "Default".
+   */
+  public resolveProfileDirectory(userDataDir: string, requested?: string): string {
+    if (requested) return requested;
+    // Chosen in the dashboard / bat menu [P] / omni_chrome_profile (only when it is a Chrome profile).
+    const sel = chromeProfileManager.getSelected();
+    if (sel && sel.browser === 'chrome') return sel.folder;
+    try {
+      const state = JSON.parse(fs.readFileSync(path.join(userDataDir, 'Local State'), 'utf8'));
+      const lastUsed: string | undefined = state?.profile?.last_used;
+      if (lastUsed && fs.existsSync(path.join(userDataDir, lastUsed))) return lastUsed;
+    } catch {}
+    try {
+      const dirs = fs.readdirSync(userDataDir, { withFileTypes: true }).filter((d) => d.isDirectory());
+      if (dirs.some((d) => d.name === 'Default')) return 'Default';
+      const other = dirs.find((d) => /^Profile \d+$/.test(d.name));
+      if (other) return other.name;
+    } catch {}
+    return 'Default';
+  }
+
   private static instance: ChromeLauncher;
+  private inFlightLaunches: Map<number, Promise<{ port: number; profileDir: string; pid?: number }>> = new Map();
 
   public static getInstance(): ChromeLauncher {
     if (!ChromeLauncher.instance) {
@@ -80,8 +114,27 @@ export class ChromeLauncher {
     });
   }
 
+  /**
+   * Guards against concurrent launches of the same port: if a caller (e.g. a
+   * periodic health-check poll) invokes this again while a previous launch
+   * for that port is still starting up, it reuses the in-flight promise
+   * instead of spawning a second Chrome process.
+   */
   public async launchIsolated(options?: LaunchOptions): Promise<{ port: number; profileDir: string; pid?: number }> {
-    const port = options?.port || 9222;
+    const port = options?.port || dynamicPortManager.getAllocatedPort('chrome_cdp') || config.ports.chrome_cdp_primary || 9905;
+    const existing = this.inFlightLaunches.get(port);
+    if (existing) {
+      return existing;
+    }
+
+    const launchPromise = this.doLaunchIsolated(port, options).finally(() => {
+      this.inFlightLaunches.delete(port);
+    });
+    this.inFlightLaunches.set(port, launchPromise);
+    return launchPromise;
+  }
+
+  private async doLaunchIsolated(port: number, options?: LaunchOptions): Promise<{ port: number; profileDir: string; pid?: number }> {
     const timeoutMs = options?.timeoutMs || 8000;
 
     // 1. Check if Chrome CDP is already listening on this port
@@ -98,15 +151,22 @@ export class ChromeLauncher {
     }
 
     // 3. Seed isolated profile
-    const profileDir = options?.userDataDir || profileCloner.seedProfileIfNew(port);
+    const sourceUserDataDir = profileCloner.getDefaultChromeUserDataDir();
+    const selectedProfile = this.resolveProfileDirectory(sourceUserDataDir, options?.profileDirectory);
+    const profileDir = options?.userDataDir || profileCloner.seedProfileIfNew(port, { profileName: selectedProfile });
 
     // 4. Construct isolated arguments
+    const profileDirectory = selectedProfile;
+    logger.info('CHROME_LAUNCHER', `Using Chrome profile "${profileDirectory}" in ${profileDir}`);
+
     const args = [
       `--remote-debugging-port=${port}`,
       `--user-data-dir=${profileDir}`,
+      `--profile-directory=${profileDirectory}`,
       '--remote-allow-origins=*',
       '--no-first-run',
       '--no-default-browser-check',
+      '--disable-search-engine-choice-screen',
       '--disable-features=Translate',
       '--disable-popup-blocking',
     ];
@@ -140,6 +200,17 @@ export class ChromeLauncher {
     }
 
     throw new Error(`Timed out waiting for Chrome CDP on port ${port} after ${timeoutMs}ms`);
+  }
+
+  /**
+   * Saves the chosen browser+profile and takes CDP control of that REAL
+   * browser with it (same profile, same window as a normal launch — no
+   * clone). See RealChromeManager for how a running browser is handled.
+   */
+  public async switchProfile(browser: BrowserId, folder: string, confirm = false, port?: number) {
+    const info = chromeProfileManager.setSelected(browser, folder);
+    const cdpPort = port || dynamicPortManager.getAllocatedPort('chrome_cdp') || config.ports.chrome_cdp_primary || 9905;
+    return realChromeManager.takeControl(browser, info.folder, cdpPort, confirm);
   }
 }
 

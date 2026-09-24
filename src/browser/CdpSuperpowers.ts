@@ -1,8 +1,5 @@
-import WebSocket from 'ws';
-import axios from 'axios';
 import { logger } from '../core/Logger.js';
-import { dynamicPortManager } from '../core/DynamicPortManager.js';
-import { config } from '../core/Config.js';
+import { chromeConnection } from './ChromeConnection.js';
 
 export interface NetworkRequestInfo {
   requestId: string;
@@ -31,48 +28,13 @@ export class CdpSuperpowers {
     return CdpSuperpowers.instance;
   }
 
-  private async getWsUrl(portOverride?: number): Promise<string> {
-    const port = portOverride ?? dynamicPortManager.getAllocatedPort('chrome_cdp') ?? config.ports.chrome_cdp_primary;
-    const resp = await axios.get(`http://127.0.0.1:${port}/json/list`, { timeout: 1500 });
-    const pages = resp.data;
-    const target = pages.find((p: any) => p.type === 'page') || pages[0];
-    if (!target?.webSocketDebuggerUrl) {
-      throw new Error(`No WebSocket debugger target available on port ${port}`);
-    }
-    return target.webSocketDebuggerUrl;
-  }
-
+  /**
+   * Routes through the single shared ChromeConnection socket instead of
+   * opening its own ephemeral WebSocket per call — keeps one real CDP
+   * connection per Chrome instance instead of three independent ones.
+   */
   public async executeCdpCommand(method: string, params: any = {}, portOverride?: number): Promise<any> {
-    const wsUrl = await this.getWsUrl(portOverride);
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(wsUrl);
-      const id = Math.floor(Math.random() * 1000000);
-      const timeout = setTimeout(() => {
-        try { ws.close(); } catch {}
-        reject(new Error(`CDP command ${method} timed out`));
-      }, 5000);
-
-      ws.on('open', () => {
-        ws.send(JSON.stringify({ id, method, params }));
-      });
-
-      ws.on('message', (data: WebSocket.Data) => {
-        try {
-          const msg = JSON.parse(data.toString());
-          if (msg.id === id) {
-            clearTimeout(timeout);
-            ws.close();
-            if (msg.error) reject(new Error(JSON.stringify(msg.error)));
-            else resolve(msg.result);
-          }
-        } catch {}
-      });
-
-      ws.on('error', (err) => {
-        clearTimeout(timeout);
-        reject(err);
-      });
-    });
+    return chromeConnection.send(method, params, portOverride);
   }
 
   /**
