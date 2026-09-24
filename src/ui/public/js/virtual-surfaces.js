@@ -17,14 +17,57 @@ function setPill(id, online, onLabel, offLabel) {
 }
 
 function setupVirtualDesktopCard() {
-  // No start/stop: the bridge for the AI's own secondary desktop comes up automatically with the
-  // server (see AuxiliaryServers/DesktopBridgeServer), same as the real one.
-  setInterval(() => fetchSurfaceFrame('desktop_virtual'), 2000);
-  fetchSurfaceFrame('desktop_virtual');
-  fetch('/api/desktop/desktops')
-    .then((r) => r.json())
-    .then((d) => setPill('status-pill-desktop_virtual', !!d?.success, 'ONLINE', 'OFFLINE'))
-    .catch(() => {});
+  // Honesty note: Windows composites only the ACTIVE virtual desktop to the real display — there
+  // is no separate framebuffer for an inactive one to read, so a "live" auto-refreshing feed here
+  // would either (a) silently just mirror whatever desktop the user is actually on (indistinguishable
+  // from the real Desktop Win32 card, and wrong the moment they're on desktop 1), or (b) have to
+  // switch the user's real screen to desktop 2 every 2 seconds forever, which is far more disruptive
+  // than useful. So this is capture-on-demand only: one explicit switch, one screenshot, one switch
+  // back, each time the user asks for it — never a background poll.
+  const pill = () =>
+    fetch('/api/desktop/desktops')
+      .then((r) => r.json())
+      .then((d) => setPill('status-pill-desktop_virtual', !!d?.success, 'BRIDGE ONLINE', 'OFFLINE'))
+      .catch(() => {});
+  pill();
+  setInterval(pill, 5000);
+
+  const btn = document.getElementById('btn-capture-desktop_virtual');
+  const img = document.getElementById('img-desktop_virtual');
+  const note = document.getElementById('desktop_virtual-note');
+  const meta = document.getElementById('meta-desktop_virtual');
+  if (!btn) return;
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    showToast('Cambiando a tu escritorio 2 un instante para capturarlo...');
+    try {
+      const before = await (await fetch('/api/desktop/desktops')).json();
+      const original = before?.activeDesktop || 1;
+      if (original !== 2) {
+        await fetch('/api/desktop/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ desktopId: 2 }) });
+        await new Promise((r) => setTimeout(r, 600));
+      }
+      const frameRes = await fetch('/api/stream/frame/desktop_virtual?force=true');
+      const frame = await frameRes.json();
+      if (original !== 2) {
+        await fetch('/api/desktop/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ desktopId: original }) });
+      }
+      if (frame?.dataUrl) {
+        img.src = frame.dataUrl;
+        img.style.display = '';
+        if (note) note.style.display = 'none';
+        if (meta) meta.textContent = `${frame.width}x${frame.height} px • captura del ${new Date(frame.timestamp).toLocaleTimeString()} (no en vivo)`;
+        showToast('Captura del escritorio 2 lista. Volviste a tu escritorio.');
+      } else {
+        showToast('No se pudo capturar.');
+      }
+    } catch (e) {
+      showToast(`Error: ${e.message}`);
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }
 
 function setupVirtualChromeCard() {
