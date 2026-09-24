@@ -15,7 +15,7 @@ param(
     [int]$PairPort = 0
 )
 
-$adbPath = "C:\Users\contabilidad\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+$adbPath = "C:/Users/<user>\AppData\Local\Android\Sdk\platform-tools\adb.exe"
 if (-not (Test-Path $adbPath)) {
     $adbPath = "adb"
 }

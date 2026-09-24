@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "name": "hyperion-v5",
+  "version": "5.0.0",
+  "description": "Master Catalog of Hyperion V5 MCP Tools (Official MCP 2024 Spec)",
+  "total_tools": 63,
+  "domains": {
+    "core": 6,
+    "web": 20,
+    "desktop": 12,
+    "mobile": 7,
+    "enterprise": 10,
+    "meta": 8
+  },
+  "power_grid": {
+    "_note": "Dynamic cascade, base 9900. These are illustrative defaults — the live allocation may shift if the block is occupied; query hyperion_status or omni_env_get for the real ports.",
+    "9900": "Mission Control Pilot UI",
+    "9901": "Backend Core HTTP API",
+    "9902": "Master Orchestrator Swarm API",
+    "9903": "Win32 Desktop Bridge Primario (12 REST APIs)",
+    "9904": "Terminal Admin Elevated Worker (UAC / UIPI Bypass)",
+    "9905": "Chrome CDP Primario (Interactivo Visible)",
+    "9906": "Android ADB Proxy / Artemis Stream",
+    "9907": "Virtual Chrome Headless (AI Sandbox)",
+    "9908": "Real-time SSE Agent Event Stream"
+  },
+  "tools": [
+    {
+      "name": "hyperion_status",
+      "description": "Get live connection health and status of Chrome CDP, Win32 Desktop Bridge, and Android Mobile (Trinity Engine).",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "hyperion_doctor",
+      "description": "Audits all system dependencies (Node packages, Python packages, ADB platform-tools, Playwright, live ports) and returns actionable fix instructions.",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "omni_set_ports",
+      "description": "Dynamically configure and hot-reconnect ports for Chrome CDP, Win32 Desktop Bridge, Android ADB, or Mission Control UI in cascade or manual mode.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": { "type": "string", "enum": ["cascade", "manual"] },
+          "base_port": { "type": "number" },
+          "chrome_port": { "type": "number" },
+          "bridge_port": { "type": "number" },
+          "ui_port": { "type": "number" },
+          "android_target": { "type": "string" }
+        }
+      }
+    },
+    {
+      "name": "omni_see",
+      "description": "Unified visual perception across surfaces (web with Manus V5 badges, desktop Win32, mobile Android Artemis).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "surface": { "type": "string", "enum": ["web", "desktop", "mobile"] },
+          "format": { "type": "string", "enum": ["jpeg", "png", "webp"] }
+        },
+        "required": ["surface"]
+      }
+    },
+    {
+      "name": "omni_click",
+      "description": "Perform verified biomechanical click across web element badge, desktop coordinates, or mobile resource ID.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "surface": { "type": "string", "enum": ["web", "desktop", "mobile"] },
+          "sid": { "type": "number" },
+          "x": { "type": "number" },
+          "y": { "type": "number" }
+        },
+        "required": ["surface"]
+      }
+    },
+    {
+      "name": "omni_type",
+      "description": "Type text across surfaces with human-like biomechanical cadence and clipboard fallback.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "surface": { "type": "string", "enum": ["web", "desktop", "mobile"] },
+          "text": { "type": "string" },
+          "pressEnter": { "type": "boolean" }
+        },
+        "required": ["surface", "text"]
+      }
+    },
+    {
+      "name": "omni_button_press",
+      "description": "Execute tactical precompiled push-button macro (0 tokens) with AST delta auto-repair.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "params": { "type": "object" }
+        },
+        "required": ["name"]
+      }
+    },
+    {
+      "name": "omni_playbook_list",
+      "description": "List all compiled tactical playbooks ready for push-button execution.",
+      "inputSchema": { "type": "object", "properties": {} }
+    },
+    {
+      "name": "mobile_banking_mask",
+      "description": "Toggle stealth banking shield mask (zero disconnect ADB) for banking apps.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": { "type": "boolean" }
+        },
+        "required": ["enabled"]
+      }
+    },
+    {
+      "name": "desktop_switch_virtual_desktop",
+      "description": "Switch active Windows virtual desktop (1, 2, or 3 AI Sandbox) using COM API.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "desktop_id": { "type": "number" }
+        },
+        "required": ["desktop_id"]
+      }
+    }
+  ]
+}

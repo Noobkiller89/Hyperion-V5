@@ -2,6 +2,18 @@ import os, sys, json, platform, subprocess, datetime
 
 sys.stdout.reconfigure(encoding='utf-8')
 
+def _read_dynamic_bridge_port(default=9903):
+    # Never hardcode: read the real allocation the Node side wrote, so this
+    # probe can't false-positive on an unrelated local service squatting a
+    # fixed port (e.g. another tool's bridge on 9000).
+    try:
+        cfg_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'configs', 'omni.config.json')
+        with open(cfg_path, 'r', encoding='utf-8') as f:
+            cfg = json.load(f)
+        return int(cfg.get('active_allocations', {}).get('desktop_bridge', default))
+    except Exception:
+        return default
+
 def audit_host():
     profile = {
         "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -21,9 +33,9 @@ def audit_host():
         },
         "ports": {
             "chrome_cdp": 9222,
-            "desktop_bridge": 9000,
+            "desktop_bridge": _read_dynamic_bridge_port(),
             "adb_daemon": 5037,
-            "mission_control": 9100
+            "mission_control": 9900
         },
         "packages": {
             "python": platform.python_version(),
@@ -45,10 +57,10 @@ def audit_host():
     except:
         pass
 
-    # Check Desktop Bridge status on port 9000
+    # Check Desktop Bridge status on its actual dynamically-allocated port
     try:
         import urllib.request
-        with urllib.request.urlopen("http://127.0.0.1:9000/status", timeout=1.5) as r:
+        with urllib.request.urlopen(f"http://127.0.0.1:{profile['ports']['desktop_bridge']}/status", timeout=1.5) as r:
             data = json.loads(r.read().decode())
             profile["ports"]["desktop_bridge_status"] = "ONLINE"
             profile["ports"]["desktop_bridge_version"] = data.get("version", "v2.0.0")
@@ -99,7 +111,7 @@ def audit_host():
 *Este documento es inyectado de forma nativa en el Master Prompt de cualquier IA para operar con 0 tokens de re-exploración.*
 """
 
-    out_md = r"c:\Hyperion V5\configs\ENVIRONMENT_HOST_PROFILE.md"
+    out_md = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'configs', 'ENVIRONMENT_HOST_PROFILE.md')
     out_json = r"c:\Hyperion V5\.hyperion\learned_skills\environments\ENVIRONMENT_HOST_PROFILE.json"
 
     os.makedirs(os.path.dirname(out_json), exist_ok=True)

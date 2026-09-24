@@ -9,7 +9,7 @@ Este directorio contiene la suite oficial de scripts reutilizables para operar, 
 
 | Script | Comando de Ejecución | Propósito |
 | :--- | :--- | :--- |
-| **`launch_isolated_chrome.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/launcher/launch_isolated_chrome.ps1 -Port 9223` | Lanza una instancia secundaria de Chrome con remote debugging (CDP) y perfil aislado en `.hyperion/profiles/port_9223`. **Cero interferencia con el Chrome personal de Erick (Regla Zero-Taskkill)**. |
+| **`launch_isolated_chrome.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/launcher/launch_isolated_chrome.ps1 -Port 9223` | Lanza una instancia secundaria de Chrome con remote debugging (CDP) y perfil aislado en `.hyperion/profiles/port_9223`. **Cero interferencia con el Chrome personal del usuario (Regla Zero-Taskkill)**. |
 | **`connect_android.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/launcher/connect_android.ps1 -Target "192.168.137.175:38219"` | Conecta o empareja un terminal Android inalámbrico o por USB verificando el daemon ADB. |
 | **`start_hyperion_mcp.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/launcher/start_hyperion_mcp.ps1` | Inicia el servidor MCP de Hyperion V5 sobre transporte Stdio-Pure. Flag opcional `-Dev` para recarga en caliente con TSX. |
 
@@ -20,7 +20,7 @@ Este directorio contiene la suite oficial de scripts reutilizables para operar, 
 | Script | Comando de Ejecución | Propósito |
 | :--- | :--- | :--- |
 | **`profile_host.py`** | `python scripts/diagnostics/profile_host.py` | Ejecuta la radiografía profunda del host (SO, monitores, resoluciones, DPI, escritorios virtuales, puertos y librerías) y regenera `configs/ENVIRONMENT_HOST_PROFILE.md`. |
-| **`audit_ports.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/diagnostics/audit_ports.ps1` | Escanea en 1 segundo los puertos 9222, 9223, 9000, 5037, 9100, 9300 mostrando estado, PID y nombre del proceso. |
+| **`audit_ports.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/diagnostics/audit_ports.ps1` | Escanea en 1 segundo los puertos 9222-9225, 9900-9908 y 5037 mostrando estado, PID y nombre del proceso. |
 | **`run_doctor.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/diagnostics/run_doctor.ps1` | Ejecuta el auditor integral `doctor.js` reportando el estado del stack de Node, Python `.venv`, ADB y superficies. |
 
 ---

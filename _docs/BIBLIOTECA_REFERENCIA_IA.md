@@ -1,360 +1,267 @@
 # 📚 BIBLIOTECA DE REFERENCIA Y CHEATSHEET PARA AGENTES DE IA: HYPERION V5
-## Guía Rápida de Operación Push-Button, Catálogo de Herramientas MCP, Protocolos de Rescate y Recetas
+## Guía de Descubrimiento Total, Catálogo de 140+ Herramientas MCP, Power-Grid dinámico (base 9900..9908) y Operación Push-Button
 
 ---
 
 ## ⚡ 1. PROTOCOLO DE INICIALIZACIÓN RÁPIDA (TURNO 0)
 
-Cuando cualquier modelo de IA (**Google Antigravity, Anthropic Claude Code, OpenAI Codex**) inicia una conversación en Hyperion V5, debe seguir esta secuencia estricta:
+Cuando cualquier modelo de IA (**Google Antigravity, Anthropic Claude Code, OpenAI Codex, Windsurf, Cursor**) inicia una conversación en Hyperion V5, dispone de **más de 140 herramientas nativas MCP** y debe seguir esta secuencia estricta:
 
 ```
-Paso 1: Leer configs/ENVIRONMENT_HOST_PROFILE.md
+Paso 1: Descubrimiento y Catálogo Instantáneo -> omni_tools_catalog({ domain: 'all', query: '...' })
+        ↳ Explora todas las herramientas, directivas de subjefes y playbooks disponibles en 0 tokens de duda.
+
+Paso 2: Leer configs/ENVIRONMENT_HOST_PROFILE.md (u omni_env_get)
         ↳ Conoce la resolución, DPI, escritorios virtuales y puertos activos en 0 ms.
 
-Paso 2: Invocar hyperion_status
-        ↳ Verifica qué superficies están ONLINE (Web, Desktop, Mobile).
+Paso 3: Invocar hyperion_status
+        ↳ Verifica qué superficies están ONLINE (Web, Desktop, Mobile, Swarm).
 
-Paso 3: Si alguna superficie falla -> Invocar hyperion_doctor
+Paso 4: Si alguna superficie falla -> Invocar hyperion_doctor
         ↳ Obtiene el diagnóstico exacto y comandos de solución sin adivinar.
 
-Paso 4: Buscar si existe un botón táctico -> omni_button_list
-        ↳ Si existe -> Invocarlo con omni_button_press (0 tokens de re-exploración).
-        ↳ Si no existe -> Explorar con Capa Manus y compilarlo para la posteridad.
+Paso 5: Buscar si existe un botón táctico -> omni_button_press
+        ↳ Si existe -> Invocarlo con 0 tokens de re-exploración.
+        ↳ Si no existe -> Orquestar vía omni_orchestrate_goal o invocar subjefes con omni_subchief_invoke.
 ```
 
 ---
 
-## 🛠️ 2. CATÁLOGO MAESTRO DE HERRAMIENTAS MCP (`tools/list`)
+## 🔌 2. POWER-GRID DE PUERTOS EN CASCADA DINÁMICA (base 9900..9908)
 
-### 🩺 Diagnóstico e Infraestructura
+> **Fuente de verdad**: `CLAUDE.md` (línea 4) y `src/core/DynamicPortManager.ts` (`SURFACE_ORDER`) son autoritativos. Esta tabla es una copia legible — actualiza esos dos lugares primero si cambia la base de la cascada.
 
-#### `hyperion_status`
-- **Descripción**: Retorna el estado en tiempo real de las 3 superficies de la Trinidad (Web, Desktop, Mobile), latencias de conexión y endpoints activos.
-- **Input**: `{}`
-- **Salida de Ejemplo**:
-  ```json
-  [
-    { "surface": "web", "status": "online", "endpoint": "127.0.0.1:9222", "latency_ms": 4 },
-    { "surface": "desktop", "status": "online", "endpoint": "127.0.0.1:9000", "latency_ms": 12 },
-    { "surface": "mobile", "status": "online", "endpoint": "127.0.0.1:5037", "details": { "target": "192.168.137.175:38219" } }
-  ]
-  ```
+Hyperion V5 opera bajo un esquema estricto de **puertos consecutivos 100% dinámicos**, eliminando colisiones y números estáticos obsoletos:
 
-#### `hyperion_doctor`
-- **Descripción**: Audita la salud de todos los paquetes de Node.js, librerías Python (`.venv`), binarios del sistema (ADB, GitHub CLI) y puertos. Retorna la lista con flags `PASS` o `WARN` y los comandos exactos de reparación.
-- **Input**: `{}`
+| Puerto | Servicio | Protocolo | Descripción |
+|---|---|---|---|
+| **9900** | **Mission Control Pilot UI** | HTTP / Socket.IO | Dashboard web en tiempo real, lienzo táctico y streaming visual |
+| **9901** | **Backend Core API** | HTTP REST | API central de orquestación, playbooks y estado de bóveda |
+| **9902** | **Master Orchestrator Swarm** | HTTP / EventBus | Bus de eventos PubSub Zero-Token entre los 3 niveles del enjambre |
+| **9903** | **Win32 Desktop Superbridge** | HTTP REST / C++ | Servidor Win32 (PyAutoGUI, MSS, DesktopVisionEngine, SendInput) |
+| **9904** | **Terminal Admin Worker** | IPC / Named Pipe | Ejecutor con elevación de privilegios UAC y bypass UIPI |
+| **9905** | **Primary Chrome CDP** | WebSocket / CDP | Navegador Google Chrome principal visible con Capa Manus V5 |
+| **9906** | **Android ADB Proxy** | TCP / ADB Protocol | Artemis Android Bridge inalámbrico/cable (UIAutomator2 + Scrcpy) |
+| **9907** | **Virtual Chrome Headless** | WebSocket / CDP | Chrome aislado exclusivo para la IA (navegación en background sin estorbar al usuario) |
+| **9908** | **Real-Time SSE Event Stream** | SSE (Server-Sent) | Canal push de eventos reactivos para clientes e interfaces |
 
-#### `omni_set_ports`
-- **Descripción**: Reconfigura en caliente los puertos dinámicos asignados a cada herramienta y actualiza el archivo de perfil del host.
+> [!TIP]
+> Si necesitas reconfigurar cualquier puerto en caliente sin reiniciar, invoca:
+> `omni_set_ports({ chrome_port: 9905, bridge_port: 9903, android_target: "IP:PUERTO", ui_port: 9900 })`.
+
+---
+
+## 🛠️ 3. CATÁLOGO TIER-1: HERRAMIENTAS MACRO Y DESCUBRIMIENTO
+
+### 🧭 Descubrimiento Total
+#### `omni_tools_catalog`
+- **Descripción**: Catálogo interactivo de autodescubrimiento. Lista y busca entre las 140+ herramientas nativas MCP, directivas de subjefes y playbooks.
 - **Input Schema**:
   ```json
   {
-    "chrome_port": 9223,
-    "bridge_port": 9001,
-    "android_target": "192.168.137.175:41443",
-    "ui_port": 9100
+    "domain": "all",
+    "query": "odoo",
+    "include_schemas": false
+  }
+  ```
+- **Dominios soportados**: `all`, `tier1_macro`, `web`, `desktop`, `mobile`, `enterprise`, `terminal`, `playbooks`, `system`.
+
+---
+
+### 🏛️ Orquestación y Enjambre Multi-Agente
+#### `omni_orchestrate_goal`
+- **Descripción**: Master Orchestrator (Nivel 1). Descompone metas macro en un DAG de tareas cross-surface y las delega a los subjefes correspondientes en <250 tokens.
+- **Input Schema**:
+  ```json
+  {
+    "goal": "Descargar comprobante bancario de WhatsApp y conciliar factura en Odoo",
+    "context": { "partner_id": 88 }
+  }
+  ```
+
+#### `omni_subchief_invoke`
+- **Descripción**: Invoca directamente a uno de los 4 Subjefes de Dominio (Nivel 2) con una directiva autónoma estructurada.
+- **Input Schema**:
+  ```json
+  {
+    "domain": "web",
+    "directive": { "action": "ensure_overlay" }
   }
   ```
 
 ---
 
-### 🖥️ Memoria de Entorno y Presets
-
-#### `omni_env_get`
-- **Descripción**: Devuelve la radiografía completa del host preconfigurado (resolución, DPI, escritorios, puertos).
+### 🧹 Higiene y Desconexión Cero
+#### `omni_clean_layers`
+- **Descripción**: Overlay Reaper. Destruye capas DOM huérfanas, observadores de mutación y temporizadores en Chrome para evitar fugas de memoria y clics fantasma.
 - **Input**: `{}`
 
-#### `omni_env_save`
-- **Descripción**: Guarda la configuración actual con un nombre personalizado en `.hyperion/learned_skills/environments/`.
-- **Input Schema**:
-  ```json
-  {
-    "name": "oficina-pc-erick"
-  }
-  ```
-
-#### `omni_env_list`
-- **Descripción**: Lista todos los entornos conocidos memorizados en el sistema.
+#### `omni_janitor_run`
+- **Descripción**: Process Janitor. Caza y elimina procesos zombies huérfanos, trunca buffers de terminal desbordados y limpia secuencias de escape ANSI.
 - **Input**: `{}`
 
----
-
-### 💻 Superpoderes de Terminal (Universal Shell & Background Daemons)
-
-#### `omni_terminal_exec`
-- **Descripción**: Ejecuta comandos síncronos o asíncronos en PowerShell 7, CMD o Bash con control de timeout y cwd.
+#### `omni_banking_shield`
+- **Descripción**: Zero-Disconnect Stealth Banking Mask. Inyecta `adb_enabled=0` en caliente para que apps bancarias (the bank, another bank) abran sin cerrar el socket ADB.
 - **Input Schema**:
   ```json
-  { "command": "git status", "shell": "powershell", "timeout_ms": 10000 }
-  ```
-
-#### `omni_terminal_spawn`
-- **Descripción**: Lanza un demonio o proceso en background y devuelve un `task_id` gestionable.
-- **Input Schema**:
-  ```json
-  { "command": "npm run dev", "cwd": "c:\\mi-proyecto" }
-  ```
-
-#### `omni_terminal_input`
-- **Descripción**: Envía texto a `stdin` de un proceso en ejecución.
-- **Input Schema**:
-  ```json
-  { "task_id": "task_123456", "input": "y" }
-  ```
-
-#### `omni_terminal_logs`
-- **Descripción**: Lee las últimas $N$ líneas de stdout/stderr del buffer circular en memoria.
-- **Input Schema**:
-  ```json
-  { "task_id": "task_123456", "lines": 50 }
-  ```
-
-#### `omni_terminal_kill`
-- **Descripción**: Termina limpiamente el árbol completo de procesos de una tarea sin dejar zombies.
-- **Input Schema**:
-  ```json
-  { "task_id": "task_123456" }
+  { "enable": true, "target_device": "192.168.137.175:41443" }
   ```
 
 ---
 
-### 🌐 Superpoderes de Chrome Dev (CDP V2 & Capa Manus V5)
+### 📱 Extracción y Autenticación Cross-Surface
+#### `omni_pull_voucher`
+- **Descripción**: Extrae de forma atómica comprobantes o imágenes recientes de WhatsApp directo desde `/sdcard/Android/media/com.whatsapp/` hacia `.hyperion/vault/vouchers/` con hash SHA-256.
+- **Input**: `{ "target_device": "opcional" }`
 
-#### `omni_overlay_inject`
-- **Descripción**: Inyecta la Capa Manus V5 en la pestaña activa con 10 colores semánticos y bucle reactivo de 250ms.
+#### `omni_sync_auth`
+- **Descripción**: Escucha códigos 2FA y SMS de confirmación bancaria en tiempo real desde las notificaciones de Android y los transfiere a la superficie solicitante.
 - **Input Schema**:
   ```json
-  { "port": 9222 }
-  ```
-
-#### `omni_overlay_get`
-- **Descripción**: Devuelve la lista de badges `[sid]` con coordenadas físicas y relativas normalizadas ($0..1$).
-- **Input**: `{}`
-
-#### `omni_overlay_clear`
-- **Descripción**: Desmonta y destruye la Capa Manus del navegador liberando memoria.
-- **Input**: `{}`
-
-#### `omni_verify_mutation`
-- **Descripción**: Validador Anti-Autoengaño: Compara estado pre/post acción y alerta si la interfaz no mutó.
-- **Input Schema**:
-  ```json
-  { "pre_state": { ... }, "post_state": { ... } }
-  ```
-
-#### `omni_chrome_storage_get`
-- **Descripción**: Extrae cookies y LocalStorage de la sesión activa de Chrome.
-- **Input**: `{}`
-
----
-
-### 🖥️ Superpoderes de Windows (Win32 Bridge Puerto 9000)
-
-#### `omni_windows_list`
-- **Descripción**: Lista ventanas con HWND, rects y estado *cloaked* en escritorios virtuales (Regla 18).
-- **Input**: `{}`
-
-#### `omni_windows_focus`
-- **Descripción**: Trae al frente y enfoca una ventana nativa por HWND.
-- **Input Schema**:
-  ```json
-  { "hwnd": 65824 }
-  ```
-
-#### `omni_windows_press`
-- **Descripción**: Inyecta scancodes de hardware DirectInput (`SendInput`) para juegos, emuladores y apps legacy.
-- **Input Schema**:
-  ```json
-  { "key": "Enter", "modifiers": ["ctrl"] }
-  ```
-
-#### `omni_windows_clipboard`
-- **Descripción**: Lee o escribe de forma atómica en el portapapeles de Windows.
-- **Input Schema**:
-  ```json
-  { "text": "Texto a copiar (opcional, si se omite lee el portapapeles)" }
-  ```
-
-#### `omni_switch_desktop`
-- **Descripción**: Conmuta limpiamente entre escritorios virtuales de Windows sin matar aplicaciones.
-- **Input Schema**:
-  ```json
-  { "desktop_id": 1 }
+  { "timeout_seconds": 25 }
   ```
 
 ---
 
-### 📱 Superpoderes de Artemis (Android Mobile)
-
-#### `omni_mobile_dump_ui`
-- **Descripción**: Extrae el árbol XML completo y calcula bounds interactuables con UIAutomator2.
-- **Input**: `{}`
-
-#### `omni_mobile_click`
-- **Descripción**: Toca un elemento por resource-id o texto con fallback automático a coordenadas.
+### 🖥️ Escritorios Virtuales (Regla 18)
+#### `omni_desktop_switch`
+- **Descripción**: Conmuta entre los 2 escritorios virtuales de Windows del usuario de forma segura sin matar ventanas ni asumir cierres falsos por `DWMWA_CLOAKED` `(-32000, -32000)`.
 - **Input Schema**:
   ```json
-  { "resource_id": "com.whatsapp:id/send", "text": "Enviar", "x": 540, "y": 960 }
+  { "desktop_id": 2 }
   ```
-
-#### `omni_mobile_pull_file`
-- **Descripción**: Extrae archivos directo desde `/sdcard/` hacia la PC del host.
-- **Input Schema**:
-  ```json
-  { "device_path": "/sdcard/Download/recibo.pdf", "local_path": "c:\\recibos\\recibo.pdf" }
-  ```
-
-#### `omni_mobile_get_otp`
-- **Descripción**: Lee y extrae el último código SMS / 2FA recibido desde las notificaciones del sistema.
-- **Input**: `{}`
 
 ---
 
-### 🔘 Filosofía Push-Button (Macros Deterministas)
+### 👁️ Visión, Clic y Tipeo Unificado
+#### `omni_see`
+- **Descripción**: Percepción visual unificada en Web (Capa Manus), Desktop (MSS) o Mobile (Scrcpy/XML) en formatos frame, vector SOM-V o SVG wireframe.
+- **Input Schema**:
+  ```json
+  { "surface": "all", "format": "vector" }
+  ```
+
+#### `omni_click`
+- **Descripción**: Clic inteligente unificado con resolución heurística (Badges `[sid]`, selectores CSS, coordenadas normalizadas o IDs de Android).
+- **Input Schema**:
+  ```json
+  { "target": 14, "surface": "web" }
+  ```
+
+#### `omni_type`
+- **Descripción**: Escritura unificada biomecánica con intervalos estocásticos (50-120ms) que eluden detección de bots.
+- **Input Schema**:
+  ```json
+  { "text": "Mensaje seguro", "surface": "web" }
+  ```
 
 #### `omni_button_press`
-- **Descripción**: Ejecuta una macro precompilada con latencia $< 250\text{ ms}$ y **0 tokens de re-exploración**.
+- **Descripción**: Ejecución Push-Button en sub-250ms con 0 tokens de re-exploración de flujos precompilados.
 - **Input Schema**:
   ```json
-  {
-    "button": "system:ping",
-    "params": {}
-  }
+  { "button": "whatsapp_receipt_reconcile", "params": {} }
   ```
 
-#### `omni_button_list`
-- **Descripción**: Despliega el catálogo de botones disponibles en la paleta del `PlaybookEngine`.
-- **Input**: `{}`
+---
+
+## 🏛️ 4. TAXONOMÍA DE LOS 4 SUBJEFES DE DOMINIO (`omni_subchief_invoke`)
+
+### 🌐 1. ChiefWebOfficer (`domain: 'web'`)
+Maneja Chrome visible en puerto dinámico (~9905) y Virtual Chrome aislado en puerto dinámico (~9907):
+- `ensure_overlay`: Asegura la inyección fresca de la Capa Manus V5 con badges [1..N].
+- `purge_layers`: Destruye overlays antiguos y temporizadores.
+- `click_badge`: `{ badge_id: number }` Clic biomecánico sobre un badge numérico.
+- `whatsapp_send`: `{ recipient: string, message: string, voucher_path?: string }` Envío por WhatsApp Web.
+- `gmail_send`: `{ to: string, subject: string, body: string, attachment_path?: string }` Envío por interfaz Gmail Web.
+- `gemini_prompt`: `{ prompt: string }` Inyección y consulta en Google Gemini Web.
+- `virtual_chrome_launch`: `{ port?: 9907, urls?: string[] }` Lanza Chrome headless AI sandbox.
+- `virtual_chrome_eval`: `{ expression: string }` Evalúa JavaScript en background en Virtual Chrome.
+- `virtual_chrome_status`: Consulta el estado y puerto de Virtual Chrome.
+- `virtual_chrome_scrape`: `{ url: string, selector?: string }` Extrae texto y HTML en background sin GUI.
+
+### 🖥️ 2. ChiefDesktopOfficer (`domain: 'desktop'`)
+Maneja el escritorio Windows, puente Win32 en su puerto dinámico (~9903) y terminal elevado (~9904):
+- `switch_desktop`: `{ desktopId: number }` Alterna escritorios virtuales (Regla 18).
+- `partition_windows`: `{ layout: 'split' | 'quad' | 'cascade' }` Organiza ventanas en mosaico.
+- `press_key`: `{ key: string }` Dispara scancodes DirectInput por hardware.
+- `type_text`: `{ text: string }` Escribe texto con PyAutoGUI/Win32.
+- `clean_processes`: Caza procesos huérfanos y limpia memoria.
+- `admin_terminal`: `{ command: string }` Ejecuta comandos administrativos con bypass UIPI en su puerto dinámico (~9904).
+- `uia_inspect`: `{ window_title?: string }` Inspecciona la jerarquía UIAutomation nativa de Windows.
+
+### 📱 3. ChiefMobileOfficer (`domain: 'mobile'`)
+Maneja dispositivos Android físicos o emuladores vía ADB (proxy dinámico ~9906):
+- `mask_shield`: `{ enableMask: boolean, targetDevice?: string }` Activa/desactiva camuflaje bancario.
+- `wake_unlock`: `{ targetDevice?: string }` Enciende pantalla y desbloquea con swipe.
+- `tap`: `{ x: number, y: number }` Toca coordenadas normalizadas en pantalla.
+- `swipe`: `{ startX, startY, endX, endY, durationMs? }` Desliza gestos en pantalla.
+- `pull_voucher`: `{ targetDevice?: string }` Extrae comprobantes bancarios de almacenamiento.
+- `sniff_otp`: `{ timeoutMs?: number }` Captura códigos de seguridad de notificaciones.
+
+### 🏢 4. ChiefEnterpriseOfficer (`domain: 'enterprise'`)
+Maneja Odoo 18 RPC, Outlook Desktop COM, the company ERP y hardware fiscal:
+- `reconcile_odoo`: `{ partner_id: number, voucher_id?: string, invoice_ids?: number[] }` Concilia facturas 1:1 en Odoo 18.
+- `query_invoices`: `{ partner_id?: number, state?: string }` Consulta facturas abiertas en Odoo.
+- `reply_outlook`: `{ conversation_id: string, body: string, reply_all?: boolean }` Responde sobre hilo original sin `.Save()` (Regla 12).
+- `save_asset`: `{ asset_type: string, file_path: string, metadata?: object }` Almacena archivos en Bóveda cifrada.
+- `sync_docs`: `{ doc_id: string, content: string }` Sincroniza bitácora en Master Prompt.
+- `calibrate_star_receipt`: `{ printer_ip_or_name?: string }` Calibra driver Star TSP100III a `72mm x Receipt`.
+- `validate_receipt_spec`: `{ html_content: string }` Audita CSS `@page`, feed de 12mm y RUC `<RUC>`.
 
 ---
 
-### 🗜️ Economía Extrema de Tokens
+## 🔘 5. BOTONERA PUSH-BUTTON PRECOMPILADA (`omni_button_press`)
 
-#### `omni_compress_state`
-- **Descripción**: Toma una lista pesada de elementos DOM y remueve estilos inline, clases redundantes y SVG, retornando una estructura compacta con reducción $> 77\%$.
-- **Input Schema**:
-  ```json
-  {
-    "elements": [ ... ]
-  }
-  ```
+Para ahorrar el 100% de tokens de re-exploración, invoca directamente las macros registradas en `PlaybookEngine`:
 
-### 🎛️ Trinity Mission Control (Pilot Dashboard Web)
-
-#### `omni_pilot_start`
-- **Descripción**: Inicia el servidor Web del Piloto (Mission Control UI) en puerto 9100 (o alternativo dinámico) con streaming en tiempo real de las 3 superficies, click interactivo y botonera táctica.
-- **Input Schema**:
-  ```json
-  { "port": 9100 }
-  ```
-- **Retorno**: `{ "success": true, "url": "http://localhost:9100", "port": 9100 }`
-
-#### `omni_pilot_status`
-- **Descripción**: Retorna si el Dashboard del Piloto está activo, su URL y puerto.
-- **Input**: `{}`
-
-#### `omni_pilot_stop`
-- **Descripción**: Detiene limpiamente el servidor del Piloto y cierra las conexiones Socket.IO.
-- **Input**: `{}`
+1. **`system:ping`**: Comprobación integral de salud en 0 tokens.
+2. **`desktop:info`**: Radiografía completa de monitores y hardware.
+3. **`whatsapp_receipt_reconcile`**: Pipeline B2B: Extrae comprobante de WhatsApp -> Almacena en Bóveda -> Concilia en Odoo 18.
+4. **`gmail_audit_sync`**: Pipeline B2B: Audita correos en Gmail -> Extrae comprobantes adjuntos -> Registra en diario.
+5. **`star_tsp100_print`**: Pipeline Fiscal: Genera ticket térmico Star Micronics -> Valida `72mm x Receipt` y corte autocut.
+6. **`meta_b2b_dispatch`**: Pipeline Marketing: Despacha campañas institucionales en Facebook e Instagram.
+7. **`tiktok_content_publish`**: Pipeline Media: Publicación multicanal de video con verificación de subida.
 
 ---
 
-## 🎯 3. RECETAS DE OPERACIÓN DIRECTA (CHEAT RECIPES)
+## 🛑 6. LAS 5 REGLAS DOGMÁTICAS INVIOLABLES DE ERICK
 
-### Receta 1: Conectarse a Chrome y ver la pantalla con Capa Manus
-```typescript
-// 1. Verificar si Chrome está escuchando en el puerto configurado
-const status = await use_tool("hyperion_status", {});
-const chromePort = status.find(s => s.surface === 'web')?.endpoint.split(':')[1] || 9222;
+Cualquier agente que viole estas reglas corrompe el entorno productivo de accounting:
 
-// 2. Si el usuario indica un puerto diferente:
-await use_tool("omni_set_ports", { chrome_port: 9223 });
-
-// 3. Obtener el estado visual con Badges numéricos
-// (En Fase 3 se inyecta con omni_see('web'))
-```
-
-### Receta 2: Enfocar una Ventana en el Otro Escritorio Virtual
-```typescript
-// 1. Consultar ventanas vía Win32 Bridge
-const res = await axios.get("http://127.0.0.1:9000/windows");
-const target = res.data.find(w => w.title.includes("Odoo"));
-
-// 2. Si está cloaked en el segundo escritorio virtual:
-if (target.is_cloaked) {
-  // Cambiar limpiamente de escritorio sin taskkill
-  await axios.post("http://127.0.0.1:9000/switch_desktop", { desktop: target.desktop_id });
-}
-
-// 3. Activar y dar foco
-await axios.post("http://127.0.0.1:9000/focus", { hwnd: target.hwnd });
-```
-
-### Receta 3: Tocar un Botón en Android por ADB Inalámbrico
-```typescript
-// 1. Verificar target móvil en hyperion_status
-const mobile = status.find(s => s.surface === 'mobile');
-// Target: "192.168.137.175:38219"
-
-// 2. Tocar por resource-id con fallback a OCR de coordenadas relativas
-// (En Fase 6 con omni_click('mobile', 'com.whatsapp:id/send_button'))
-```
+1. **Regla Zero-Taskkill**:
+   - **PROHIBIDO** ejecutar `taskkill /f /im chrome.exe`. the user mantiene abiertas sesiones críticas de trabajo.
+   - Usa siempre perfiles aislados en `.hyperion/profiles/port_XXXX` o Virtual Chrome en su puerto dinámico (~9907).
+2. **Regla 12 de Outlook Desktop COM**:
+   - **SIEMPRE responder sobre el mensaje original** con `.Reply()` o `.ReplyAll()` para mantener el hilo (`ConversationID`).
+   - **PROHIBIDO invocar `.Save()` antes de `.Send()`** (deja el correo atascado permanentemente en Outbox).
+   - Verifica obligatoriamente que `outbox.Items.Count == 0` y que no se duplicó el envío en `Sent Items` en las últimas 24h.
+3. **Regla 14 de Odoo AMS Statements**:
+   - Los Estados de Cuenta mensuales se generan y envían **EXCLUSIVAMENTE desde la plantilla nativa de Odoo 18**, filtrando por el mes en curso y excluyendo estrictamente a los socios `DEPARTED`.
+4. **Regla 17 de Impresora Térmica Star TSP100III**:
+   - Tamaño oficial en Windows y Chrome: **`72mm x Receipt` (rollo continuo)**. PROHIBIDO `72mm x 200mm`.
+   - **1 solo `window.print()` = 1 ticket = 1 autocut**. Feed físico de 12mm (`.cut-feed`). RUC oficial: `<RUC>`.
+5. **Regla 18 de Multi-Escritorio Virtual de Windows**:
+   - the user trabaja con 2 escritorios virtuales. Las ventanas del escritorio secundario están marcadas como `DWMWA_CLOAKED` y retornan coordenadas `(-32000, -32000)`.
+   - **NUNCA** asumir que una ventana está cerrada o perdida: conmuta con `omni_desktop_switch({ desktop_id: 2 })` o usa el puente Win32 en su puerto dinámico (~9903).
 
 ---
 
-| `ADB device offline` | El hotspot de Windows o la IP del celular cambió | Consultar la nueva IP y puerto en la pantalla del teléfono y actualizar con `omni_set_ports({ android_target: "IP:PUERTO" })`. |
+## 🔐 7. BÓVEDA DE CREDENCIALES DINÁMICAS (AES-256-GCM)
+
+- **Cero secretos en Git**: Las contraseñas se almacenan en `configs/credentials.local.json` (ignorado por Git) y se cifran en `.hyperion/vault/credentials.enc`.
+- Consulta en caliente mediante:
+  - `omni_credential_get({ service: "odoo", key: "api_key" })`
+  - `omni_credential_set({ service: "odoo", key: "api_key", value: "token" })`
+- En los logs, las contraseñas se enmascaran automáticamente (`Se****3!`).
 
 ---
 
-## 🛠️ 5. SUITE DE SCRIPTS REUTILIZABLES (`c:\Hyperion V5\scripts\`)
+## 🩺 8. PROTOCOLO DE RESCATE Y AUTO-CURACIÓN
 
-Cualquier IA o usuario puede invocar directamente estos scripts pre-fabricados para tareas recurrentes sin gastar tokens de razonamiento ni re-exploración:
-
-### 🚀 A. Lanzadores (`scripts/launcher/`)
-- **`launch_isolated_chrome.ps1 -Port 9223`**:
-  Lanza una instancia secundaria de Chrome con remote debugging CDP en puerto 9223 y perfil en `.hyperion/profiles/port_9223`. Respeta la **Regla Zero-Taskkill**.
-- **`connect_android.ps1 -Target "IP:PUERTO"`**:
-  Conecta y empareja terminales Android vía ADB inalámbrico o por cable.
-- **`start_hyperion_mcp.ps1 [-Dev]`**:
-  Arranca el servidor MCP de Hyperion V5 sobre transporte Stdio-Pure.
-
-### 🩺 B. Diagnóstico y Auditoría (`scripts/diagnostics/`)
-- **`profile_host.py`**:
-  Ejecuta la radiografía profunda de la PC (SO, monitores, resoluciones, librerías, puertos) y regenera `configs/ENVIRONMENT_HOST_PROFILE.md`.
-- **`audit_ports.ps1`**:
-  Mapea en 1 segundo los puertos 9222..9230, 9000, 5037, 9100 mostrando su estado, PID y proceso propietario.
-- **`run_doctor.ps1`**:
-  Ejecuta la auditoría integral `doctor.js` reportando el estado del stack de Node, Python `.venv`, ADB y superficies.
-
-### 🧹 C. Mantenimiento y Respaldo (`scripts/maintenance/`)
-- **`clean_stale_locks.ps1`**:
-  Elimina de forma segura bloqueos SQLite huérfanos (`SingletonLock`, `LOCK-journal`) en perfiles aislados.
-- **`backup_presets.ps1`**:
-  Genera un archivo ZIP con timestamp de todos los presets de entorno y configuraciones en `.hyperion/backups/`.
-- **`sync_repo.ps1 -Message "..."`**:
-  Sincroniza limpiamente cambios locales con GitHub.
-
----
-
-## 🔐 6. HERRAMIENTAS DE FASE 4 Y GESTIÓN DINÁMICA DE SECRETOS
-
-### Herramientas MCP Nuevas:
-
-#### `desktop_vision_locate_all`
-- **Descripción**: Localiza todas las ocurrencias de una imagen plantilla en pantalla mediante OpenCV y MSS con umbral de confianza y supresión de no máximos.
-- **Input**: `{ "template_path": "assets/templates/boton_ok.png", "confidence": 0.85 }`
-- **Retorno**: `[ { "x": 640, "y": 480, "width": 80, "height": 32, "confidence": 0.94 } ]`
-
-#### `desktop_bridge_call`
-- **Descripción**: Invoca directamente un endpoint REST en el puente Win32 de bajo nivel en puerto 9000 con fallback transparente a PyAutoGUI.
-- **Input**: `{ "action": "focus", "params": { "hwnd": 131248 } }`
-
-#### `b2b_gmail_send`
-- **Descripción**: Envía correos a través de la interfaz web de Gmail utilizando Playwright en primer plano según Regla Dogmática 15 (fallback cuando Outlook Desktop está fuera de servicio), garantizando cero colas en Outbox.
-- **Input**: `{ "to": "cliente@example.com", "subject": "Comprobante", "body": "Estimado socio...", "attachments": ["assets/vouchers/v1.pdf"] }`
-
-#### `omni_credential_get` & `omni_credential_set`
-- **Descripción**: Consulta o actualiza credenciales dinámicas en la bóveda cifrada AES-256 sin escribir secretos en texto plano en archivos de repositorio.
-- **Set Input**: `{ "service": "odoo", "key": "password", "value": "SecretPass123!" }`
-- **Get Input**: `{ "service": "odoo", "key": "password" }` -> Retorna valor enmascarado `Se****3!` para logs o el secreto desencriptado en memoria para las herramientas internas.
-
+Si un sub-agente o herramienta reporta un fallo de conexión o cambio de interfaz:
+1. **Paso 1**: Invoca `hyperion_doctor` para diagnosticar la superficie afectada.
+2. **Paso 2**: El subjefe de dominio activa automáticamente su bucle de auto-curación (`selfHeal`):
+   - Web: Si el Chrome CDP principal no responde, levanta Virtual Chrome en su puerto dinámico (~9907).
+   - Desktop: Si el Desktop Bridge no responde, activa fallback directo a PyAutoGUI local.
+   - Mobile: Si la app bancaria detecta depuración, activa el camuflaje `omni_banking_shield`.
+3. **Paso 3**: Si la UI cambió de forma imprevista, `DeltaRepairEngine` sintetiza la mutación en <500 tokens y actualiza el playbook correspondiente en caliente.
