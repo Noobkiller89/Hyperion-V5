@@ -1,6 +1,6 @@
 ---
 name: hyperion-trinity-control
-description: Operar, supervisar y orquestar las 3 superficies de Hyperion V5 (Chrome CDP, Desktop Win32 Puerto 9000, Android Artemis ADB). Usar cuando se requiera verificar estado de superficies, diagnosticar caídas, reconfigurar puertos o alternar de superficie.
+description: Operar, supervisar y orquestar las 3 superficies de Hyperion V5 (Chrome CDP, Desktop Win32 en puerto dinámico, Android Artemis ADB). Usar cuando se requiera verificar estado de superficies, diagnosticar caídas, reconfigurar puertos o alternar de superficie.
 ---
 
 # Hyperion Trinity Control — Master Runbook
@@ -11,7 +11,7 @@ Este runbook instruye al agente sobre cómo supervisar y controlar la Trinidad d
 
 1. Invocar la herramienta MCP `hyperion_status` para obtener el estado vivo de las 3 superficies:
    - **Web**: Endpoint CDP de Chrome (ej. `127.0.0.1:9222`).
-   - **Desktop**: Puente Win32 de bajo nivel (ej. `127.0.0.1:9000`).
+   - **Desktop**: Puente Win32 de bajo nivel (dinámico, ej. `127.0.0.1:9903`).
    - **Mobile**: Servidor ADB y dispositivo objetivo Android (ej. `127.0.0.1:5037`).
 2. Si alguna superficie muestra estado `offline` o latencia elevada:
    - Invocar `hyperion_doctor` para auditar dependencias, sockets y procesos.
@@ -24,13 +24,13 @@ Si el usuario solicita cambiar puertos o se detecta colisión:
    ```json
    {
      "chrome_port": 9223,
-     "bridge_port": 9001,
+     "bridge_port": 9903,
      "android_target": "192.168.137.175:41443",
-     "ui_port": 9100
+     "ui_port": 9900
    }
    ```
 2. O acceder a la API de Mission Control:
-   `POST http://127.0.0.1:9100/api/ports/update` con el payload de puertos deseado.
+   `POST http://127.0.0.1:9900/api/ports/update` con el payload de puertos deseado.
 
 ## 3. Enrutamiento Inteligente de Acciones (`SurfaceRouter`)
 

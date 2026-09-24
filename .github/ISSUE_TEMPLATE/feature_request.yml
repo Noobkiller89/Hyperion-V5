@@ -1,0 +1,43 @@
+name: 🚀 Feature Request
+description: Propose a new feature, surface adapter, or playbook for Hyperion V5
+labels: ["enhancement", "proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We welcome ideas to expand Hyperion V5's Trinity Engine (Web, Desktop, Mobile, and Swarm).
+  - type: input
+    id: title
+    attributes:
+      label: Feature Summary
+      description: A concise summary of the proposed enhancement.
+      placeholder: e.g., Native Support for macOS Accessibility Bridge
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Target Architecture Pillar
+      options:
+        - Web Engine (Chrome CDP / Manus Overlay V5)
+        - Desktop Engine (Win32 / Multi-Desktop)
+        - Mobile Engine (Android / Artemis / ADB)
+        - Swarm 4x4 & Cognitive Cascade
+        - Token Economizer & Playbook Studio
+        - Developer Tooling & Multi-IDE Presets
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What Problem Does This Solve?
+      description: Explain the use case and why existing tools or playbooks are not sufficient.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / API Design
+      description: Provide conceptual diagrams, pseudo-code, or expected tool schemas.
+    validations:
+      required: true

@@ -25,7 +25,7 @@ Este runbook instruye al agente sobre la administración de secretos dinámicos 
    Abrir el modal de Credenciales desde el menú superior del Mission Control HUD.
 
 ### Consulta Segura
-- `dynamicCredentialManager.get(service, key)`: Retorna el valor en texto plano en memoria para el módulo solicitante (Odoo, Outlook, AERA).
+- `dynamicCredentialManager.get(service, key)`: Retorna el valor en texto plano en memoria para el módulo solicitante (Odoo, Outlook, the company).
 - `dynamicCredentialManager.listMasked()`: Retorna la lista de credenciales registradas con sus valores ofuscados (`maskValue`, ej. `Mi****a!`) para presentación segura en logs o dashboards.
 
 ## 3. Verificación Preventiva de Aislamiento Git

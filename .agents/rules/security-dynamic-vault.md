@@ -6,7 +6,7 @@
 - En caso de duda, correr `git status --porcelain` y auditar que ningún archivo de configuración privada aparezca para commit.
 
 ## 2. Acceso y Uso de DynamicCredentialManager
-- Todos los servicios de autenticación (Odoo, Outlook, Netlife, AERA Backend) deben consumir credenciales a través de `dynamicCredentialManager.get(service, key)` o `dynamicCredentialManager.resolve(...)`.
+- Todos los servicios de autenticación (Odoo, Outlook, a vendor, the company Backend) deben consumir credenciales a través de `dynamicCredentialManager.get(service, key)` o `dynamicCredentialManager.resolve(...)`.
 - Si una credencial no existe en memoria ni en el archivo local cifrado, el sistema debe solicitarla al usuario o permitir su registro vía REST (`/api/credentials/update`) o MCP (`omni_credential_set`).
 
 ## 3. Enmascaramiento Obligatorio en Logs y Telemetría
