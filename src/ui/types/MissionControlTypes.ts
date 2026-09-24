@@ -1,5 +1,10 @@
 export type SurfaceType = 'chrome' | 'desktop' | 'mobile';
 
+// Extra viewports the frame-streaming endpoint serves that are NOT one of the 3 health-tracked
+// Trinity surfaces above (desktop_virtual/chrome_virtual are the AI's own sandboxed instances of
+// the desktop/chrome surfaces, not separate domains with their own health record).
+export type StreamSurface = SurfaceType | 'desktop_virtual' | 'chrome_virtual';
+
 export type SurfaceState = 'online' | 'offline' | 'degraded' | 'connecting';
 
 export interface SurfaceConnectionStatus {
@@ -41,7 +46,7 @@ export interface SystemTelemetry {
 }
 
 export interface SurfaceFrame {
-  surface: SurfaceType;
+  surface: StreamSurface;
   timestamp: number;
   format: 'jpeg' | 'png';
   dataUrl: string; // base64 data:image/...

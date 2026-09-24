@@ -193,6 +193,79 @@
           </article>
         </section>
 
+        <!-- Superficies dedicadas de la IA + terminal admin -->
+        <section class="pilot-viewport-grid" aria-label="Superficies virtuales de la IA y terminal admin" style="margin-top: 12px;">
+          <!-- 4. Escritorio Virtual (segundo escritorio de Windows, dedicado a la IA) -->
+          <article class="pilot-viewport-card" id="card-desktop_virtual">
+            <div class="pilot-viewport-card__header">
+              <div class="pilot-viewport-card__title-box">
+                <span class="pilot-viewport-card__icon">🪟</span>
+                <span class="pilot-viewport-card__title">Escritorio Virtual (IA, :<span data-port="desktop_bridge_virtual">--</span>)</span>
+              </div>
+              <div id="status-pill-desktop_virtual" class="status-pill status-pill--connecting">
+                <span class="status-dot"></span>
+                <span>CONECTANDO</span>
+              </div>
+            </div>
+            <div class="pilot-viewport-card__screen-wrapper" id="wrapper-desktop_virtual">
+              <img id="img-desktop_virtual" class="pilot-viewport-card__image" alt="Virtual Desktop Stream" />
+            </div>
+            <div class="pilot-viewport-card__footer">
+              <span id="meta-desktop_virtual">1920x1080 px • Standby</span>
+              <span style="color: var(--accent-amber);">Escritorio virtual 2 de Windows (Regla 18)</span>
+            </div>
+          </article>
+
+          <!-- 5. Chrome Virtual (headless, dedicado a la IA) -->
+          <article class="pilot-viewport-card" id="card-chrome_virtual">
+            <div class="pilot-viewport-card__header">
+              <div class="pilot-viewport-card__title-box">
+                <span class="pilot-viewport-card__icon">👻</span>
+                <span class="pilot-viewport-card__title">Chrome Virtual (IA, :<span data-port="virtual_chrome">--</span>)</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <button id="btn-virtual-chrome-card" class="btn btn--secondary btn--xs" style="padding: 1px 6px; font-size: 10px;">Iniciar</button>
+                <div id="status-pill-chrome_virtual" class="status-pill status-pill--connecting">
+                  <span class="status-dot"></span>
+                  <span>OFFLINE</span>
+                </div>
+              </div>
+            </div>
+            <div class="pilot-viewport-card__screen-wrapper" id="wrapper-chrome_virtual">
+              <img id="img-chrome_virtual" class="pilot-viewport-card__image" alt="Virtual Chrome Stream" />
+            </div>
+            <div class="pilot-viewport-card__footer">
+              <span id="meta-chrome_virtual">1280x720 px • Standby</span>
+              <span style="color: var(--accent-cyan);">Headless, sandbox aparte de la Capa Manus</span>
+            </div>
+          </article>
+
+          <!-- 6. Terminal Admin (PowerShell/cmd elevado) -->
+          <article class="pilot-viewport-card" id="card-terminal_admin">
+            <div class="pilot-viewport-card__header">
+              <div class="pilot-viewport-card__title-box">
+                <span class="pilot-viewport-card__icon">💻</span>
+                <span class="pilot-viewport-card__title">Terminal Admin (:<span data-port="terminal_admin">--</span>)</span>
+              </div>
+              <div id="status-pill-terminal_admin" class="status-pill status-pill--connecting">
+                <span class="status-dot"></span>
+                <span>SIN ELEVAR</span>
+              </div>
+            </div>
+            <pre id="admin-terminal-output" style="flex: 1; margin: 0; padding: 8px; overflow-y: auto; font-size: 11px; line-height: 1.4; background: rgba(0,0,0,0.3); color: #d1d5db; white-space: pre-wrap; word-break: break-word;">Sin comandos todavia. Se ejecutan con el worker elevado (AdminTerminalWorker), no con tu sesion normal.</pre>
+            <div class="pilot-viewport-card__footer" style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; align-items: center; gap: 6px; width: 100%;">
+                <select id="admin-terminal-shell" class="form-input" style="font-size: 11px; padding: 2px 6px; width: 90px;">
+                  <option value="powershell">powershell</option>
+                  <option value="cmd">cmd</option>
+                </select>
+                <input id="admin-terminal-input" class="form-input" placeholder="whoami /groups" style="flex: 1; font-size: 11px; padding: 2px 6px;">
+                <button id="btn-admin-terminal-run" class="btn btn--primary btn--xs">Ejecutar</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
         <!-- Tokens por agente + consola por agente -->
         <section class="cc-bottom">
           <div class="pilot-panel cc-panel">

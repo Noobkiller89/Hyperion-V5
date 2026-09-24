@@ -10,6 +10,7 @@ import { setupVaultAndJournal } from './vault-journal.js';
 import { setupCredentialsModal } from './credentials-modal.js';
 import { setupTokenMeterModal } from './token-meter-modal.js';
 import { setupServerControl } from './server_control.js';
+import { setupVirtualSurfaces } from './virtual-surfaces.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Initialize State Subscriptions
@@ -33,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupVirtualDesktopSwitcher();
   setupBankingShieldToggle();
   setupAdbPairing();
+  setupVirtualSurfaces();
   setupVirtualChromeToggle();
   setupToolsControl();
   setupServerControl();

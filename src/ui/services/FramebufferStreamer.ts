@@ -1,12 +1,13 @@
-import { SurfaceFrame, SurfaceType } from '../types/MissionControlTypes.js';
+import { SurfaceFrame, StreamSurface } from '../types/MissionControlTypes.js';
 import { chromeConnection } from '../../browser/ChromeConnection.js';
 import { win32Superpowers } from '../../desktop/Win32Superpowers.js';
 import { artemisSuperpowers } from '../../mobile/ArtemisSuperpowers.js';
+import { dynamicPortManager } from '../../core/DynamicPortManager.js';
 import { logger } from '../../core/Logger.js';
 
 export class FramebufferStreamer {
   private static instance: FramebufferStreamer;
-  private frameCache: Map<SurfaceType, { frame: SurfaceFrame; cachedAt: number }> = new Map();
+  private frameCache: Map<StreamSurface, { frame: SurfaceFrame; cachedAt: number }> = new Map();
   private cacheTtlMs = 400; // 400ms frame cache for smooth streaming without overloading
 
   public static getInstance(): FramebufferStreamer {
@@ -16,7 +17,7 @@ export class FramebufferStreamer {
     return FramebufferStreamer.instance;
   }
 
-  public async captureFrame(surface: SurfaceType, forceFresh = false): Promise<SurfaceFrame> {
+  public async captureFrame(surface: StreamSurface, forceFresh = false): Promise<SurfaceFrame> {
     const cached = this.frameCache.get(surface);
     const now = Date.now();
     if (!forceFresh && cached && now - cached.cachedAt < this.cacheTtlMs) {
@@ -34,6 +35,12 @@ export class FramebufferStreamer {
         break;
       case 'mobile':
         frame = await this.captureMobileFrame();
+        break;
+      case 'desktop_virtual':
+        frame = await this.captureDesktopVirtualFrame();
+        break;
+      case 'chrome_virtual':
+        frame = await this.captureChromeVirtualFrame();
         break;
     }
 
@@ -142,7 +149,66 @@ export class FramebufferStreamer {
     return this.generatePlaceholderFrame('mobile', 'ARTEMIS ANDROID STANDBY', '#10b981');
   }
 
-  public generatePlaceholderFrame(surface: SurfaceType, label: string, accentColor: string): SurfaceFrame {
+  /** Same Win32 bridge as captureDesktopFrame, but the AI's own secondary virtual desktop instance. */
+  private async captureDesktopVirtualFrame(): Promise<SurfaceFrame> {
+    const timestamp = Date.now();
+    try {
+      const port = dynamicPortManager.getAllocatedPort('desktop_bridge_virtual');
+      const b64 = await win32Superpowers.screenshot(port);
+      if (b64 && b64.length > 50) {
+        return {
+          surface: 'desktop_virtual',
+          timestamp,
+          format: 'png',
+          dataUrl: `data:image/png;base64,${b64}`,
+          width: 1920,
+          height: 1080,
+        };
+      }
+    } catch (err: any) {
+      logger.debug('STREAMER', `Virtual desktop frame capture notice: ${err.message}`);
+    }
+
+    return this.generatePlaceholderFrame('desktop_virtual', 'VIRTUAL DESKTOP (AI D2) STANDBY', '#f59e0b');
+  }
+
+  /**
+   * Same CDP protocol as captureChromeFrame, but the headless virtual_chrome port explicitly —
+   * ChromeConnection keys its sockets by port, so this never touches whichever port the visible
+   * Chrome viewport (or an agent profile) is currently connected to.
+   */
+  private async captureChromeVirtualFrame(): Promise<SurfaceFrame> {
+    const timestamp = Date.now();
+    try {
+      const port = dynamicPortManager.getAllocatedPort('virtual_chrome');
+      if (!chromeConnection.isSocketConnected(port)) {
+        await Promise.race([
+          chromeConnection.getOrConnectWs(port),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Virtual Chrome connect timeout')), 1500)),
+        ]).catch(() => {});
+      }
+
+      if (chromeConnection.isSocketConnected(port)) {
+        const res = await chromeConnection.send('Page.captureScreenshot', { format: 'jpeg', quality: 65 }, port);
+        if (res && res.data) {
+          return {
+            surface: 'chrome_virtual',
+            timestamp,
+            format: 'jpeg',
+            dataUrl: `data:image/jpeg;base64,${res.data}`,
+            width: 1280,
+            height: 720,
+          };
+        }
+      }
+    } catch (err: any) {
+      logger.debug('STREAMER', `Virtual Chrome frame capture notice: ${err.message}`);
+    }
+
+    return this.generatePlaceholderFrame('chrome_virtual', 'VIRTUAL CHROME (HEADLESS) STANDBY', '#22d3ee');
+  }
+
+  public generatePlaceholderFrame(surface: StreamSurface, label: string, accentColor: string): SurfaceFrame {
     const width = surface === 'mobile' ? 360 : 640;
     const height = surface === 'mobile' ? 720 : 360;
 
