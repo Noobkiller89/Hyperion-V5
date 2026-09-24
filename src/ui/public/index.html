@@ -107,16 +107,10 @@
               <img id="img-chrome" class="pilot-viewport-card__image" alt="Chrome Viewport Stream" />
               <div id="overlay-chrome" class="pilot-viewport-card__overlay"></div>
             </div>
-            <div class="pilot-viewport-card__footer" style="display: flex; flex-direction: column; gap: 6px;">
+            <div class="pilot-viewport-card__footer" id="chrome-footer" style="display: flex; flex-direction: column; gap: 6px;">
               <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <span id="meta-chrome">1280x720 px • Standby</span>
                 <span style="color: var(--accent-cyan);">Click en Badges [1..N] Activo</span>
-              </div>
-              <div style="display: flex; align-items: center; gap: 6px; width: 100%;">
-                <select id="select-chrome-profile" class="form-input" style="font-size: 11px; padding: 2px 6px; flex: 1;" title="Navegador y perfil reales (Chrome, Chromium, Brave, Edge) que Hyperion controlara por CDP">
-                  <option value="">Cargando perfiles...</option>
-                </select>
-                <button id="btn-apply-chrome-profile" class="btn btn--secondary btn--xs" title="Abre tu navegador real con este perfil y control CDP: mismo perfil, misma ventana, sin clonar. Si ya esta abierto, pide confirmacion para reabrirlo (se restauran tus pestanas).">Tomar control</button>
               </div>
               <div style="display: flex; align-items: center; gap: 6px; width: 100%;">
                 <select id="select-chrome-tabs" class="form-input" style="font-size: 11px; padding: 2px 6px; flex: 1;" title="Pestañas activas de Google Chrome">

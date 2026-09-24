@@ -44,7 +44,6 @@ export const TIER1_TOOL_NAMES: string[] = [
   'omni_web',
   'omni_flow',
   'omni_agent_profile',
-  'omni_chrome_profile',
   'omni_orchestrate_goal',
   'omni_subchief_invoke',
   'omni_clean_layers',

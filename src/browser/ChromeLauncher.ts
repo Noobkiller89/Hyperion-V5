@@ -6,8 +6,6 @@ import { logger } from '../core/Logger.js';
 import { dynamicPortManager } from '../core/DynamicPortManager.js';
 import { config } from '../core/Config.js';
 import { profileCloner } from './ProfileCloner.js';
-import { chromeProfileManager } from './ChromeProfileManager.js';
-import { realChromeManager } from './RealChromeManager.js';
 import type { BrowserId } from './BrowserCatalog.js';
 
 export interface LaunchOptions {
@@ -25,14 +23,11 @@ export class ChromeLauncher {
    * Chrome shows the "Who's using Chrome?" picker (and a blank/failed first
    * navigation) when launched against a multi-profile user-data-dir without an
    * explicit --profile-directory. Hyperion must always pick one itself:
-   * explicit option > HYPERION_CHROME_PROFILE env > the profile Chrome last
-   * used in this user-data-dir (Local State) > first existing profile folder > "Default".
+   * explicit option > the profile Chrome last used in this user-data-dir (Local State) >
+   * first existing profile folder > "Default".
    */
   public resolveProfileDirectory(userDataDir: string, requested?: string): string {
     if (requested) return requested;
-    // Chosen in the dashboard / bat menu [P] / omni_chrome_profile (only when it is a Chrome profile).
-    const sel = chromeProfileManager.getSelected();
-    if (sel && sel.browser === 'chrome') return sel.folder;
     try {
       const state = JSON.parse(fs.readFileSync(path.join(userDataDir, 'Local State'), 'utf8'));
       const lastUsed: string | undefined = state?.profile?.last_used;
@@ -200,17 +195,6 @@ export class ChromeLauncher {
     }
 
     throw new Error(`Timed out waiting for Chrome CDP on port ${port} after ${timeoutMs}ms`);
-  }
-
-  /**
-   * Saves the chosen browser+profile and takes CDP control of that REAL
-   * browser with it (same profile, same window as a normal launch — no
-   * clone). See RealChromeManager for how a running browser is handled.
-   */
-  public async switchProfile(browser: BrowserId, folder: string, confirm = false, port?: number) {
-    const info = chromeProfileManager.setSelected(browser, folder);
-    const cdpPort = port || dynamicPortManager.getAllocatedPort('chrome_cdp') || config.ports.chrome_cdp_primary || 9905;
-    return realChromeManager.takeControl(browser, info.folder, cdpPort, confirm);
   }
 }
 

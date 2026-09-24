@@ -38,12 +38,6 @@ if %errorlevel% neq 0 (
 cd /d "%~dp0"
 echo %date% %time% - DESPUES DE CD, CD=%CD% >> "%~dp0logs\bat_heartbeat.log"
 
-:: 1b. Perfil de Chrome elegido para Hyperion (se guarda en .hyperion\chrome_profile.txt)
-set "HYP_PROFILE_LABEL=(ultimo usado de Chrome)"
-if exist ".hyperion\chrome_profile.txt" (
-    set /p HYPERION_CHROME_PROFILE=<".hyperion\chrome_profile.txt"
-    set "HYP_PROFILE_LABEL=!HYPERION_CHROME_PROFILE!"
-)
 
 :: 2. Optimizacion de Rendimiento Windows Defender (Bypass de Latencia de I/O)
 powershell -NoProfile -Command "Add-MpPreference -ExclusionPath '%CD%' -ErrorAction SilentlyContinue" >nul 2>&1
@@ -102,12 +96,12 @@ echo  [6] Configurar Puertos en MODO MANUAL (Chrome, UI, Bridge, ADB)
 echo  [7] Ejecutar Auto-Instalador Preflight (Node, Python, ADB, Playwright)
 echo  [8] Regenerar Acceso Directo de Administrador en el Escritorio
 echo  [9] Abrir Mission Control Web UI en el Navegador (Puerto Real Asignado)
-echo  [P] Elegir PERFIL de Chrome para Hyperion (CDP)   Actual: !HYP_PROFILE_LABEL!
 echo  [0] Salir
 echo ===============================================================================
+echo [INFO] Los perfiles de Chrome de Hyperion se crean y lanzan solo desde la Web UI ("+ Crear perfil Hyperion").
 echo [TEMPORIZADOR] Si no se selecciona ninguna opcion, se iniciara [1] MODO CASCADA DINAMICO en 15 segundos.
 
-choice /c 1234567890P /n /t 15 /d 1 /m "Seleccione una opcion [1-9, 0, P]: "
+choice /c 1234567890 /n /t 15 /d 1 /m "Seleccione una opcion [1-9, 0]: "
 set CHOICE_RES=%errorlevel%
 
 if "%CHOICE_RES%"=="1" goto START_CASCADE
@@ -120,17 +114,11 @@ if "%CHOICE_RES%"=="7" goto RUN_SETUP
 if "%CHOICE_RES%"=="8" goto REGEN_SHORTCUT
 if "%CHOICE_RES%"=="9" goto OPEN_UI
 if "%CHOICE_RES%"=="10" goto EXIT_PROMPT
-if "%CHOICE_RES%"=="11" goto SELECT_PROFILE
 
 goto MAIN_MENU
 
 :START_CASCADE
 cls
-if not exist ".hyperion\chrome_profile.txt" (
-    echo [PERFIL] Aun no elegiste el perfil de Chrome que Hyperion usara con CDP.
-    powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\maintenance\select_chrome_profile.ps1"
-    if exist ".hyperion\chrome_profile.txt" set /p HYPERION_CHROME_PROFILE=<".hyperion\chrome_profile.txt"
-)
 if not exist "logs" mkdir "logs"
 echo ===============================================================================
 echo [INICIANDO] Hyperion V5 en MODO CASCADA DINAMICO (Puertos 9900..9908, auto-detecta libres)...
@@ -148,11 +136,6 @@ goto MAIN_MENU
 
 :START_MANUAL
 cls
-if not exist ".hyperion\chrome_profile.txt" (
-    echo [PERFIL] Aun no elegiste el perfil de Chrome que Hyperion usara con CDP.
-    powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\maintenance\select_chrome_profile.ps1"
-    if exist ".hyperion\chrome_profile.txt" set /p HYPERION_CHROME_PROFILE=<".hyperion\chrome_profile.txt"
-)
 if not exist "logs" mkdir "logs"
 echo ===============================================================================
 echo [INICIANDO] Hyperion V5 en MODO MANUAL (Puertos Personalizados)...
@@ -165,17 +148,6 @@ if exist "dist\index.js" (
 )
 echo.
 echo [INFO] El servicio se detuvo. Revisa logs\hyperion_last_run.log si algo fallo.
-pause
-goto MAIN_MENU
-
-:SELECT_PROFILE
-cls
-powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\maintenance\select_chrome_profile.ps1"
-if exist ".hyperion\chrome_profile.txt" (
-    set /p HYPERION_CHROME_PROFILE=<".hyperion\chrome_profile.txt"
-    set "HYP_PROFILE_LABEL=!HYPERION_CHROME_PROFILE!"
-)
-echo.
 pause
 goto MAIN_MENU
 

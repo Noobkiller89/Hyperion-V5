@@ -1,9 +1,8 @@
 // Hyperion agent profiles: dedicated persistent browser profiles for AI agents
 // (e.g. "Hyperion Work Agent"). Own window + CDP port; never touches the real profile.
 (function () {
-  const anchor = document.getElementById('select-chrome-profile');
+  const anchor = document.getElementById('chrome-footer');
   if (!anchor) return;
-  const row = anchor.parentElement;
 
   const bar = document.createElement('div');
   bar.style.cssText = 'display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;';
@@ -13,7 +12,7 @@
     '<button id="btn-agent-close" class="btn btn--secondary btn--xs">Cerrar</button>' +
     '<button id="btn-agent-delete" class="btn btn--secondary btn--xs" title="Borra solo este perfil de Hyperion">Borrar</button>' +
     '<button id="btn-agent-new" class="btn btn--primary btn--xs">+ Crear perfil Hyperion</button>';
-  row.insertAdjacentElement('afterend', bar);
+  (anchor.firstElementChild || anchor).insertAdjacentElement('afterend', bar);
 
   const status = document.createElement('div');
   status.id = 'agent-profile-status';

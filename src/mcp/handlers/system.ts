@@ -44,8 +44,7 @@ export const mcpHandlers: Record<string, Handler> = {
                   adb_daemon: config.android.adb_port,
                 },
                 controlled_browser_profile:
-                  (await import('../../browser/ChromeProfileManager.js')).chromeProfileManager.getSelected() ??
-                  '(none: Hyperion never launches or changes your real browser; use omni_agent_profile for its own profiles)',
+                  '(Hyperion never attaches to or changes your real browser; use omni_agent_profile for its own dedicated profiles)',
                 buttons_count: playbookEngine.listButtons().length,
                 timestamp: new Date().toISOString(),
               },
