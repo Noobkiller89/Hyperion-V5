@@ -8,14 +8,14 @@
  * ============================================================================
  */
 
-import { execSync, exec, execFile, spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
 import path from 'node:path';
 import fs from 'node:fs';
 import { logger } from '../core/Logger.js';
-import { config } from '../core/Config.js';
+import { adbDeviceArgs, runAdb } from './adbExec.js';
 
 export interface AdbDeviceEntry {
   serial: string;
@@ -41,21 +41,13 @@ export class AdbClient {
     return AdbClient.instance;
   }
 
-  private getDeviceFlag(targetDevice?: string): string {
-    // Precedence must match DeviceManager.getActiveDevice() (preferred wins
-    // over wireless fallback) — they used to disagree, so a real command
-    // here could silently target a different physical device than whatever
-    // health checks reported as "active".
-    const target = targetDevice || config.android.preferred_device_serial || config.android.wireless_fallback;
-    return target ? `-s ${target}` : '';
-  }
 
   /**
    * Enumerate all connected devices (USB, Wireless, Emulators).
    */
   public async listDevices(): Promise<AdbDeviceEntry[]> {
     try {
-      const output = execSync('adb devices -l', { encoding: 'utf8', timeout: 3000 });
+      const output = runAdb(['devices', '-l'], { timeout: 3000 });
       const lines = output.split('\n');
       const devices: AdbDeviceEntry[] = [];
 
@@ -141,7 +133,7 @@ export class AdbClient {
    */
   public async disconnect(serial: string): Promise<boolean> {
     try {
-      execSync(`adb disconnect ${serial}`, { encoding: 'utf8', timeout: 3000 });
+      runAdb(['disconnect', serial], { timeout: 3000 });
       return true;
     } catch {
       return false;
@@ -152,12 +144,9 @@ export class AdbClient {
    * Execute a shell command on the target device.
    */
   public async executeShell(command: string, targetDevice?: string, timeoutMs = 8000): Promise<string> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      const output = execSync(`adb ${dev} shell "${command.replace(/"/g, '\\"')}"`, {
-        encoding: 'utf8',
-        timeout: timeoutMs,
-      });
+      // One argument: the phone's shell parses it (pipes, redirects), the PC's shell never sees it.
+      const output = runAdb([...adbDeviceArgs(targetDevice), 'shell', command], { timeout: timeoutMs });
       return output;
     } catch (err: any) {
       logger.warn('MOBILE:ADB', `Shell command failed: ${command} -> ${err.message}`);
@@ -169,13 +158,12 @@ export class AdbClient {
    * Pull a remote file from Android device to local filesystem.
    */
   public async pullFile(remotePath: string, localPath: string, targetDevice?: string): Promise<boolean> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
       const localDir = path.dirname(localPath);
       if (!fs.existsSync(localDir)) {
         fs.mkdirSync(localDir, { recursive: true });
       }
-      execSync(`adb ${dev} pull "${remotePath}" "${localPath}"`, { timeout: 15000, stdio: 'ignore' });
+      runAdb([...adbDeviceArgs(targetDevice), 'pull', remotePath, localPath], { timeout: 15000, stdio: 'ignore' });
       return fs.existsSync(localPath);
     } catch (err: any) {
       logger.warn('MOBILE:ADB', `pullFile failed from ${remotePath}: ${err.message}`);
@@ -187,9 +175,8 @@ export class AdbClient {
    * Push a local file to Android device.
    */
   public async pushFile(localPath: string, remotePath: string, targetDevice?: string): Promise<boolean> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      execSync(`adb ${dev} push "${localPath}" "${remotePath}"`, { timeout: 15000, stdio: 'ignore' });
+      runAdb([...adbDeviceArgs(targetDevice), 'push', localPath, remotePath], { timeout: 15000, stdio: 'ignore' });
       return true;
     } catch (err: any) {
       logger.warn('MOBILE:ADB', `pushFile failed to ${remotePath}: ${err.message}`);
@@ -204,9 +191,8 @@ export class AdbClient {
     // With no device attached every attempt fails after spawning adb; remember that for a few seconds so
     // streaming loops do not spawn a process (and spam the log) every frame.
     if (Date.now() < this.noDeviceUntil) return null;
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      const args = [...(dev ? dev.split(' ') : []), 'exec-out', 'screencap', '-p'];
+      const args = [...adbDeviceArgs(targetDevice), 'exec-out', 'screencap', '-p'];
       const { stdout } = await execFileAsync('adb', args, { timeout: 4000, maxBuffer: 15 * 1024 * 1024, encoding: 'buffer', windowsHide: true });
       return stdout as unknown as Buffer;
     } catch (err: any) {

@@ -9,9 +9,8 @@
  * ============================================================================
  */
 
-import { execSync } from 'node:child_process';
+import { adbDeviceArgs, runAdb } from './adbExec.js';
 import { logger } from '../core/Logger.js';
-import { config } from '../core/Config.js';
 import { VectorElement, RoIBoundingBox, NormalizedBoundingBox } from '../vision/types/VectorVisionTypes.js';
 
 export interface UiNode {
@@ -47,22 +46,13 @@ export class UiAutomatorBridge {
     return UiAutomatorBridge.instance;
   }
 
-  private getDeviceFlag(targetDevice?: string): string {
-    // Precedence must match DeviceManager.getActiveDevice() (preferred wins).
-    const target = targetDevice || config.android.preferred_device_serial || config.android.wireless_fallback;
-    return target ? `-s ${target}` : '';
-  }
 
   /**
    * Fast dump and parse of UIAutomator2 XML hierarchy.
    */
   public async dumpHierarchy(targetDevice?: string): Promise<UiNode[]> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      const xmlOutput = execSync(`adb ${dev} exec-out uiautomator dump /dev/tty`, {
-        encoding: 'utf8',
-        timeout: 4000,
-      });
+      const xmlOutput = runAdb([...adbDeviceArgs(targetDevice), 'exec-out', 'uiautomator', 'dump', '/dev/tty'], { timeout: 4000 });
 
       return this.parseXmlNodes(xmlOutput);
     } catch (err: any) {

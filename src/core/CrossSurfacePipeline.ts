@@ -102,8 +102,8 @@ export class CrossSurfacePipeline {
 
     // PC to mobile
     try {
-      const { execSync } = await import('node:child_process');
-      execSync(`adb push "${sourcePath}" "${destPath}"`, { timeout: 15000 });
+      const { runAdb } = await import('../mobile/adbExec.js');
+      runAdb(['push', sourcePath, destPath], { timeout: 15000 });
       return {
         success: true,
         direction,
