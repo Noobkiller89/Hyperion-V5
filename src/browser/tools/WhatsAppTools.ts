@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../../core/StatePaths.js';
 import { logger } from '../../core/Logger.js';
 import { cdpNativeTools } from '../CdpNativeTools.js';
 import { fileInterceptor } from '../FileInterceptor.js';
@@ -30,7 +31,7 @@ export class WhatsAppTools {
   private sentJournalPath: string;
 
   private constructor() {
-    this.sentJournalPath = path.resolve(process.cwd(), '.hyperion', 'workflows', 'whatsapp_sent_audit.jsonl');
+    this.sentJournalPath = statePath('workflows', 'whatsapp_sent_audit.jsonl');
   }
 
   public static getInstance(): WhatsAppTools {

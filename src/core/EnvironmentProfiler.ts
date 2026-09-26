@@ -1,6 +1,7 @@
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from './StatePaths.js';
 import net from 'node:net';
 import { execSync } from 'node:child_process';
 import { logger } from './Logger.js';
@@ -274,7 +275,7 @@ export class EnvironmentProfiler {
     const mdContent = this.toMarkdown(profile);
     fs.writeFileSync(mdPath, mdContent, 'utf8');
 
-    const presetsDir = path.resolve(process.cwd(), '.hyperion', 'learned_skills', 'environments');
+    const presetsDir = statePath('learned_skills', 'environments');
     if (!fs.existsSync(presetsDir)) {
       fs.mkdirSync(presetsDir, { recursive: true });
     }

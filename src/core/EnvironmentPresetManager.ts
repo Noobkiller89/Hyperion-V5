@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from './StatePaths.js';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { HostProfile, environmentProfiler } from './EnvironmentProfiler.js';
@@ -13,7 +14,7 @@ export class EnvironmentPresetManager {
   private readonly CACHE_TTL_MS = 5000;
 
   private constructor() {
-    this.presetsDir = path.resolve(process.cwd(), '.hyperion', 'learned_skills', 'environments');
+    this.presetsDir = statePath('learned_skills', 'environments');
     if (!fs.existsSync(this.presetsDir)) {
       fs.mkdirSync(this.presetsDir, { recursive: true });
     }

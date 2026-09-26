@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from './StatePaths.js';
 import os from 'node:os';
 import { logger } from './Logger.js';
 
@@ -30,7 +31,7 @@ export class DynamicCredentialManager {
   private encryptionKey: Buffer;
 
   private constructor() {
-    this.vaultDir = path.resolve(process.cwd(), '.hyperion', 'vault');
+    this.vaultDir = statePath('vault');
     this.vaultFile = path.join(this.vaultDir, 'credentials.enc');
 
     if (!fs.existsSync(this.vaultDir)) {

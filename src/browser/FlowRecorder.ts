@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromeConnection } from './ChromeConnection.js';
-import { learnedDir } from '../core/StatePaths.js';
+import { learnedDir, statePath } from '../core/StatePaths.js';
 
 /**
  * Records a browsing flow as it happens: for every step it keeps a real
@@ -83,7 +83,7 @@ export class FlowRecorder {
   }
 
   private get root(): string {
-    return path.resolve(process.cwd(), '.hyperion', 'flows');
+    return statePath('flows');
   }
   private get activeFile(): string {
     return path.join(this.root, 'active.json');

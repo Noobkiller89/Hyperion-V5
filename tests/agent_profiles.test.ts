@@ -6,13 +6,19 @@ import { agentProfileManager, AgentProfileManager } from '../src/browser/AgentPr
 
 let tmp: string;
 let cwd: string;
+let stateDir: string | undefined;
 beforeEach(() => {
   cwd = process.cwd();
+  stateDir = process.env.HYPERION_STATE_DIR;
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hyp-ap-'));
   process.chdir(tmp);
+  // Profiles live under the state root; point it at this test's own folder.
+  process.env.HYPERION_STATE_DIR = path.join(tmp, '.hyperion');
 });
 afterEach(() => {
   process.chdir(cwd);
+  if (stateDir === undefined) delete process.env.HYPERION_STATE_DIR;
+  else process.env.HYPERION_STATE_DIR = stateDir;
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../core/StatePaths.js';
 import http from 'node:http';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -80,7 +81,7 @@ export class AgentProfileManager {
   }
 
   private get root(): string {
-    return path.resolve(process.cwd(), '.hyperion', 'agent_profiles');
+    return statePath('agent_profiles');
   }
   private get registryFile(): string {
     return path.join(this.root, 'registry.json');

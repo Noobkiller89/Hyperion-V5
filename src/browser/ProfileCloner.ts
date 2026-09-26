@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../core/StatePaths.js';
 import { logger } from '../core/Logger.js';
 
 export interface CloneOptions {
@@ -54,7 +55,7 @@ export class ProfileCloner {
   }
 
   public getTargetProfilePath(targetPort: number, baseDir?: string): string {
-    const base = baseDir || path.resolve(process.cwd(), '.hyperion', 'profiles');
+    const base = baseDir || statePath('profiles');
     return path.join(base, `port_${targetPort}`);
   }
 

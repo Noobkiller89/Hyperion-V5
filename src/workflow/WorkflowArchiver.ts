@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../core/StatePaths.js';
 import { logger } from '../core/Logger.js';
 
 export interface WorkflowEvent {
@@ -21,7 +22,7 @@ export class WorkflowArchiver {
   private recentEvents: WorkflowEvent[] = [];
 
   private constructor() {
-    this.workflowDir = path.resolve(process.cwd(), '.hyperion', 'workflows');
+    this.workflowDir = statePath('workflows');
     if (!fs.existsSync(this.workflowDir)) {
       fs.mkdirSync(this.workflowDir, { recursive: true });
     }
