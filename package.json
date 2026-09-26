@@ -70,7 +70,7 @@
     "playwright": "^1.50.1",
     "pngjs": "^7.0.0",
     "puppeteer-core": "^24.2.1",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.4",
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
     "ws": "^8.18.0",
