@@ -1,9 +1,8 @@
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { statePath } from './StatePaths.js';
-import os from 'node:os';
 import { logger } from './Logger.js';
+import { VaultStore } from './VaultStore.js';
 
 export interface CredentialEntry {
   service: string;
@@ -25,22 +24,13 @@ export interface MaskedCredentialEntry {
 
 export class DynamicCredentialManager {
   private static instance: DynamicCredentialManager;
-  private vaultDir: string;
-  private vaultFile: string;
+  private vault: VaultStore;
   private inMemoryCreds: Map<string, CredentialEntry> = new Map();
-  private encryptionKey: Buffer;
 
   private constructor() {
-    this.vaultDir = statePath('vault');
-    this.vaultFile = path.join(this.vaultDir, 'credentials.enc');
-
-    if (!fs.existsSync(this.vaultDir)) {
-      fs.mkdirSync(this.vaultDir, { recursive: true });
-    }
-
-    // Machine-unique key derivation (deterministic per host machine)
-    const machineSeed = `${os.hostname()}-${os.platform()}-${os.arch()}-${process.env.USERNAME || process.env.USER || 'hyperion_host'}`;
-    this.encryptionKey = crypto.createHash('sha256').update(machineSeed).digest();
+    // Key handling (random key outside the project, legacy upgrade, never overwriting an unreadable
+    // vault) lives in VaultStore.
+    this.vault = new VaultStore(path.join(statePath('vault'), 'credentials.enc'));
 
     this.loadFromVault();
     this.loadFromEnvironment();
@@ -179,22 +169,7 @@ export class DynamicCredentialManager {
    */
   private saveToVault(): void {
     try {
-      const serialized = JSON.stringify(Array.from(this.inMemoryCreds.entries()));
-      const iv = crypto.randomBytes(12);
-      const cipher = crypto.createCipheriv('aes-256-gcm', this.encryptionKey, iv);
-      
-      let encrypted = cipher.update(serialized, 'utf8', 'hex');
-      encrypted += cipher.final('hex');
-      const authTag = cipher.getAuthTag().toString('hex');
-
-      const payload = JSON.stringify({
-        iv: iv.toString('hex'),
-        authTag,
-        data: encrypted,
-        updatedAt: Date.now(),
-      });
-
-      fs.writeFileSync(this.vaultFile, payload, 'utf8');
+      this.vault.save(Array.from(this.inMemoryCreds.entries()));
       logger.debug('CREDENTIALS', 'Encrypted vault saved successfully');
     } catch (err: any) {
       logger.error('CREDENTIALS', `Failed to encrypt credentials vault: ${err.message}`);
@@ -205,30 +180,11 @@ export class DynamicCredentialManager {
    * Load and decrypt credentials from vault.
    */
   private loadFromVault(): void {
-    if (!fs.existsSync(this.vaultFile)) return;
-
-    try {
-      const raw = fs.readFileSync(this.vaultFile, 'utf8');
-      const payload = JSON.parse(raw);
-
-      const decipher = crypto.createDecipheriv(
-        'aes-256-gcm',
-        this.encryptionKey,
-        Buffer.from(payload.iv, 'hex')
-      );
-      decipher.setAuthTag(Buffer.from(payload.authTag, 'hex'));
-
-      let decrypted = decipher.update(payload.data, 'hex', 'utf8');
-      decrypted += decipher.final('utf8');
-
-      const entries: Array<[string, CredentialEntry]> = JSON.parse(decrypted);
-      for (const [k, v] of entries) {
-        this.inMemoryCreds.set(k, v);
-      }
-      logger.info('CREDENTIALS', `Loaded ${entries.length} credentials from encrypted vault`);
-    } catch (err: any) {
-      logger.warn('CREDENTIALS', `Could not decrypt credentials vault (will reinitialize): ${err.message}`);
+    const entries = this.vault.load<[string, CredentialEntry]>();
+    for (const [k, v] of entries) {
+      this.inMemoryCreds.set(k, v);
     }
+    if (entries.length) logger.info('CREDENTIALS', `Loaded ${entries.length} credentials from encrypted vault`);
   }
 
   /**
