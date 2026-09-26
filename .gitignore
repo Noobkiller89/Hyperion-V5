@@ -25,7 +25,8 @@ __pycache__/
 *$py.class
 .venv/
 venv/
-py_bridge/
+# (src/desktop/py_bridge/ used to be ignored here, which kept the Desktop Bridge's own Python
+# sources out of the repo; its venvs and caches are already covered by the rules above.)
 
 # Hyperion Isolated Profiles and Runtime Logs
 .hyperion/profiles/
