@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../../core/StatePaths.js';
 import { logger } from '../../core/Logger.js';
 import { cdpNativeTools } from '../CdpNativeTools.js';
 import { agentTokenTracker } from '../../engines/AgentTokenTracker.js';
@@ -30,7 +31,7 @@ export class GeminiTools {
   private vaultDocsDir: string;
 
   private constructor() {
-    this.vaultDocsDir = path.resolve(process.cwd(), '.hyperion', 'vault', 'docs');
+    this.vaultDocsDir = statePath('vault', 'docs');
     if (!fs.existsSync(this.vaultDocsDir)) {
       fs.mkdirSync(this.vaultDocsDir, { recursive: true });
     }

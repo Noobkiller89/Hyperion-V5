@@ -10,3 +10,6 @@ export function stateRoot(): string {
 }
 
 export const learnedDir = (...parts: string[]): string => path.join(stateRoot(), 'learned_skills', ...parts);
+
+/** Any path under the state root (vault, flows, shots, profiles...). Honors HYPERION_STATE_DIR like everything else here. */
+export const statePath = (...parts: string[]): string => path.join(stateRoot(), ...parts);

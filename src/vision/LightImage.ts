@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../core/StatePaths.js';
 import sharp from 'sharp';
 
 /**
@@ -50,7 +51,7 @@ export async function lightenImage(input: Buffer, opts: LightImageOptions): Prom
   const outH = Math.max(1, Math.round(h * scale));
   const out = await img.resize(outW, outH, { fit: 'fill' }).jpeg({ quality: opts.quality || 40 }).toBuffer();
 
-  const dir = path.resolve(process.cwd(), '.hyperion', 'shots');
+  const dir = statePath('shots');
   fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, `${opts.label}-${Date.now()}.jpg`);
   fs.writeFileSync(file, out);

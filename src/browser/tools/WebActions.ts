@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { statePath } from '../../core/StatePaths.js';
 import { chromeConnection } from '../ChromeConnection.js';
 import { manusOverlayEngine, type NormalizedOverlayElement } from '../../overlay/ManusOverlayEngine.js';
 import { agentProfileManager } from '../AgentProfiles.js';
@@ -161,7 +162,7 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
     }
     const scale = args.scale ? Math.min(1, Math.max(0.05, args.scale)) : Math.min(1, maxSide / Math.max(region.width, region.height));
     const img = await chromeConnection.send('Page.captureScreenshot', { format: 'jpeg', quality: 40, clip: { ...region, scale } }, port);
-    const dir = path.resolve(process.cwd(), '.hyperion', 'shots');
+    const dir = statePath('shots');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `${profile}-${Date.now()}.jpg`);
     const bytes = Buffer.from(img.data, 'base64');

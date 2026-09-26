@@ -7,6 +7,7 @@ import { emailTemplateEngine } from '../src/workflow/EmailTemplateEngine.js';
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { stateRoot } from '../src/core/StatePaths.js';
 
 describe('🏛️ FASE 9: Automatizaciones Especializadas B2B & Motor de Plantillas', () => {
   beforeEach(() => {
@@ -87,7 +88,7 @@ describe('🏛️ FASE 9: Automatizaciones Especializadas B2B & Motor de Plantil
         dryRun: true,
       });
 
-      expect(res.savedVaultPath).toContain(path.join('.hyperion', 'vault', 'docs'));
+      expect(res.savedVaultPath).toContain(path.join(stateRoot(), 'vault', 'docs'));
       if (res.savedVaultPath && fs.existsSync(res.savedVaultPath)) {
         fs.unlinkSync(res.savedVaultPath);
       }
