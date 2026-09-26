@@ -31,6 +31,7 @@ Comandos Principales:
   --ui, --pilot, --server   Inicia la UI de Mission Control y la abre en el navegador predeterminado
   --both                    Inicia tanto el servidor MCP en Stdio como la UI (y la abre en el navegador)
   --no-browser              Con --ui/--pilot/--both: no abrir el navegador automáticamente
+  --lan                     Con --ui/--pilot/--both: accesible desde otros equipos de la red (pide el token impreso al arrancar)
   --setup, --install-tools  Ejecuta el Asistente Preflight Autónomo de Instalación
   --doctor                  Ejecuta una auditoría completa del host y dependencias
   --profile                 Genera y actualiza configs/ENVIRONMENT_HOST_PROFILE.md
