@@ -8,7 +8,6 @@
  * ============================================================================
  */
 
-import { execSync } from 'node:child_process';
 import { logger } from '../core/Logger.js';
 import { agentEventBus } from './AgentEventBus.js';
 
@@ -81,27 +80,13 @@ export class ProcessJanitorEngine {
   }
 
   /**
-   * Hunts orphaned processes (powershell, cmd, tesseract) that have no active parent.
+   * Orphan reaper. It used to run `taskkill /f /im tesseract.exe`, which kills every process with that
+   * name, including ones the user started, against the Zero-Taskkill rule. Hyperion never spawns
+   * tesseract itself, so there is nothing of ours to reap by name; processes Hyperion does own are
+   * stopped by PID where they are started (see terminal/ProcessManager).
    */
   public async reapZombies(): Promise<number> {
-    let killed = 0;
-    try {
-      // In Windows, list background child processes without parent
-      // Target specific known background workers that might hang
-      const targets = ['tesseract.exe'];
-      for (const proc of targets) {
-        try {
-          execSync(`taskkill /f /im ${proc}`, { stdio: 'ignore' });
-          killed++;
-        } catch {
-          // Process not running, normal
-        }
-      }
-    } catch (err: any) {
-      logger.warn('PROCESS_JANITOR', `Zombie scan notice: ${err.message}`);
-    }
-
-    return killed;
+    return 0;
   }
 
   /**

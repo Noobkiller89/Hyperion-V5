@@ -8,15 +8,17 @@
  * ============================================================================
  */
 
-import { execSync } from 'node:child_process';
+import { adbDeviceArgs, quoteForDeviceShell, runAdb } from './adbExec.js';
 import { logger } from '../core/Logger.js';
-import { config } from '../core/Config.js';
 
 /**
  * Concise reason for the last failed input call, so callers can tell the user WHY instead of just
  * "false". Reads `err.stderr` first (that is where `adb shell`'s own exception text lands); `err.message`
  * is a fallback for failures that never reached the device (adb itself missing, timeout, etc).
  */
+/** Integer string for a coordinate or duration; NaN (bad input) becomes 0 instead of reaching the shell. */
+const px = (n: number): string => String(Math.round(Number(n)) || 0);
+
 function extractReason(err: any): string {
   const raw = String(err?.stderr || err?.message || 'unknown error');
   const m = raw.match(/(\w+Exception):\s*([^\n]+)/);
@@ -41,19 +43,17 @@ export class XiaomiBypassEngine {
     return XiaomiBypassEngine.instance;
   }
 
-  private getDeviceFlag(targetDevice?: string): string {
-    // Precedence must match DeviceManager.getActiveDevice() (preferred wins).
-    const target = targetDevice || config.android.preferred_device_serial || config.android.wireless_fallback;
-    return target ? `-s ${target}` : '';
+  /** `adb [-s serial] shell input <args>`; numbers are rounded so nothing else reaches the phone's shell. */
+  private input(targetDevice: string | undefined, args: string[], timeout: number): void {
+    runAdb([...adbDeviceArgs(targetDevice), 'shell', 'input', ...args], { timeout });
   }
 
   /**
    * Biomechanical tap with auto-recovery from SecurityException.
    */
   public async tap(x: number, y: number, targetDevice?: string): Promise<boolean> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      execSync(`adb ${dev} shell input tap ${Math.round(x)} ${Math.round(y)}`, { timeout: 3000, encoding: 'utf8' });
+      this.input(targetDevice, ['tap', px(x), px(y)], 3000);
       this.lastError = null;
       return true;
     } catch (err: any) {
@@ -64,10 +64,7 @@ export class XiaomiBypassEngine {
           // Fallback: micro-swipe in place. Works on ROMs that only lock down `input tap` specifically;
           // on ROMs that lock down ALL touch injection (INJECT_EVENTS denied at the shell level) this
           // fails identically, and the SecurityException below is the real, honest reason.
-          execSync(`adb ${dev} shell input swipe ${Math.round(x)} ${Math.round(y)} ${Math.round(x)} ${Math.round(y)} 80`, {
-            timeout: 3000,
-            encoding: 'utf8',
-          });
+          this.input(targetDevice, ['swipe', px(x), px(y), px(x), px(y), '80'], 3000);
           this.lastError = null;
           return true;
         } catch (err2: any) {
@@ -84,12 +81,8 @@ export class XiaomiBypassEngine {
    * Biomechanical smooth swipe from (x1, y1) to (x2, y2).
    */
   public async swipe(x1: number, y1: number, x2: number, y2: number, durationMs = 300, targetDevice?: string): Promise<boolean> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      execSync(`adb ${dev} shell input swipe ${Math.round(x1)} ${Math.round(y1)} ${Math.round(x2)} ${Math.round(y2)} ${durationMs}`, {
-        timeout: 5000,
-        encoding: 'utf8',
-      });
+      this.input(targetDevice, ['swipe', px(x1), px(y1), px(x2), px(y2), px(durationMs)], 5000);
       this.lastError = null;
       return true;
     } catch (err: any) {
@@ -102,18 +95,9 @@ export class XiaomiBypassEngine {
    * Safe typing of text with space escaping and special characters.
    */
   public async typeText(text: string, targetDevice?: string): Promise<boolean> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      // Escape shell-sensitive characters
-      const escaped = text
-        .replace(/ /g, '%s')
-        .replace(/&/g, '\\&')
-        .replace(/</g, '\\<')
-        .replace(/>/g, '\\>')
-        .replace(/"/g, '\\"')
-        .replace(/'/g, "\\'");
-
-      execSync(`adb ${dev} shell input text "${escaped}"`, { timeout: 5000, encoding: 'utf8' });
+      // `input text` needs %s for spaces; single quotes keep & < > ; $ " ' literal on the phone's shell.
+      this.input(targetDevice, ['text', quoteForDeviceShell(text.replace(/ /g, '%s'))], 5000);
       this.lastError = null;
       return true;
     } catch (err: any) {
@@ -128,9 +112,10 @@ export class XiaomiBypassEngine {
    * Send standard Android system hardware keyevent.
    */
   public async sendKeyEvent(keyCode: number | string, targetDevice?: string): Promise<boolean> {
-    const dev = this.getDeviceFlag(targetDevice);
     try {
-      execSync(`adb ${dev} shell input keyevent ${keyCode}`, { timeout: 3000, encoding: 'utf8' });
+      const key = String(keyCode);
+      if (!/^[A-Za-z0-9_]+$/.test(key)) throw new Error(`Invalid keyevent: ${key}`);
+      this.input(targetDevice, ['keyevent', key], 3000);
       this.lastError = null;
       return true;
     } catch (err: any) {
