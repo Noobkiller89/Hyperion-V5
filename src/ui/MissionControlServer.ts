@@ -26,6 +26,7 @@ import { ServerUiController } from './controllers/ServerUiController.js';
 import { agentEventBus } from '../engines/AgentEventBus.js';
 import { SurfaceType } from './types/MissionControlTypes.js';
 import { terminalSocketBridge } from './services/TerminalSocketBridge.js';
+import { AccessGuard } from './services/AccessGuard.js';
 
 export class MissionControlServer {
   private static instance: MissionControlServer;
@@ -34,6 +35,7 @@ export class MissionControlServer {
   private io?: SocketIoServer;
   private activePort = 0;
   private isRunning = false;
+  private readonly guard = new AccessGuard();
 
   private constructor() {
     this.app = express();
@@ -49,7 +51,27 @@ export class MissionControlServer {
   }
 
   private setupMiddleware(): void {
-    this.app.use(cors());
+    // Host + Origin first: a foreign website or a DNS-rebound name never reaches a handler.
+    this.app.use((req, res, next) => {
+      if (!this.guard.isAllowedHost(req.headers.host) || !this.guard.isAllowedOrigin(req.headers.origin)) {
+        logger.warn('MISSION_CONTROL', `Blocked request from host=${req.headers.host} origin=${req.headers.origin ?? '-'} to ${req.method} ${req.path}`);
+        res.status(403).json({ error: 'Forbidden: Mission Control only answers its own dashboard.' });
+        return;
+      }
+      next();
+    });
+    this.app.use(cors({ origin: (origin, cb) => cb(null, this.guard.isAllowedOrigin(origin)), credentials: true }));
+
+    // Hand the dashboard its session cookie when the page loads. On this machine that is automatic;
+    // another device (LAN mode only) has to open the printed ?t=<token> URL once.
+    this.app.use((req, res, next) => {
+      if (req.method === 'GET' && !req.path.startsWith('/api/')) {
+        if (this.guard.isLoopbackAddress(req.socket.remoteAddress) || this.guard.matches(req.query.t)) {
+          res.setHeader('Set-Cookie', this.guard.cookieHeader());
+        }
+      }
+      next();
+    });
     this.app.use(express.json());
 
     // Resolve public static directory (works in tsx src/ and compiled dist/)
@@ -61,6 +83,15 @@ export class MissionControlServer {
   }
 
   private setupRoutes(): void {
+    // Every API route but the health probe needs the session token (cookie, header or Bearer).
+    this.app.use('/api', (req, res, next) => {
+      if (req.path === '/health' || this.guard.hasValidToken(req.headers)) {
+        next();
+        return;
+      }
+      res.status(401).json({ error: 'Unauthorized: missing or invalid Mission Control session token.' });
+    });
+
     // Health & Telemetry
     this.app.get('/api/health', (_req, res) => {
       res.json({ status: 'ok', name: 'Hyperion V5 Mission Control', version: config.version, uptime: process.uptime() });
@@ -216,7 +247,11 @@ export class MissionControlServer {
     });
   }
 
-  public async start(portOverride?: number): Promise<number> {
+  /**
+   * @param opts.lan listen on every interface instead of loopback only (still token-protected).
+   *        Also enabled by HYPERION_UI_LAN=1.
+   */
+  public async start(portOverride?: number, opts: { lan?: boolean } = {}): Promise<number> {
     if (this.isRunning && this.server) {
       return this.activePort;
     }
@@ -233,19 +268,29 @@ export class MissionControlServer {
 
     return new Promise((resolve, reject) => {
       this.server = http.createServer(this.app);
+      const lan = opts.lan ?? process.env.HYPERION_UI_LAN === '1';
+      this.guard.configure({ port: resolvedPort, lan });
       this.io = new SocketIoServer(this.server, {
-        cors: { origin: '*' },
+        cors: { origin: (origin, cb) => cb(null, this.guard.isAllowedOrigin(origin)), credentials: true },
+        // The socket drives the terminal and the REPL, so it gets the same three checks as /api.
+        allowRequest: (req, cb) => {
+          const ok = this.guard.isAllowedHost(req.headers.host) && this.guard.isAllowedOrigin(req.headers.origin) && this.guard.hasValidToken(req.headers);
+          cb(ok ? null : 'Unauthorized', ok);
+        },
       });
 
       this.setupSocketIo(this.io);
       telemetryBroadcaster.setSocketServer(this.io);
       telemetryBroadcaster.start(2500);
 
-      this.server.listen(resolvedPort, '0.0.0.0', () => {
+      this.server.listen(resolvedPort, lan ? '0.0.0.0' : '127.0.0.1', () => {
         this.activePort = resolvedPort;
         this.isRunning = true;
         dynamicPortManager.setAllocatedPort('mission_control', resolvedPort);
         logger.info('MISSION_CONTROL', `🚀 Pilot UI Dashboard ONLINE at http://localhost:${resolvedPort}`);
+        if (lan) {
+          logger.warn('MISSION_CONTROL', `LAN mode: reachable from other devices. Open http://<this-pc-ip>:${resolvedPort}/?t=${this.guard.token} on them.`);
+        }
         resolve(resolvedPort);
       });
 
@@ -339,6 +384,11 @@ export class MissionControlServer {
 
   public isServerRunning(): boolean {
     return this.isRunning;
+  }
+
+  /** Session token for local scripts and tests (send it as X-Hyperion-Token). */
+  public getAccessToken(): string {
+    return this.guard.token;
   }
 
   public getExpressApp(): Express {

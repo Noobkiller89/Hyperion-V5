@@ -269,7 +269,7 @@ async function main() {
     const portArgIdx = args.findIndex((a) => a === '--ui-port' || a === '--port');
     const portOverride = portArgIdx !== -1 && args[portArgIdx + 1] ? parseInt(args[portArgIdx + 1], 10) : undefined;
     const { missionControlServer } = await import('./ui/MissionControlServer.js');
-    const livePort = await missionControlServer.start(portOverride);
+    const livePort = await missionControlServer.start(portOverride, { lan: args.includes('--lan') });
 
     if (!args.includes('--no-browser')) {
       openInDefaultBrowser(`http://127.0.0.1:${livePort}`);
