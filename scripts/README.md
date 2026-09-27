@@ -22,6 +22,7 @@ Este directorio contiene la suite oficial de scripts reutilizables para operar, 
 | **`profile_host.py`** | `python scripts/diagnostics/profile_host.py` | Ejecuta la radiografía profunda del host (SO, monitores, resoluciones, DPI, escritorios virtuales, puertos y librerías) y regenera `configs/ENVIRONMENT_HOST_PROFILE.md`. |
 | **`audit_ports.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/diagnostics/audit_ports.ps1` | Escanea en 1 segundo los puertos 9222-9225, 9900-9908 y 5037 mostrando estado, PID y nombre del proceso. |
 | **`run_doctor.ps1`** | `powershell -ExecutionPolicy Bypass -File scripts/diagnostics/run_doctor.ps1` | Ejecuta el auditor integral `doctor.js` reportando el estado del stack de Node, Python `.venv`, ADB y superficies. |
+| **`test_windows_wine.sh`** | `scripts/diagnostics/test_windows_wine.sh [archivos de test]` | Desde Linux: ejecuta la suite con el Node.js oficial de Windows bajo Wine (`process.platform === 'win32'`, rutas con `\`, `cmd.exe`) sobre un clon temporal de HEAD. No hay `git.exe`, Python, PowerShell ni escritorio Win32, así que los tests que los necesitan fallan ahí por diseño. |
 
 ---
 

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { environmentProfiler } from '../src/core/EnvironmentProfiler.js';
+import { statePath } from '../src/core/StatePaths.js';
 
 describe('EnvironmentProfiler', () => {
   it('should probe hardware and generate a comprehensive host profile', async () => {
@@ -34,7 +35,7 @@ describe('EnvironmentProfiler', () => {
     await environmentProfiler.saveProfile(profile);
 
     const mdPath = path.resolve(process.cwd(), 'configs', 'ENVIRONMENT_HOST_PROFILE.md');
-    const jsonPath = path.resolve(process.cwd(), '.hyperion', 'learned_skills', 'environments', 'ENVIRONMENT_HOST_PROFILE.json');
+    const jsonPath = statePath('learned_skills', 'environments', 'ENVIRONMENT_HOST_PROFILE.json');
 
     expect(fs.existsSync(mdPath)).toBe(true);
     expect(fs.existsSync(jsonPath)).toBe(true);
