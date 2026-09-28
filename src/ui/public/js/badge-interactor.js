@@ -1,4 +1,5 @@
 import { state } from './state.js';
+import { imageContentRect } from './viewport-renderer.js';
 
 export function setupBadgeInteractor() {
   // Listen for badge clicks dispatched from viewport renderer
@@ -29,30 +30,27 @@ export function setupBadgeInteractor() {
     if (!wrapper) return;
 
     wrapper.addEventListener('click', async (ev) => {
-      const rect = wrapper.getBoundingClientRect();
-      const clickX = ev.clientX - rect.left;
-      const clickY = ev.clientY - rect.top;
+      const imgEl = document.getElementById(`img-${surface}`);
+      const content = imgEl && imageContentRect(imgEl);
+      if (!content) return;
+      // Map to the picture itself (object-fit: contain leaves empty bands), as 0..1 of the image.
+      // The server converts it with the surface's real size; no resolution is assumed here.
+      const box = imgEl.getBoundingClientRect();
+      const normX = (ev.clientX - box.left - content.left) / content.width;
+      const normY = (ev.clientY - box.top - content.top) / content.height;
+      if (normX < 0 || normX > 1 || normY < 0 || normY > 1) return; // clicked on an empty band
 
-      const normX = clickX / rect.width;
-      const normY = clickY / rect.height;
-
-      const baseWidth = surface === 'desktop' ? 1920 : surface === 'mobile' ? 1080 : 1280;
-      const baseHeight = surface === 'desktop' ? 1080 : surface === 'mobile' ? 2400 : 720;
-
-      const physicalX = Math.round(normX * baseWidth);
-      const physicalY = Math.round(normY * baseHeight);
-
-      state.addLog('info', 'INTERACTION', `Physical coordinate click on ${surface}: (${physicalX}, ${physicalY})`);
+      state.addLog('info', 'INTERACTION', `Click on ${surface} at ${(normX * 100).toFixed(1)}% x ${(normY * 100).toFixed(1)}%`);
 
       try {
         const res = await fetch('/api/stream/click', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ surface, x: physicalX, y: physicalY }),
+          body: JSON.stringify({ surface, nx: normX, ny: normY }),
         });
         const data = await res.json();
         if (data.success) {
-          showToast(`Click at (${physicalX}, ${physicalY}) on ${surface}`);
+          showToast(`Click at (${data.x}, ${data.y}) on ${surface}`);
         }
       } catch (err) {
         state.addLog('error', 'INTERACTION', `Click error: ${err.message}`);

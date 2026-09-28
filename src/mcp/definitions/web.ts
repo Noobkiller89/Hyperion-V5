@@ -6,7 +6,7 @@ export const core: any[] = [
   {
     name: 'omni_shot',
     description:
-      'Cheap screenshots for ANY surface, sized by token cost (image tokens ~ width*height/750). surface web (a Hyperion profile), desktop (Windows) or mobile (Android/ADB). Default = whole screen shrunk to 512px (~150-250 tokens); pass region (source pixels) to crop one area at readable size (~100-250 tokens); web also accepts target (badge/text). Returns a JPEG file path plus approx_tokens: read it only if text tools (omni_web snapshot, UI dumps) are not enough.',
+      'Cheap screenshots for ANY surface, sized by token cost (image tokens ~ width*height/750). surface web (a Hyperion profile), desktop (Windows) or mobile (Android/ADB). Default = whole screen shrunk to 512px (~150-250 tokens); pass region to crop one area at readable size (~100-250 tokens); web also accepts target (badge/text). Every shot carries the CLICK MATRIX: a labelled grid (columns A,B,C... rows 1,2,3...) drawn on the image and a frame id; click what you see with omni_click { surface, at: "C7" } — no coordinate maths, no code. Returns a JPEG file path plus approx_tokens.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -17,9 +17,10 @@ export const core: any[] = [
         region: {
           type: 'object',
           properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } },
-          description: 'desktop/mobile: area to crop, in screen pixels of the ORIGINAL screen (any resolution).',
+          description: 'Area to crop (zoom): desktop/mobile in pixels of the ORIGINAL screen, web in CSS px of the viewport. The grid is redrawn over the crop, so each cell covers a smaller area: use it for small targets.',
         },
         max_side: { type: 'number', description: 'Longest side in px (default 512 whole screen, 384 crop).' },
+        grid: { type: 'boolean', description: 'Draw the click-matrix grid (default true).' },
       },
       required: ['surface'],
     },
@@ -366,14 +367,15 @@ export const phase4: any[] = [
   {
     name: 'omni_click',
     description:
-      'Unified clicking with intelligent heuristic routing (Manus badges [1..N], CSS selectors, Android IDs, or physical coordinates x,y).',
+      'Click on web, desktop or mobile. PREFERRED: at = a cell of the click-matrix grid of your last omni_shot of that surface ("C7" = centre of the cell, "C7.1".."C7.9" = ninth of the cell, 1 top-left 9 bottom-right, or "x,y" = a pixel of THAT image); it is converted to real screen coordinates and sent to the same browser profile / phone the shot came from. Alternatively target = badge id, CSS selector, Android resource id or raw surface coordinates "x,y".',
     inputSchema: {
       type: 'object',
       properties: {
-        target: { description: 'Numeric badge ID (1..N), CSS selector, Android resource ID, or coordinate tuple "x,y"' },
+        at: { type: 'string', description: 'Grid cell ("C7", "C7.3") or pixel of the shot image ("212,96").' },
+        frame: { type: 'string', description: 'Frame id returned by omni_shot (default: the latest shot of surface).' },
+        target: { description: 'Numeric badge ID (1..N), CSS selector, Android resource ID, or raw surface coordinates "x,y".' },
         surface: { type: 'string', enum: ['web', 'desktop', 'mobile'] },
       },
-      required: ['target'],
     },
   },
   {
@@ -467,14 +469,16 @@ export const menu: any[] = [
   },
   {
     name: 'omni_click',
-    description: 'Unified clicking with intelligent heuristic routing (Manus badges [sid], CSS selectors, coordinates, or Android IDs).',
+    description:
+      'Click on web, desktop or mobile. PREFERRED: at = a cell of the click-matrix grid of your last omni_shot of that surface ("C7" = centre of the cell, "C7.1".."C7.9" = ninth of the cell, 1 top-left 9 bottom-right, or "x,y" = a pixel of THAT image); it is converted to real screen coordinates and sent to the same browser profile / phone the shot came from. Alternatively target = badge id, CSS selector, Android resource id or raw surface coordinates "x,y".',
     inputSchema: {
       type: 'object',
       properties: {
-        target: { description: 'Numeric badge ID (1..N), CSS selector, or coordinates "x,y"' },
+        at: { type: 'string', description: 'Grid cell ("C7", "C7.3") or pixel of the shot image ("212,96").' },
+        frame: { type: 'string', description: 'Frame id returned by omni_shot (default: the latest shot of surface).' },
+        target: { description: 'Numeric badge ID (1..N), CSS selector, Android resource ID, or raw surface coordinates "x,y".' },
         surface: { type: 'string', enum: ['web', 'desktop', 'mobile'] },
       },
-      required: ['target'],
     },
   },
   {

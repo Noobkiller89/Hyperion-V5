@@ -30,13 +30,21 @@ export const mcpHandlers: Record<string, Handler> = {
           profile: args?.profile as string,
           target: args?.target as any,
           max_side: args?.max_side as number,
+          region: args?.region as any,
+          grid: args?.grid as boolean | undefined,
         });
       } else {
         const { lightenImage } = await import('../../vision/LightImage.js');
+        const { clickMatrix } = await import('../../vision/ClickMatrix.js');
         let base64 = '';
+        // Size of the surface in its own CLICK coordinates, when it differs from the image's pixels
+        // (e.g. a bridge that captures at a different DPI than it clicks).
+        let clickSpace: { width?: number; height?: number; left?: number; top?: number } = {};
         if (surface === 'desktop') {
           const { desktopBridgeClient } = await import('../../desktop/DesktopBridgeClient.js');
-          base64 = (await desktopBridgeClient.screenshot()).base64;
+          const cap: any = await desktopBridgeClient.screenshot();
+          base64 = cap.base64;
+          clickSpace = { width: cap.width, height: cap.height, left: cap.left, top: cap.top };
         } else if (surface === 'mobile') {
           const { artemisSuperpowers } = await import('../../mobile/ArtemisSuperpowers.js');
           base64 = await artemisSuperpowers.screenshot(args?.device as string | undefined);
@@ -44,14 +52,32 @@ export const mcpHandlers: Record<string, Handler> = {
           throw new Error('surface must be web, desktop or mobile.');
         }
         if (!base64) throw new Error(`No screenshot came back from the ${surface} surface.`);
+        const grid = args?.grid !== false;
         const shot = await lightenImage(Buffer.from(base64, 'base64'), {
           label: surface,
           maxSide: args?.max_side as number,
           region: args?.region as any,
+          grid,
         });
+        const g = shot.geometry;
+        const kx = clickSpace.width ? clickSpace.width / g.sourceSize.width : 1;
+        const ky = clickSpace.height ? clickSpace.height / g.sourceSize.height : 1;
+        const frame = clickMatrix.register({
+          surface,
+          image: g.image,
+          source: {
+            x: (clickSpace.left || 0) + g.crop.x * kx,
+            y: (clickSpace.top || 0) + g.crop.y * ky,
+            width: g.crop.width * kx,
+            height: g.crop.height * ky,
+          },
+          target: surface === 'mobile' ? { device: args?.device as string | undefined } : undefined,
+        });
+        const { geometry: _geometry, ...rest } = shot;
         out = {
           surface,
-          ...shot,
+          ...rest,
+          ...(grid ? clickMatrix.describe(frame) : { frame: frame.id }),
           note: 'Read the file only if the text tools are not enough. To see detail pass region instead of a bigger max_side.',
         };
       }
@@ -287,6 +313,13 @@ export const dataHandlers: Record<string, Handler> = {
   },
 
   omni_click: async (args: any, name: string) => {
+    if (args?.at !== undefined) {
+      // Click matrix: a cell or pixel of the last omni_shot of that surface (or of the named frame).
+      const { clickMatrix } = await import('../../vision/ClickMatrix.js');
+      const p = clickMatrix.resolve(clickMatrix.pick(args?.surface, args?.frame), String(args.at));
+      return surfaceRouter.clickPoint(p.frame.surface, p.x, p.y, p.frame.target, { at: String(args.at), frame: p.frame.id });
+    }
+    if (args?.target === undefined) throw new Error('omni_click needs at (a grid cell like "C7" from the last omni_shot) or target.');
     return surfaceRouter.routeClick(args.target, args?.surface);
   },
 

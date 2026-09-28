@@ -5,6 +5,7 @@ import { chromeConnection } from '../ChromeConnection.js';
 import { manusOverlayEngine, type NormalizedOverlayElement } from '../../overlay/ManusOverlayEngine.js';
 import { agentProfileManager } from '../AgentProfiles.js';
 import { flowRecorder } from '../FlowRecorder.js';
+import { clickMatrix, drawGrid } from '../../vision/ClickMatrix.js';
 
 /**
  * High-level, token-cheap web actions over any Hyperion profile (each profile
@@ -31,6 +32,10 @@ export interface WebActionArgs {
   scale?: number;
   /** shot: longest side in px (default 512 overview, 384 when cropping to a target). */
   max_side?: number;
+  /** shot: draw the click-matrix grid (default true). */
+  grid?: boolean;
+  /** shot: area of the viewport to capture, in CSS px (zoom for the click matrix). */
+  region?: { x: number; y: number; width: number; height: number };
 }
 
 const MOUSE = ['mouseMoved', 'mousePressed', 'mouseReleased'] as const;
@@ -150,7 +155,12 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
     const vh = v?.clientHeight || 720;
     let region = { x: 0, y: 0, width: vw, height: vh };
     let maxSide = args.max_side || 512;
-    if (args.target !== undefined) {
+    if (args.region) {
+      const x = Math.max(0, Math.min(vw - 1, args.region.x));
+      const y = Math.max(0, Math.min(vh - 1, args.region.y));
+      region = { x, y, width: Math.min(vw - x, args.region.width), height: Math.min(vh - y, args.region.height) };
+      maxSide = args.max_side || 384;
+    } else if (args.target !== undefined) {
       const el = pickTarget(before.elements, args.target, args.index);
       const pad = 40;
       const x = Math.max(0, el.rect.left - pad);
@@ -161,20 +171,27 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
       await manusOverlayEngine.clearOverlay(port);
     }
     const scale = args.scale ? Math.min(1, Math.max(0.05, args.scale)) : Math.min(1, maxSide / Math.max(region.width, region.height));
-    const img = await chromeConnection.send('Page.captureScreenshot', { format: 'jpeg', quality: 40, clip: { ...region, scale } }, port);
+    // The clip is in DOCUMENT coordinates: without the scroll offset a scrolled page came out blank
+    // or showed the wrong area. Clicks (Input.dispatchMouseEvent) use viewport coordinates.
+    const clip = { x: region.x + (v?.pageX || 0), y: region.y + (v?.pageY || 0), width: region.width, height: region.height, scale };
+    const img = await chromeConnection.send('Page.captureScreenshot', { format: 'jpeg', quality: 40, clip }, port);
     const dir = statePath('shots');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `${profile}-${Date.now()}.jpg`);
-    const bytes = Buffer.from(img.data, 'base64');
-    fs.writeFileSync(file, bytes);
+    let bytes: Buffer = Buffer.from(img.data, 'base64');
     const w = Math.round(region.width * scale);
     const h = Math.round(region.height * scale);
+    const frame = clickMatrix.register({ surface: 'web', image: { width: w, height: h }, source: region, target: { port, profile } });
+    const grid = args.grid !== false;
+    if (grid) bytes = await drawGrid(bytes, frame.cols, frame.rows);
+    fs.writeFileSync(file, bytes);
     return {
       ...base,
       file,
       size: `${w}x${h}`,
       bytes: bytes.length,
       approx_tokens: Math.ceil((w * h) / 750),
+      ...(grid ? clickMatrix.describe(frame) : { frame: frame.id }),
       note: 'Read it only if the text snapshot is not enough. For detail pass target (crop at readable size) instead of a bigger overview.',
     };
   }

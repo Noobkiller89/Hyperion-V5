@@ -27,7 +27,25 @@ export class StreamController {
   }
 
   public static async handleClick(req: Request, res: Response): Promise<void> {
-    const { surface, x, y, sid, button } = req.body;
+    const { surface, sid, button } = req.body;
+    let { x, y } = req.body;
+    // The viewer sends where it was clicked as 0..1 of the image; convert with the surface's REAL size
+    // (the viewer used to multiply by a hard-coded 1920x1080 / 1080x2400 / 1280x720).
+    if (x === undefined && req.body.nx !== undefined && req.body.ny !== undefined) {
+      const nx = Number(req.body.nx);
+      const ny = Number(req.body.ny);
+      if (!(nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1)) {
+        res.status(400).json({ error: 'nx and ny must be between 0 and 1.' });
+        return;
+      }
+      const size = framebufferStreamer.lastSize(surface) ?? (await framebufferStreamer.captureFrame(surface, true), framebufferStreamer.lastSize(surface));
+      if (!size) {
+        res.status(409).json({ error: `No live frame of ${surface} yet, so its real size is unknown.` });
+        return;
+      }
+      x = Math.min(size.width - 1, Math.round(nx * size.width));
+      y = Math.min(size.height - 1, Math.round(ny * size.height));
+    }
 
     try {
       if (surface === 'chrome') {
