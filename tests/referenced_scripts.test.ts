@@ -10,8 +10,7 @@ import path from 'node:path';
  * KNOWN_MISSING lists the ones still absent from the repo; remove an entry once its file is
  * committed (the last test fails as a reminder).
  */
-const KNOWN_MISSING = new Set(['src/desktop/py_bridge/desktop_bridge_server.py', 'src/desktop/py_bridge/pyautogui_worker.py']);
-
+const KNOWN_MISSING = new Set<string>([]);
 const SRC = path.resolve(process.cwd(), 'src');
 
 function walk(dir: string): string[] {

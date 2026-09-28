@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { spawn, ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
@@ -90,9 +90,10 @@ describe.skipIf(!chromium)('Manus layer on a real page', () => {
       await new Promise((r) => setTimeout(r, 100));
     }
     vi.spyOn(agentProfileManager, 'resolveTarget').mockResolvedValue({ profile: 'manus-test', port });
-    await chromeConnection.send('Page.navigate', { url: `http://127.0.0.1:${topPort}/` }, port);
+    // The first load in a brand-new profile can take several seconds on Windows.
+    await chromeConnection.send('Page.navigate', { url: `http://127.0.0.1:${topPort}/` }, port, 60000);
     await new Promise((r) => setTimeout(r, 1500));
-  }, 30000);
+  }, 90000);
 
   afterAll(async () => {
     vi.restoreAllMocks();
@@ -100,9 +101,17 @@ describe.skipIf(!chromium)('Manus layer on a real page', () => {
       await chromeConnection.send('Browser.close', {}, port, 3000);
     } catch {}
     await new Promise((r) => setTimeout(r, 300));
-    proc?.kill(); // our own child, by PID
+    // Our own child, by PID. On Windows kill() leaves Chrome's child processes holding the profile
+    // folder, so take the whole tree down by PID (never by image name).
+    if (process.platform === 'win32' && proc?.pid) spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+    else proc?.kill();
     servers.forEach((s) => s.close());
-    fs.rmSync(dir, { recursive: true, force: true });
+    // On Windows Chrome keeps the profile folder locked for a moment after it exits.
+    try {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch {
+      // Windows can hold the temp profile a little longer; it is only a temp folder.
+    }
   });
 
   const NAMES = ['Top', 'Sombra', 'Tarjeta', 'Cubierto', 'Borde', 'Cerrar', 'Dentro', 'Pagar'];
