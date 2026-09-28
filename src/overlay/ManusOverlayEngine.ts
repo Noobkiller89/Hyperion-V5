@@ -2,6 +2,15 @@ import { logger } from '../core/Logger.js';
 import { chromeConnection } from '../browser/ChromeConnection.js';
 import { ScreenResolutionAdapter } from '../desktop/ScreenResolutionAdapter.js';
 import { buildManusOverlayInjectionScript, OverlayElementDescriptor } from './ManusOverlayScript.js';
+import { FRAME_COLLECTOR_EXPRESSION } from './ShadowDomTraversal.js';
+
+type FrameItem = Omit<OverlayElementDescriptor, 'sid' | 'color' | 'tagName'> & { tagName: string };
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
 export interface NormalizedOverlayElement extends OverlayElementDescriptor {
   normalized: {
@@ -52,6 +61,135 @@ export class ManusOverlayEngine {
     }
   }
 
+  /**
+   * Elements inside iframes, in THIS page's viewport coordinates. The injected page script cannot
+   * see into iframes (cross-origin ones are opaque to it, and cross-site ones even run in another
+   * process), so each frame is read in its own world through CDP:
+   *  - frames in the page's process: Page.createIsolatedWorld on the frame;
+   *  - cross-site frames (out-of-process): a flattened session attached to the iframe target.
+   * The frame's position comes from its <iframe> element's content box, and an element is kept only
+   * where that <iframe> is really on top in the page (not behind a modal, not scrolled away).
+   */
+  private async collectFrameElements(port?: number): Promise<FrameItem[]> {
+    const send = (method: string, params: any = {}, sessionId?: string) => chromeConnection.send(method, params, port, 5000, sessionId);
+    const out: FrameItem[] = [];
+
+    const ownerOf = async (frameId: string): Promise<{ box: Box; backendNodeId: number } | null> => {
+      try {
+        const owner = await send('DOM.getFrameOwner', { frameId });
+        const model = await send('DOM.getBoxModel', { backendNodeId: owner.backendNodeId });
+        const q: number[] = model.model.content;
+        const box = { x: q[0], y: q[1], w: q[2] - q[0], h: q[5] - q[1] };
+        return box.w >= 4 && box.h >= 4 ? { box, backendNodeId: owner.backendNodeId } : null;
+      } catch {
+        return null; // not a frame of this page, or detached
+      }
+    };
+
+    // Which of these page-viewport points really land on the <iframe> (not covered, not off screen)?
+    const visibleOnPage = async (backendNodeId: number, points: { x: number; y: number }[]): Promise<boolean[]> => {
+      try {
+        const { object } = await send('DOM.resolveNode', { backendNodeId });
+        const r = await send('Runtime.callFunctionOn', {
+          objectId: object.objectId,
+          functionDeclaration: `function (pts) {
+            var doc = this.ownerDocument;
+            if (doc !== window.top.document) return pts.map(function () { return true; }); // nested: trust the frame
+            return pts.map(function (p) {
+              if (p.x < 0 || p.y < 0 || p.x >= innerWidth || p.y >= innerHeight) return false;
+              var t = doc.elementFromPoint(p.x, p.y);
+              return t === this;
+            }, this);
+          }`,
+          arguments: [{ value: points }],
+          returnByValue: true,
+        });
+        return r?.result?.value || points.map(() => false);
+      } catch {
+        return points.map(() => true);
+      }
+    };
+
+    const addFrom = async (items: any[], owner: { box: Box; backendNodeId: number }, url: string) => {
+      const placed = items
+        .map((it) => ({
+          ...it,
+          rect: { left: Math.round(it.rect.left + owner.box.x), top: Math.round(it.rect.top + owner.box.y), width: it.rect.width, height: it.rect.height },
+          center: { x: Math.round(it.center.x + owner.box.x), y: Math.round(it.center.y + owner.box.y) },
+          frame: url,
+        }))
+        .filter((it) => it.center.x < owner.box.x + owner.box.w && it.center.y < owner.box.y + owner.box.h);
+      const ok = await visibleOnPage(owner.backendNodeId, placed.map((p) => p.center));
+      placed.forEach((p, i) => ok[i] && out.push(p));
+    };
+
+    // 1. Frames in the page's own process.
+    try {
+      const tree = await send('Page.getFrameTree');
+      const frames: { id: string; url: string }[] = [];
+      const walk = (node: any) => {
+        for (const c of node?.childFrames || []) {
+          frames.push({ id: c.frame.id, url: c.frame.url });
+          walk(c);
+        }
+      };
+      walk(tree.frameTree);
+      for (const f of frames) {
+        const owner = await ownerOf(f.id);
+        if (!owner) continue;
+        try {
+          const world = await send('Page.createIsolatedWorld', { frameId: f.id, worldName: 'hyperion-manus' });
+          const r = await send('Runtime.evaluate', { contextId: world.executionContextId, expression: FRAME_COLLECTOR_EXPRESSION, returnByValue: true });
+          await addFrom(r?.result?.value || [], owner, f.url);
+        } catch (err: any) {
+          logger.debug('WEB', `Manus: frame ${f.url} skipped: ${err.message}`);
+        }
+      }
+    } catch (err: any) {
+      logger.debug('WEB', `Manus: frame tree unavailable: ${err.message}`);
+    }
+
+    // 2. Cross-site frames, each in its own process.
+    try {
+      const { targetInfos } = await send('Target.getTargets');
+      for (const t of (targetInfos || []).filter((x: any) => x.type === 'iframe')) {
+        const owner = await ownerOf(t.targetId);
+        if (!owner) continue; // an iframe of another tab
+        let sessionId: string | undefined;
+        try {
+          ({ sessionId } = await send('Target.attachToTarget', { targetId: t.targetId, flatten: true }));
+          const r = await send('Runtime.evaluate', { expression: FRAME_COLLECTOR_EXPRESSION, returnByValue: true }, sessionId);
+          await addFrom(r?.result?.value || [], owner, t.url);
+        } catch (err: any) {
+          logger.debug('WEB', `Manus: cross-site frame ${t.url} skipped: ${err.message}`);
+        } finally {
+          if (sessionId) send('Target.detachFromTarget', { sessionId }).catch(() => {});
+        }
+      }
+    } catch (err: any) {
+      logger.debug('WEB', `Manus: iframe targets unavailable: ${err.message}`);
+    }
+    return out;
+  }
+
+  /** Reads the iframes and hands their elements to the page overlay; returns the full element list. */
+  private async mergeFrames(portOverride: number | undefined, fallback: OverlayElementDescriptor[]): Promise<OverlayElementDescriptor[]> {
+    const frameItems = await this.collectFrameElements(portOverride);
+    try {
+      const r = await chromeConnection.send(
+        'Runtime.evaluate',
+        {
+          expression: `window.__HY_MANUS_SINGLETON ? window.__HY_MANUS_SINGLETON.setFrameElements(${JSON.stringify(frameItems)}) : null`,
+          returnByValue: true,
+        },
+        portOverride
+      );
+      return Array.isArray(r?.result?.value) ? r.result.value : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   public async injectOverlay(portOverride?: number): Promise<{ count: number; elements: NormalizedOverlayElement[] }> {
     await this.refreshAdapterDimensions(portOverride);
     const script = buildManusOverlayInjectionScript();
@@ -74,7 +212,7 @@ export class ManusOverlayEngine {
     }
 
     const val = result?.result?.value;
-    const rawElements: OverlayElementDescriptor[] = val?.elements || [];
+    const rawElements: OverlayElementDescriptor[] = await this.mergeFrames(portOverride, val?.elements || []);
 
     const normalizedElements: NormalizedOverlayElement[] = rawElements.map((el) => {
       const norm = this.adapter.normalizePoint({ x: el.center.x, y: el.center.y });
@@ -105,7 +243,9 @@ export class ManusOverlayEngine {
       returnByValue: true,
     }, portOverride);
 
-    const rawElements: OverlayElementDescriptor[] = result?.result?.value || [];
+    let rawElements: OverlayElementDescriptor[] = result?.result?.value || [];
+    // Frame elements move with scrolling and are only known here: refresh them too.
+    if (await this.isOverlayActive(portOverride)) rawElements = await this.mergeFrames(portOverride, rawElements);
     const elements: NormalizedOverlayElement[] = rawElements.map((el) => {
       const norm = this.adapter.normalizePoint({ x: el.center.x, y: el.center.y });
       return {

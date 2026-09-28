@@ -17,6 +17,8 @@ export interface OverlayElementDescriptor {
     x: number;
     y: number;
   };
+  /** URL of the iframe the element lives in (absent for the page itself). */
+  frame?: string;
 }
 
 /**
@@ -92,6 +94,9 @@ export function buildManusOverlayInjectionScript(): string {
   }
 
   var currentElements = [];
+  // Elements of iframes, collected by ManusOverlayEngine in each frame's own world and already
+  // translated to this page's viewport (cross-site iframes cannot be read from here).
+  var frameElements = [];
   var isRendering = false;
 
   function renderOverlay() {
@@ -99,7 +104,9 @@ export function buildManusOverlayInjectionScript(): string {
     isRendering = true;
 
     try {
-      var rawItems = getVisibleInteractableElements();
+      var rawItems = getVisibleInteractableElements().concat(frameElements.map(function (f) {
+        return { el: null, tagName: f.tagName, type: f.type, role: f.role, text: f.text, rect: f.rect, center: f.center, frame: f.frame };
+      }));
       root.innerHTML = '';
       currentElements = [];
 
@@ -113,7 +120,7 @@ export function buildManusOverlayInjectionScript(): string {
         var item = rawItems[i];
         var sid = i + 1;
         var r = item.rect;
-        var color = classifySemanticColor(item.el);
+        var color = item.el ? classifySemanticColor(item.el) : SEMANTIC_PALETTE.GENERIC;
 
         var box = document.createElement('div');
         box.className = 'hy-badge-tag';
@@ -142,10 +149,9 @@ export function buildManusOverlayInjectionScript(): string {
           text: item.text,
           color: color.border,
           rect: item.rect,
-          center: {
-            x: Math.round(r.left + r.width / 2),
-            y: Math.round(r.top + r.height / 2)
-          }
+          // A point where the element is really on top (its centre may be covered or off screen).
+          center: item.center || { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) },
+          frame: item.frame || undefined
         });
       }
     } catch(err) {
@@ -157,17 +163,20 @@ export function buildManusOverlayInjectionScript(): string {
 
   renderOverlay();
 
-  // Bucle reactivo cada 250ms
-  var loopTimer = setInterval(renderOverlay, 250);
+  // Re-render when the page changes, coalesced (a busy SPA fires hundreds of mutations a second and
+  // re-scanning on each one froze heavy pages), plus a slow safety tick for CSS-only changes.
+  var pending = null;
+  function scheduleRender() {
+    if (pending) return;
+    pending = setTimeout(function () { pending = null; renderOverlay(); }, 120);
+  }
+  var loopTimer = setInterval(renderOverlay, 1000);
 
-  // MutationObserver para mutaciones dinámicas de frameworks
-  var observer = new MutationObserver(function() {
-    renderOverlay();
-  });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: false });
+  var observer = new MutationObserver(scheduleRender);
+  observer.observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled', 'aria-hidden'] });
 
   // Eventos de scroll y resize
-  var onScrollOrResize = function() { renderOverlay(); };
+  var onScrollOrResize = function() { scheduleRender(); };
   window.addEventListener('scroll', onScrollOrResize, { passive: true });
   window.addEventListener('resize', onScrollOrResize, { passive: true });
 
@@ -180,10 +189,23 @@ export function buildManusOverlayInjectionScript(): string {
     getElements: function() {
       return currentElements;
     },
+    // Several callers read .elements (viewer badges, badge clicks, vector vision); it did not exist.
+    get elements() {
+      return currentElements;
+    },
+    setFrameElements: function(list) {
+      frameElements = Array.isArray(list) ? list : [];
+      renderOverlay();
+      return currentElements;
+    },
     destroy: function() {
       if (this.timer) {
         clearInterval(this.timer);
         this.timer = null;
+      }
+      if (pending) {
+        clearTimeout(pending);
+        pending = null;
       }
       if (this.observer) {
         this.observer.disconnect();

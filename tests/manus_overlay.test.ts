@@ -28,10 +28,11 @@ describe('Capa Manus V5 Core Overlay', () => {
     expect(script).toContain('#FFFFFF'); // Blanco: Generic
   });
 
-  it('should include 250ms reactive loop and MutationObserver', () => {
+  it('re-renders on page changes (coalesced) with a slow safety tick', () => {
     const script = buildManusOverlayInjectionScript();
 
-    expect(script).toContain('setInterval(renderOverlay, 250)');
-    expect(script).toContain('new MutationObserver');
+    // Rescanning on every mutation, plus every 250 ms, froze heavy SPAs: changes are now coalesced.
+    expect(script).toContain('new MutationObserver(scheduleRender)');
+    expect(script).toContain('setInterval(renderOverlay, 1000)');
   });
 });
