@@ -28,16 +28,22 @@ export const core: any[] = [
   {
     name: 'omni_web',
     description:
-      'Act on any web page by NAME in a Hyperion profile, cheaply (text results, no screenshots). Actions: snapshot (list clickable things as id|role|text), click (target = visible text or badge id), type (never into password fields), press, goto, shot. Pass profile to pick the browser (opened if needed); omit it when only one is open. Returns what CHANGED and warns if nothing did.',
+      'Act on any web page by NAME in a Hyperion profile, cheaply (text results, no screenshots). Works inside iframes too. Actions: snapshot (list clickable things as id|role|text), click (target = visible text or badge id), type (never into password fields; keys:true for bank/validated inputs), press, goto, shot, select (value = option text, target = field label when ambiguous), print_pdf (value = .pdf path; target = the Print button of the site: same result as Save as PDF, with NO Windows dialog; hide = selectors to hide), wait (value = URL/text regex; until url_leaves e.g. after the user logs in, url_matches, text_appears), guard / unguard (value = button text such as "Ampliar sesión": pressed automatically whenever it appears, so the session does not expire), downloads (value = folder: downloads saved there with no dialog). Pass profile to pick the browser (opened if needed); omit it when only one is open. Returns what CHANGED and warns if nothing did.',
     inputSchema: {
       type: 'object',
       properties: {
-        action: { type: 'string', enum: ['snapshot', 'click', 'type', 'press', 'goto', 'shot'] },
+        action: { type: 'string', enum: ['snapshot', 'click', 'type', 'press', 'goto', 'shot', 'select', 'print_pdf', 'wait', 'guard', 'unguard', 'downloads'] },
         profile: { type: 'string', description: 'Hyperion profile name or id (see omni_agent_profile list).' },
         target: { type: 'string', description: 'Visible text of the element, or its badge id written as text (e.g. "12").' },
         index: { type: 'number', description: 'Which match (1-based) when several elements share the text.' },
-        value: { type: 'string', description: 'Text to type, URL for goto, key for press.' },
+        value: { type: 'string', description: 'Text to type, URL for goto, key for press, option text for select, .pdf path for print_pdf, regex for wait, button text for guard, folder for downloads.' },
         submit: { type: 'boolean' },
+        keys: { type: 'boolean', description: 'type: one real key event per character (inputs that ignore pasted text).' },
+        until: { type: 'string', enum: ['url_leaves', 'url_matches', 'text_appears'], description: 'wait: condition (default url_leaves).' },
+        timeout_ms: { type: 'number', description: 'wait: give up after this long (default 300000).' },
+        hide: { type: 'array', items: { type: 'string' }, description: 'print_pdf: CSS selectors hidden only while printing.' },
+        pages: { type: 'string', description: 'print_pdf: page ranges, e.g. "1".' },
+        header_footer: { type: 'boolean', description: 'print_pdf: date/URL header and footer like Chrome (default true).' },
         query: { type: 'string', description: 'snapshot: only elements containing this text.' },
         max: { type: 'number' },
         scale: { type: 'number', description: 'shot: explicit scale 0.05-1 (overrides max_side).' },
