@@ -17,6 +17,10 @@ interface CdpPortState {
   host: string;
   messageCallbacks: Map<number, { resolve: (val: any) => void; reject: (err: any) => void }>;
   connectingPromise: Promise<WebSocket> | null;
+  /** Tab the socket is attached to. */
+  targetId?: string;
+  /** Tab chosen with activateTarget: reconnects stay on it instead of taking the first page listed. */
+  selectedTargetId?: string;
 }
 
 export class ChromeConnection {
@@ -80,6 +84,12 @@ export class ChromeConnection {
     return this.lastUsedPort;
   }
 
+  /** Tab Hyperion is working on for a port (the one it is attached to, else the one last chosen). */
+  public getCurrentTargetId(portOverride?: number): string | undefined {
+    const state = this.getState(this.resolvePort(portOverride));
+    return (state.ws ? state.targetId : undefined) ?? state.selectedTargetId;
+  }
+
   public async listTargets(portOverride?: number): Promise<CdpTarget[]> {
     const port = this.resolvePort(portOverride);
     this.lastUsedPort = port;
@@ -105,7 +115,12 @@ export class ChromeConnection {
     // chrome://profile-picker means no profile was ever selected.
     const isRealPage = (t: CdpTarget) =>
       t.type === 'page' && !t.url.startsWith('chrome-extension://') && !t.url.startsWith('chrome://profile-picker');
-    const pageTarget = targets.find(isRealPage) || targets.find((t) => t.type === 'page') || targets[0];
+    const selected = this.getState(port).selectedTargetId;
+    const pageTarget =
+      (selected && targets.find((t) => t.id === selected && t.type === 'page')) ||
+      targets.find(isRealPage) ||
+      targets.find((t) => t.type === 'page') ||
+      targets[0];
 
     if (!pageTarget || !pageTarget.webSocketDebuggerUrl) {
       throw new Error(`No active CDP page target found on probed ports [${port}]`);
@@ -117,7 +132,8 @@ export class ChromeConnection {
     const port = this.resolvePort(portOverride);
     const state = this.getState(port);
     try {
-      await axios.get(`http://${state.host}:${port}/json/activate/${targetId}`, { timeout: 2000 });
+      await axios.get(`http://${state.host}:${port}/json/activate/${encodeURIComponent(targetId)}`, { timeout: 2000 });
+      state.selectedTargetId = targetId;
       // Reset this port's ws so its next command binds to the newly focused target.
       if (state.ws) {
         try { state.ws.close(); } catch {}
@@ -157,6 +173,7 @@ export class ChromeConnection {
       ws.on('open', () => {
         clearTimeout(timeout);
         state.ws = ws;
+        state.targetId = target.id;
         state.connectingPromise = null;
         logger.info('CDP', `Connected to Chrome target: "${target.title}" on port ${port}`);
         resolve(ws);
@@ -192,7 +209,11 @@ export class ChromeConnection {
     return state.connectingPromise;
   }
 
-  public async send(method: string, params: any = {}, portOverride?: number, timeoutMs = 15000): Promise<any> {
+  /**
+   * @param sessionId a flattened child session (Target.attachToTarget with flatten:true), e.g. a
+   *        cross-site iframe running in its own process.
+   */
+  public async send(method: string, params: any = {}, portOverride?: number, timeoutMs = 15000, sessionId?: string): Promise<any> {
     const port = this.resolvePort(portOverride);
     const ws = await this.getOrConnectWs(port);
     const state = this.getState(port);
@@ -215,7 +236,7 @@ export class ChromeConnection {
         },
       });
 
-      ws.send(JSON.stringify({ id, method, params }));
+      ws.send(JSON.stringify(sessionId ? { id, method, params, sessionId } : { id, method, params }));
     });
   }
 

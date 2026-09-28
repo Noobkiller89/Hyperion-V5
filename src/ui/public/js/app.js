@@ -326,20 +326,54 @@ function setupToolsControl() {
   const windowsSelect = document.getElementById('select-desktop-windows');
   const focusWindowBtn = document.getElementById('btn-focus-desktop-window');
 
-  // Function to refresh Chrome tabs
+  // Refresh the tab list without losing what the user picked (it used to be rebuilt every 4 s,
+  // which silently put the first tab back before the button was pressed).
+  let tabsSignature = '';
   async function refreshTabs() {
     if (!tabsSelect) return;
     try {
       const res = await fetch('/api/browser/tabs');
       const data = await res.json();
-      if (data.tabs && data.tabs.length > 0) {
-        tabsSelect.innerHTML = data.tabs
-          .map((t) => `<option value="${t.id}">${t.title || t.url}</option>`)
-          .join('');
-      } else {
-        tabsSelect.innerHTML = '<option value="">No hay pestañas detectadas</option>';
+      const tabs = data.tabs || [];
+      const signature = JSON.stringify(tabs.map((t) => [t.id, t.title, t.url])) + '|' + (data.activeId || '');
+      if (signature === tabsSignature) return;
+      tabsSignature = signature;
+      const keep = tabsSelect.value;
+      tabsSelect.innerHTML = '';
+      if (!tabs.length) {
+        tabsSelect.add(new Option('No hay pestañas detectadas', ''));
+        return;
       }
+      for (const t of tabs) {
+        // Option() sets text, never HTML: page titles cannot inject markup into the dashboard.
+        const label = `${t.id === data.activeId ? '● ' : ''}${t.title || t.url}`;
+        tabsSelect.add(new Option(label, t.id));
+      }
+      const pick = document.activeElement === tabsSelect && tabs.some((t) => t.id === keep) ? keep : data.activeId;
+      if (pick && tabs.some((t) => t.id === pick)) tabsSelect.value = pick;
     } catch {}
+  }
+
+  async function switchToTab(targetId) {
+    if (!targetId) return;
+    try {
+      const res = await fetch('/api/browser/switch-tab', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetId }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Pestaña cambiada en Chrome');
+        tabsSignature = '';
+        refreshTabs();
+        fetchSurfaceFrame('chrome', true);
+      } else {
+        showToast(`No se pudo cambiar de pestaña: ${data.error || 'la pestaña ya no existe'}`);
+      }
+    } catch (err) {
+      showToast(`Error al cambiar pestaña: ${err.message}`);
+    }
   }
 
   // Function to refresh Windows list
@@ -363,24 +397,8 @@ function setupToolsControl() {
   }
 
   if (switchTabBtn && tabsSelect) {
-    switchTabBtn.addEventListener('click', async () => {
-      const targetId = tabsSelect.value;
-      if (!targetId) return;
-      try {
-        const res = await fetch('/api/browser/switch-tab', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ targetId }),
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast('Pestaña cambiada en Chrome');
-          fetchSurfaceFrame('chrome', true);
-        }
-      } catch (err) {
-        showToast(`Error al cambiar pestaña: ${err.message}`);
-      }
-    });
+    tabsSelect.addEventListener('change', () => switchToTab(tabsSelect.value));
+    switchTabBtn.addEventListener('click', () => switchToTab(tabsSelect.value));
   }
 
   if (injectManusBtn) {
