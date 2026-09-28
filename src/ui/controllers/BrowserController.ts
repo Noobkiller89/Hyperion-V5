@@ -15,7 +15,8 @@ export class BrowserController {
           url: t.url,
           webSocketDebuggerUrl: t.webSocketDebuggerUrl,
         }));
-      res.json({ success: true, count: tabs.length, tabs, port: chromeConnection.getCurrentPort() });
+      const port = chromeConnection.getCurrentPort();
+      res.json({ success: true, count: tabs.length, tabs, port, activeId: chromeConnection.getCurrentTargetId(port) });
     } catch (err: any) {
       logger.error('BROWSER_CONTROLLER', `Failed to list tabs: ${err.message}`);
       res.status(500).json({ error: err.message });

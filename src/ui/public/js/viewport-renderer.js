@@ -64,9 +64,9 @@ export function renderViewportFrame(surface, frameData) {
   }
 }
 
-export async function fetchSurfaceFrame(surface) {
+export async function fetchSurfaceFrame(surface, force = false) {
   try {
-    const res = await fetch(`/api/stream/frame/${surface}`);
+    const res = await fetch(`/api/stream/frame/${surface}${force ? '?force=true' : ''}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const frame = await res.json();
     renderViewportFrame(surface, frame);
