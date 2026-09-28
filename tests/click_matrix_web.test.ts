@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { spawn, ChildProcess } from 'node:child_process';
+import { spawn, spawnSync, ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
@@ -63,10 +63,16 @@ describe.skipIf(!chromium)('Click matrix on a real browser', () => {
       await new Promise((r) => setTimeout(r, 100));
     }
     vi.spyOn(agentProfileManager, 'resolveTarget').mockResolvedValue({ profile: 'matrix-test', port });
-    await chromeConnection.send('Page.navigate', { url: `data:text/html,${encodeURIComponent(PAGE)}` }, port);
+    // The first load in a brand-new profile can take several seconds on Windows: wait until it is done.
+    await chromeConnection.send('Page.navigate', { url: `data:text/html,${encodeURIComponent(PAGE)}` }, port, 60000);
+    for (let i = 0; i < 100; i++) {
+      const ready = await chromeConnection.send('Runtime.evaluate', { expression: 'document.readyState==="complete"&&!!document.body&&document.body.children.length>0', returnByValue: true }, port).catch(() => null);
+      if (ready?.result?.value) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
     await new Promise((r) => setTimeout(r, 500));
     await chromeConnection.send('Runtime.evaluate', { expression: 'window.scrollTo(0, 1200)' }, port);
-  }, 30000);
+  }, 90000);
 
   afterAll(async () => {
     vi.restoreAllMocks();
@@ -74,8 +80,15 @@ describe.skipIf(!chromium)('Click matrix on a real browser', () => {
       await chromeConnection.send('Browser.close', {}, port, 3000);
     } catch {}
     await new Promise((r) => setTimeout(r, 300));
-    proc?.kill(); // our own child, by PID
-    fs.rmSync(dir, { recursive: true, force: true });
+    // Our own child, by PID. On Windows kill() leaves Chrome's child processes holding the profile
+    // folder, so take the whole tree down by PID (never by image name).
+    if (process.platform === 'win32' && proc?.pid) spawnSync('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { stdio: 'ignore' });
+    else proc?.kill();
+    try {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
+    } catch {
+      // Windows can hold the temp profile a little longer; it is only a temp folder.
+    }
   });
 
   it('the shot shows what is on screen, with a grid, and a click on the right cell hits the button', async () => {

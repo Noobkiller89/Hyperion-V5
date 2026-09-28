@@ -192,6 +192,19 @@ export class ManusOverlayEngine {
 
   public async injectOverlay(portOverride?: number): Promise<{ count: number; elements: NormalizedOverlayElement[] }> {
     await this.refreshAdapterDimensions(portOverride);
+    // A page that is still loading (just navigated, data: URLs on Windows) has no <body> yet and the
+    // injection threw "Cannot read properties of null (reading 'appendChild')". Wait for it (max ~5 s).
+    await chromeConnection
+      .send(
+        'Runtime.evaluate',
+        {
+          expression: 'new Promise(function(r){var n=0;(function t(){if(document.body||n++>50)return r(!!document.body);setTimeout(t,100)})()})',
+          returnByValue: true,
+          awaitPromise: true,
+        },
+        portOverride
+      )
+      .catch(() => {});
     const script = buildManusOverlayInjectionScript();
     const result = await chromeConnection.send('Runtime.evaluate', {
       expression: script,
