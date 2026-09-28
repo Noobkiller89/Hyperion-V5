@@ -16,15 +16,41 @@ import { clickMatrix, drawGrid } from '../../vision/ClickMatrix.js';
  */
 export interface WebActionArgs {
   profile?: string;
-  action: 'snapshot' | 'click' | 'type' | 'goto' | 'press' | 'shot';
+  action:
+    | 'snapshot'
+    | 'click'
+    | 'type'
+    | 'goto'
+    | 'press'
+    | 'shot'
+    | 'select'
+    | 'print_pdf'
+    | 'wait'
+    | 'guard'
+    | 'unguard'
+    | 'downloads';
   /** Visible text of the element (case-insensitive) or its numeric badge id. */
   target?: string | number;
   /** Which match to use when several elements share the text (1-based). */
   index?: number;
-  /** Text to type (type) or URL (goto) or key name (press). */
+  /**
+   * Text to type (type), URL (goto), key name (press), option text (select), output file (print_pdf),
+   * URL/text pattern (wait), button text (guard) or folder (downloads).
+   */
   value?: string;
   /** type: press Enter after typing. */
   submit?: boolean;
+  /** type: send one real key event per character (for inputs whose validation only listens to keys). */
+  keys?: boolean;
+  /** wait: what to wait for (default url_leaves: the URL stops matching value, e.g. after a login). */
+  until?: 'url_leaves' | 'url_matches' | 'text_appears';
+  timeout_ms?: number;
+  /** print_pdf: CSS selectors hidden only while printing (side menus, chat widgets). */
+  hide?: string[];
+  /** print_pdf: page ranges such as "1" (default: all). */
+  pages?: string;
+  /** print_pdf: date/title/URL header and footer like Chrome's own "Save as PDF" (default true). */
+  header_footer?: boolean;
   /** snapshot: only elements containing this text. */
   query?: string;
   max?: number;
@@ -96,11 +122,41 @@ async function page(port: number) {
   return { url: await evalIn(port, 'location.href'), title: await evalIn(port, 'document.title') };
 }
 
+/**
+ * JS prelude that lists the top document plus every same-origin frame (nested), and maps a rect
+ * inside any of them to top-page viewport coordinates, so real mouse events land on it.
+ */
+const FRAMES_JS = `var __docs=[];(function w(d){__docs.push(d);var fs=d.querySelectorAll('iframe,frame');for(var i=0;i<fs.length;i++){try{if(fs[i].contentDocument)w(fs[i].contentDocument)}catch(e){}}})(document);
+function __toTop(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,win=el.ownerDocument.defaultView;
+while(win&&win!==window.top&&win.frameElement){var fe=win.frameElement,fr=fe.getBoundingClientRect();x+=fr.left+fe.clientLeft;y+=fr.top+fe.clientTop;win=win.parent}return {x:x,y:y}}
+function __visible(el){var r=el.getBoundingClientRect();if(!r.width||!r.height)return false;var c=el.ownerDocument.defaultView.getComputedStyle(el);return c.visibility!=='hidden'&&c.display!=='none'}`;
+
+/** Buttons that keep a session alive ("Ampliar sesión", "Stay signed in"), pressed for real every few seconds. */
+const guards = new Map<number, { text: string; timer: NodeJS.Timeout; presses: number }>();
+
+async function realClick(port: number, x: number, y: number): Promise<void> {
+  for (const type of MOUSE) {
+    await chromeConnection.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, port);
+  }
+}
+
+async function findButton(port: number, text: string): Promise<{ x: number; y: number } | null> {
+  return evalIn(
+    port,
+    `(function(){${FRAMES_JS}var t=${JSON.stringify(text.trim().toLowerCase())};
+for(var i=0;i<__docs.length;i++){var els=__docs[i].querySelectorAll('button,a,[role=button],input[type=button],input[type=submit]');
+for(var j=0;j<els.length;j++){var e=els[j];var s=(e.innerText||e.value||'').replace(/\\s+/g,' ').trim().toLowerCase();if(s===t&&__visible(e))return __toTop(e)}}return null})()`
+  );
+}
+
 function pickTarget(els: NormalizedOverlayElement[], target: string | number, index?: number): NormalizedOverlayElement {
   if (typeof target === 'number' || /^\d+$/.test(String(target))) {
     const el = els.find((e) => e.sid === Number(target));
-    if (!el) throw new Error(`Badge [${target}] not found. Take a snapshot first.`);
-    return el;
+    if (el) return el;
+    // Not a badge: numbers are also visible text (order ids, amounts, transaction numbers).
+    if (!usable(els).some((e) => label(e).toLowerCase().includes(String(target)))) {
+      throw new Error(`Neither a badge [${target}] nor an element with that text is on screen. Take a snapshot first.`);
+    }
   }
   const t = String(target).trim().toLowerCase();
   const named = usable(els);
@@ -116,6 +172,122 @@ function pickTarget(els: NormalizedOverlayElement[], target: string | number, in
 export async function webAction(args: WebActionArgs): Promise<Record<string, unknown>> {
   const { profile, port } = await agentProfileManager.resolveTarget(args.profile);
   const base = { profile, port };
+
+  if (args.action === 'downloads') {
+    // Files the page downloads land in this folder, with no Save dialog.
+    if (!args.value) throw new Error('downloads needs value = the folder to save into.');
+    fs.mkdirSync(args.value, { recursive: true });
+    try {
+      await chromeConnection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: args.value }, port);
+    } catch {
+      await chromeConnection.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: args.value }, port);
+    }
+    return { ...base, downloads: args.value };
+  }
+
+  if (args.action === 'wait') {
+    // e.g. wait for the user to finish a login (URL leaves /login), then carry on at once.
+    if (!args.value) throw new Error('wait needs value = a URL fragment/regex or a text.');
+    const until = args.until || 'url_leaves';
+    const re = new RegExp(args.value, 'i');
+    const deadline = Date.now() + (args.timeout_ms || 300000);
+    while (Date.now() < deadline) {
+      try {
+        const url = String(await evalIn(port, 'location.href'));
+        const ok =
+          until === 'url_leaves' ? !re.test(url) : until === 'url_matches' ? re.test(url) : re.test(String(await evalIn(port, `(function(){${FRAMES_JS}return __docs.map(function(d){return d.body?d.body.innerText:''}).join('\\n')})()`)));
+        if (ok) return { ...base, done: true, until, ...(await page(port)) };
+      } catch {
+        // mid-navigation: the context is being replaced, try again
+      }
+      await sleep(1500);
+    }
+    return { ...base, done: false, until, warning: `Timed out waiting (${until} ${args.value}).`, ...(await page(port)) };
+  }
+
+  if (args.action === 'guard') {
+    // Keeps pressing a button (in any same-origin frame) whenever it shows up: session-expiry popups
+    // give ~10 s and then log the user out in the middle of a task.
+    if (!args.value) throw new Error('guard needs value = the button text, e.g. "Ampliar sesión".');
+    clearInterval(guards.get(port)?.timer);
+    const g = { text: args.value, presses: 0, timer: undefined as unknown as NodeJS.Timeout };
+    g.timer = setInterval(async () => {
+      try {
+        const p = await findButton(port, g.text);
+        if (p) {
+          await realClick(port, p.x, p.y);
+          g.presses++;
+        }
+      } catch {
+        // tab busy or navigating; next tick
+      }
+    }, 4000);
+    g.timer.unref?.();
+    guards.set(port, g);
+    return { ...base, guarding: args.value, every_ms: 4000 };
+  }
+
+  if (args.action === 'unguard') {
+    const g = guards.get(port);
+    clearInterval(g?.timer);
+    guards.delete(port);
+    return { ...base, stopped: g?.text || null, presses: g?.presses || 0 };
+  }
+
+  if (args.action === 'print_pdf') {
+    // Same output as the site's own "Print > Save as PDF", without the Windows print dialog:
+    // window.print is stubbed in every same-origin frame, the site's print button (target) is
+    // pressed so it builds its print view, and Page.printToPDF renders it.
+    if (!args.value) throw new Error('print_pdf needs value = the .pdf file to write.');
+    const HOOK = `(function(){${FRAMES_JS}window.top.__hyPrinted=0;__docs.forEach(function(d){var w=d.defaultView;if(!w.__hyOrigPrint)w.__hyOrigPrint=w.print;w.print=function(){window.top.__hyPrinted++}});return __docs.length})()`;
+    await evalIn(port, HOOK);
+    if (args.target !== undefined) {
+      const ov = await manusOverlayEngine.injectOverlay(port);
+      const el = pickTarget(ov.elements, args.target, args.index);
+      await manusOverlayEngine.clearOverlay(port);
+      await realClick(port, el.center.x, el.center.y);
+      for (let i = 0; i < 20 && !(await evalIn(port, 'window.top.__hyPrinted')); i++) await sleep(250);
+      await sleep(600);
+    } else {
+      await manusOverlayEngine.clearOverlay(port);
+    }
+    const hide = (args.hide || []).join(',');
+    if (hide) {
+      await evalIn(port, `(function(){var s=document.createElement('style');s.id='hy-print-hide';s.textContent=${JSON.stringify(hide + '{display:none!important}')};document.head.appendChild(s)})()`);
+    }
+    let pdf: any;
+    try {
+      pdf = await chromeConnection.send(
+        'Page.printToPDF',
+        {
+          displayHeaderFooter: args.header_footer !== false,
+          printBackground: false,
+          paperWidth: 8.5,
+          paperHeight: 11,
+          marginTop: 0.4,
+          marginBottom: 0.4,
+          marginLeft: 0.4,
+          marginRight: 0.4,
+          ...(args.pages ? { pageRanges: args.pages } : {}),
+        },
+        port,
+        60000
+      );
+    } finally {
+      await evalIn(port, `(function(){var s=document.getElementById('hy-print-hide');if(s)s.remove();${FRAMES_JS}__docs.forEach(function(d){var w=d.defaultView;if(w.__hyOrigPrint){w.print=w.__hyOrigPrint;delete w.__hyOrigPrint}})})()`).catch(() => {});
+    }
+    const bytes = Buffer.from(pdf.data, 'base64');
+    fs.mkdirSync(path.dirname(args.value), { recursive: true });
+    fs.writeFileSync(args.value, bytes);
+    const printed = args.target !== undefined ? Number(await evalIn(port, 'window.top.__hyPrinted || 0')) : undefined;
+    return {
+      ...base,
+      file: args.value,
+      bytes: bytes.length,
+      ...(printed !== undefined ? { print_button_used: printed > 0 } : {}),
+      ...(printed === 0 ? { warning: 'The button did not call print(); the PDF is the page as it is on screen.' } : {}),
+    };
+  }
 
   if (args.action === 'goto') {
     if (!args.value || !/^https?:\/\//i.test(args.value)) throw new Error('goto needs value = an http(s) URL.');
@@ -206,6 +378,23 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
     for (const type of ['keyDown', 'keyUp']) {
       await chromeConnection.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: codes[key] || 0, ...(type === 'keyDown' && key === 'Enter' ? { text: '\r' } : {}) }, port);
     }
+  } else if (args.action === 'select') {
+    // <select> in the page or any same-origin frame, chosen by the text of the option; target narrows
+    // it down by the field's label/name when several selects offer the same option.
+    if (!args.value) throw new Error('select needs value = the visible text of the option.');
+    const r = await evalIn(
+      port,
+      `(function(){${FRAMES_JS}var want=${JSON.stringify(args.value.trim().toLowerCase())},near=${JSON.stringify(args.target === undefined ? '' : String(args.target).toLowerCase())},c=[];
+__docs.forEach(function(d){var ss=d.querySelectorAll('select');for(var i=0;i<ss.length;i++){var s=ss[i];if(!__visible(s))continue;var os=[].slice.call(s.options);
+var o=os.filter(function(o){return o.text.trim().toLowerCase()===want})[0]||os.filter(function(o){return o.text.trim().toLowerCase().indexOf(want)>=0})[0];if(!o)continue;
+var lab=((s.labels&&s.labels[0]&&s.labels[0].innerText)||'')+' '+(s.name||'')+' '+(s.id||'')+' '+(s.getAttribute('aria-label')||'');c.push({s:s,o:o,lab:lab.toLowerCase()})}});
+if(near)c=c.filter(function(x){return x.lab.indexOf(near)>=0});
+if(!c.length)return {error:'No visible select offers "'+want+'"'+(near?' near "'+near+'"':'')};
+if(c.length>1)return {error:c.length+' selects offer "'+want+'"; pass target = the field label/name to choose one.'};
+var s=c[0].s,o=c[0].o,W=s.ownerDocument.defaultView;s.value=o.value;s.dispatchEvent(new W.Event('input',{bubbles:true}));s.dispatchEvent(new W.Event('change',{bubbles:true}));
+return {selected:o.text.trim(),field:s.name||s.id||'',matches:c.length}})()`
+    );
+    if (r?.error) throw new Error(r.error);
   } else {
     if (args.target === undefined) throw new Error(`${args.action} needs a target (element text or badge id).`);
     const el = pickTarget(before.elements, args.target, args.index);
@@ -218,8 +407,19 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
     if (args.action === 'type') {
       await sleep(200);
       if (args.value === undefined) throw new Error('type needs value.');
-      await chromeConnection.send('Input.insertText', { text: args.value }, port);
-      typedLen = Number(await evalIn(port, '(document.activeElement && document.activeElement.value ? document.activeElement.value.length : 0)'));
+      if (args.keys) {
+        // Clear, then one keyDown/keyUp per character: masked/validated inputs (bank forms,
+        // Angular input directives) ignore insertText and only react to real key events.
+        await evalIn(port, `(function(){var a=document.activeElement;while(a&&a.contentDocument&&a.contentDocument.activeElement)a=a.contentDocument.activeElement;if(a&&'value' in a){a.value='';a.dispatchEvent(new a.ownerDocument.defaultView.Event('input',{bubbles:true}))}})()`);
+        for (const ch of args.value) {
+          await chromeConnection.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch, unmodifiedText: ch }, port);
+          await chromeConnection.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }, port);
+        }
+      } else {
+        await chromeConnection.send('Input.insertText', { text: args.value }, port);
+      }
+      // The focused field may be inside a (same-origin) iframe: follow activeElement down.
+      typedLen = Number(await evalIn(port, '(function(){var a=document.activeElement;while(a&&a.contentDocument&&a.contentDocument.activeElement)a=a.contentDocument.activeElement;return a&&a.value?a.value.length:0})()'));
       if (args.submit) {
         for (const type of ['keyDown', 'keyUp']) {
           await chromeConnection.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) }, port);
