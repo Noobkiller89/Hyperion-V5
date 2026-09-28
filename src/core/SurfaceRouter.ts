@@ -35,6 +35,16 @@ export interface RouteSeeResult {
   summary: string;
 }
 
+/** {x,y} or "x,y" -> point; anything else -> null. */
+function parsePoint(target: unknown): { x: number; y: number } | null {
+  if (target && typeof target === 'object' && 'x' in target && 'y' in target) {
+    const { x, y } = target as { x: unknown; y: unknown };
+    return Number.isFinite(Number(x)) && Number.isFinite(Number(y)) ? { x: Number(x), y: Number(y) } : null;
+  }
+  const m = typeof target === 'string' ? /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/.exec(target) : null;
+  return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+}
+
 export class SurfaceRouter {
   private static instance: SurfaceRouter;
 
@@ -136,6 +146,11 @@ export class SurfaceRouter {
    */
   public async routeClick(target: string | number | { x: number; y: number }, surfaceHint?: string): Promise<RouteClickResult> {
     logger.info('ROUTER', `Routing click action to target: ${JSON.stringify(target)} (hint: ${surfaceHint || 'none'})`);
+
+    // "x,y" strings are coordinates on every surface (mobile used to read them as a resource id,
+    // web as a CSS selector).
+    const point = parsePoint(target);
+    if (point) target = point;
 
     // Explicit surface hint resolution
     if (surfaceHint === 'mobile' || surfaceHint === 'android') {
@@ -239,8 +254,8 @@ export class SurfaceRouter {
       }
     }
 
-    // Click by CSS selector - find bounding center
-    let center = { x: 500, y: 300 };
+    // Click by CSS selector - find bounding center (no element -> no click; it used to click 500,300)
+    let center: { x: number; y: number } | null = null;
     try {
       const evalCenter = await chromeConnection.send('Runtime.evaluate', {
         expression: `
@@ -260,25 +275,20 @@ export class SurfaceRouter {
       logger.debug('ROUTER', `Strategy skipped: ${err.message}`);
     }
 
+    if (!center) {
+      return { success: false, surface: 'web', targetType: 'selector', details: { target, error: 'No element matches this selector.' } };
+    }
     const ok = await cdpNativeTools.click(center.x, center.y, 'left');
     return { success: ok, surface: 'web', targetType: 'selector', details: { target, center } };
   }
 
   private async executeDesktopClick(target: string | number | { x: number; y: number }): Promise<RouteClickResult> {
-    let x = 960;
-    let y = 540;
-
-    if (typeof target === 'object' && 'x' in target && 'y' in target) {
-      x = target.x;
-      y = target.y;
-    } else if (typeof target === 'string' && target.includes(',')) {
-      const [sx, sy] = target.split(',').map((v) => parseInt(v.trim(), 10));
-      if (!isNaN(sx) && !isNaN(sy)) {
-        x = sx;
-        y = sy;
-      }
+    // Never guess: this used to click the middle of the screen (960,540) when it could not read the target.
+    const point = parsePoint(target);
+    if (!point) {
+      return { success: false, surface: 'desktop', targetType: 'coordinate', details: { error: `Not a coordinate: ${JSON.stringify(target)}. Use at:"C7" after omni_shot, or "x,y".` } };
     }
-
+    const { x, y } = point;
     const ok = await win32Superpowers.click(x, y);
     return {
       success: ok,
@@ -298,6 +308,41 @@ export class SurfaceRouter {
       return { success: ok, surface: 'mobile', targetType: 'coordinate', details: target };
     }
     return { success: false, surface: 'mobile', targetType: 'android_id' };
+  }
+
+  /**
+   * Click-matrix clicks: a point already converted to the surface's own coordinates, delivered to
+   * the exact browser profile / phone the screenshot came from.
+   */
+  public async clickPoint(
+    surface: 'web' | 'desktop' | 'mobile',
+    x: number,
+    y: number,
+    target?: { port?: number; profile?: string; device?: string },
+    meta: Record<string, unknown> = {}
+  ): Promise<RouteClickResult> {
+    logger.info('ROUTER', `Matrix click on ${surface} at (${x}, ${y}) ${JSON.stringify(meta)}`);
+    let ok = false;
+    if (surface === 'web') {
+      if (target?.port) {
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'] as const) {
+          await chromeConnection.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, target.port);
+        }
+        ok = true;
+      } else {
+        ok = await cdpNativeTools.click(x, y, 'left');
+      }
+    } else if (surface === 'desktop') {
+      ok = await win32Superpowers.click(x, y);
+    } else {
+      ok = await artemisSuperpowers.click({ coordinates: { x, y } }, target?.device);
+    }
+    return {
+      success: ok,
+      surface,
+      targetType: 'coordinate',
+      details: { x, y, ...meta, ...(target?.profile ? { profile: target.profile } : {}), next: 'Take a new omni_shot to verify the result before the next click.' },
+    };
   }
 
   /**

@@ -50,6 +50,7 @@ export interface SurfaceFrame {
   timestamp: number;
   format: 'jpeg' | 'png';
   dataUrl: string; // base64 data:image/...
+  /** Size of the surface in its own CLICK coordinates (CSS px for Chrome, screen px otherwise). */
   width: number;
   height: number;
   badges?: Array<{
@@ -82,8 +83,11 @@ export interface BadgeClickPayload {
 
 export interface CoordinateClickPayload {
   surface: SurfaceType;
-  x: number;
-  y: number;
+  /** Surface coordinates, or nx/ny: 0..1 of the frame, converted with the frame's real size. */
+  x?: number;
+  y?: number;
+  nx?: number;
+  ny?: number;
   button?: 'left' | 'right' | 'middle';
 }
 

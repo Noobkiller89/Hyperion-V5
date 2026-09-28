@@ -30,6 +30,10 @@ CÓMO TRABAJAR
   el mouse fisico: el usuario puede seguir trabajando a la vez. Usa mouse/teclado
   Win32 real solo para lo que no es navegador (un juego, una app de escritorio) o si
   CDP y tus herramientas fallan.
+- Para hacer clic en algo que VES (web, escritorio o movil): omni_shot trae una matriz
+  (columnas A,B,C... filas 1,2,3...) dibujada encima; usa omni_click { surface, at: "C7" }.
+  No calcules escalas ni escribas codigo para un clic. Objetivo pequeño: omni_shot con
+  region (zoom) y clic en la nueva matriz.
 - Antes de un clic en el navegador inspecciona la capa Manus ([sid]); despues de cada
   accion verifica el cambio real (DOM o captura) antes de decir que funciono. Si falla,
   di el motivo real. Nunca reportes exito sin verificarlo.

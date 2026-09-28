@@ -4,6 +4,28 @@ import { win32Superpowers } from '../../desktop/Win32Superpowers.js';
 import { artemisSuperpowers } from '../../mobile/ArtemisSuperpowers.js';
 import { dynamicPortManager } from '../../core/DynamicPortManager.js';
 import { logger } from '../../core/Logger.js';
+import sharp from 'sharp';
+
+/** Real pixel size of a captured image (reads the header only). */
+async function imageSize(b64: string): Promise<{ width: number; height: number } | null> {
+  try {
+    const m = await sharp(Buffer.from(b64, 'base64')).metadata();
+    return m.width && m.height ? { width: m.width, height: m.height } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Chrome clicks are in CSS px of the viewport; a screenshot is in device px (bigger on HiDPI). */
+async function chromeViewport(port?: number): Promise<{ width: number; height: number } | null> {
+  try {
+    const m = await chromeConnection.send('Page.getLayoutMetrics', {}, port);
+    const v = m?.cssVisualViewport || m?.visualViewport;
+    return v?.clientWidth && v?.clientHeight ? { width: Math.round(v.clientWidth), height: Math.round(v.clientHeight) } : null;
+  } catch {
+    return null;
+  }
+}
 
 export class FramebufferStreamer {
   private static instance: FramebufferStreamer;
@@ -15,6 +37,12 @@ export class FramebufferStreamer {
       FramebufferStreamer.instance = new FramebufferStreamer();
     }
     return FramebufferStreamer.instance;
+  }
+
+  /** Click-space size of the last real frame of a surface (for clicks given as 0..1 of the frame). */
+  public lastSize(surface: StreamSurface): { width: number; height: number } | null {
+    const f = this.frameCache.get(surface)?.frame;
+    return f && !f.dataUrl.startsWith('data:image/svg') ? { width: f.width, height: f.height } : null;
   }
 
   public async captureFrame(surface: StreamSurface, forceFresh = false): Promise<SurfaceFrame> {
@@ -94,8 +122,7 @@ export class FramebufferStreamer {
             timestamp,
             format: 'jpeg',
             dataUrl: `data:image/jpeg;base64,${res.data}`,
-            width: 1280,
-            height: 720,
+            ...((await chromeViewport()) ?? (await imageSize(res.data)) ?? { width: 1280, height: 720 }),
             badges,
           };
         }
@@ -117,8 +144,7 @@ export class FramebufferStreamer {
           timestamp,
           format: 'png',
           dataUrl: `data:image/png;base64,${b64}`,
-          width: 1920,
-          height: 1080,
+          ...((await imageSize(b64)) ?? { width: 1920, height: 1080 }),
         };
       }
     } catch (err: any) {
@@ -138,8 +164,7 @@ export class FramebufferStreamer {
           timestamp,
           format: 'png',
           dataUrl: `data:image/png;base64,${b64}`,
-          width: 1080,
-          height: 2400,
+          ...((await imageSize(b64)) ?? { width: 1080, height: 2400 }),
         };
       }
     } catch (err: any) {
@@ -161,8 +186,7 @@ export class FramebufferStreamer {
           timestamp,
           format: 'png',
           dataUrl: `data:image/png;base64,${b64}`,
-          width: 1920,
-          height: 1080,
+          ...((await imageSize(b64)) ?? { width: 1920, height: 1080 }),
         };
       }
     } catch (err: any) {
@@ -196,8 +220,7 @@ export class FramebufferStreamer {
             timestamp,
             format: 'jpeg',
             dataUrl: `data:image/jpeg;base64,${res.data}`,
-            width: 1280,
-            height: 720,
+            ...((await chromeViewport(port)) ?? (await imageSize(res.data)) ?? { width: 1280, height: 720 }),
           };
         }
       }
