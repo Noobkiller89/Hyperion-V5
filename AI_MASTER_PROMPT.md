@@ -61,6 +61,14 @@ REGLA DE ORO SOBRE EL CÓDIGO PÚBLICO
 
 ---
 
+## Cualquier IA: PC, navegador o teléfono
+
+- **PC con MCP** (Claude Code, Cursor, VS Code, Antigravity...): el prompt de arriba, tal cual.
+- **Navegador o teléfono sin MCP**: el `.bat` con `--lan` (o `HYPERION_UI_LAN=1`) abre el dashboard a la red local, protegido por token — imprime la URL al arrancar, tipo `http://<ip-de-esta-pc>:<puerto>/?t=<token>`. Se abre esa URL una vez desde el navegador o el teléfono (misma WiFi) y ya queda con sesión. Una IA sin MCP pero con acceso a internet/fetch puede llamar la misma API REST (`/api/...`) mandando ese token en la cabecera `X-Hyperion-Token`.
+- El token real de cada arranque también queda en `.hyperion/runtime/mission_control.token` (local, no se publica).
+
+---
+
 ## Por qué estas reglas
 
 - `hyperion_status` siempre existe como *tool*, así que funciona en clientes MCP que no soportan *prompts* ni *resources*. `omni_tools_catalog` + `omni_suggest` evitan que la IA "olvide" que una herramienta existe.
