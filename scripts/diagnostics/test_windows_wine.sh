@@ -29,8 +29,9 @@ cd "$work/repo"
 npm ci --os=win32 --cpu=x64 --ignore-scripts >/dev/null
 
 export WINEPREFIX="$work/prefix" WINEDEBUG=-all
-# Windows node.exe under Wine cannot write to a Linux pipe (EBADF), so send output to a file.
+# Windows node.exe under Wine cannot use a Linux pipe as stdin or stdout (EBADF): read from
+# /dev/null and write to a file.
 status=0
-wine "$node_dir/node.exe" node_modules/vitest/vitest.mjs run --no-color "$@" > "$work/result.txt" 2>&1 || status=$?
+wine "$node_dir/node.exe" node_modules/vitest/vitest.mjs run --no-color "$@" < /dev/null > "$work/result.txt" 2>&1 || status=$?
 cat "$work/result.txt"
 exit "$status"
