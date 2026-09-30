@@ -59,6 +59,8 @@ export interface SurfaceFrame {
     text: string;
     center: { x: number; y: number };
   }>;
+  /** Manus overlay pause state, read back live — the user can also toggle it from the on-page button. */
+  manusPaused?: boolean;
 }
 
 export interface TacticalMacro {

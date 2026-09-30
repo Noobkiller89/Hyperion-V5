@@ -160,6 +160,8 @@ export class MissionControlServer {
     this.app.post('/api/browser/switch-tab', BrowserController.switchTab);
     this.app.post('/api/browser/overlay/inject', BrowserController.injectOverlay);
     this.app.post('/api/browser/overlay/kill', BrowserController.killOverlay);
+    this.app.post('/api/browser/overlay/pause', BrowserController.pauseOverlay);
+    this.app.post('/api/browser/overlay/resume', BrowserController.resumeOverlay);
 
     // Server Management, Health & Preflight Toolchain (Fase 10)
     this.app.get('/api/server/status', ServerUiController.getServerStatus);

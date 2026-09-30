@@ -79,7 +79,10 @@ export function buildManusOverlayInjectionScript(): string {
       '#hyperion-overlay-root { position: fixed; inset: 0; pointer-events: none; z-index: 2147483647; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; }',
       '.hy-hud-banner { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); background: rgba(10, 15, 30, 0.92); color: #00FFCC; border: 1px solid #00FFCC; border-radius: 6px; padding: 4px 14px; font: bold 11px monospace; box-shadow: 0 4px 16px rgba(0,0,0,0.5); pointer-events: none; z-index: 2147483647; white-space: nowrap; }',
       '.hy-badge-tag { position: fixed; pointer-events: none; border: 2px solid; border-radius: 4px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: flex-start; font: bold 10px/12px monospace; color: #FFFFFF; text-shadow: 0 0 3px #000, 0 0 6px #000; padding: 1px 3px; z-index: 2147483647; }',
-      '.hy-badge-pill { background: rgba(0,0,0,0.85); border-radius: 3px; padding: 1px 4px; margin-top: -2px; margin-left: -2px; border: 1px solid; border-color: inherit; }'
+      '.hy-badge-pill { background: rgba(0,0,0,0.85); border-radius: 3px; padding: 1px 4px; margin-top: -2px; margin-left: -2px; border: 1px solid; border-color: inherit; }',
+      '.hy-toggle-btn { position: fixed; bottom: 10px; right: 10px; pointer-events: auto; cursor: pointer; background: rgba(10, 15, 30, 0.92); color: #00FFCC; border: 1px solid #00FFCC; border-radius: 20px; padding: 6px 12px; font: bold 11px monospace; box-shadow: 0 4px 16px rgba(0,0,0,0.5); z-index: 2147483647; white-space: nowrap; user-select: none; transition: opacity 0.15s; }',
+      '.hy-toggle-btn:hover { opacity: 0.85; }',
+      '.hy-toggle-btn.hy-paused { color: #FFCC00; border-color: #FFCC00; }'
     ].join('\\n');
     document.head.appendChild(style);
   }
@@ -92,6 +95,23 @@ export function buildManusOverlayInjectionScript(): string {
     root.id = ROOT_ID;
     document.documentElement.appendChild(root);
   }
+
+  // On-page pause/resume control, kept OUTSIDE root so it stays visible and clickable even while
+  // root is display:none (paused) — otherwise the user would have no way to resume from the page
+  // itself and would have to go back to the dashboard.
+  var TOGGLE_ID = 'hyperion-manus-toggle';
+  var existingToggle = document.getElementById(TOGGLE_ID);
+  if (existingToggle) existingToggle.remove();
+  var toggleBtn = document.createElement('div');
+  toggleBtn.id = TOGGLE_ID;
+  toggleBtn.className = 'hy-toggle-btn';
+  toggleBtn.textContent = '⏸ Manus';
+  toggleBtn.addEventListener('click', function () {
+    var s = window.__HY_MANUS_SINGLETON;
+    if (!s) return;
+    if (s.paused) { s.resume(); } else { s.pause(); }
+  });
+  document.documentElement.appendChild(toggleBtn);
 
   var currentElements = [];
   // Elements of iframes, collected by ManusOverlayEngine in each frame's own world and already
@@ -186,8 +206,32 @@ export function buildManusOverlayInjectionScript(): string {
     timer: loopTimer,
     observer: observer,
     scrollListener: onScrollOrResize,
+    paused: false,
     getElements: function() {
       return currentElements;
+    },
+    // Hides the badges and stops the render loop WITHOUT wiping currentElements/the singleton, so the
+    // user can click around the real page with nothing on top, and resuming is instant (no re-scan,
+    // sid numbers stay the same) instead of a full destroy()+reinject().
+    pause: function() {
+      if (this.paused) return;
+      this.paused = true;
+      root.style.display = 'none';
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      if (pending) { clearTimeout(pending); pending = null; }
+      if (this.observer) { this.observer.disconnect(); }
+      toggleBtn.textContent = '▶ Manus';
+      toggleBtn.classList.add('hy-paused');
+    },
+    resume: function() {
+      if (!this.paused) return;
+      this.paused = false;
+      root.style.display = '';
+      if (!this.timer) { this.timer = setInterval(renderOverlay, 1000); }
+      if (this.observer) { this.observer.observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'disabled', 'aria-hidden'] }); }
+      renderOverlay();
+      toggleBtn.textContent = '⏸ Manus';
+      toggleBtn.classList.remove('hy-paused');
     },
     // Several callers read .elements (viewer badges, badge clicks, vector vision); it did not exist.
     get elements() {
@@ -217,6 +261,8 @@ export function buildManusOverlayInjectionScript(): string {
       if (r) r.remove();
       var s = document.getElementById(STYLE_ID);
       if (s) s.remove();
+      var t = document.getElementById(TOGGLE_ID);
+      if (t) t.remove();
       window.__HY_MANUS_SINGLETON = null;
     }
   };

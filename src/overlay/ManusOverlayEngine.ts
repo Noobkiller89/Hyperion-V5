@@ -308,6 +308,27 @@ export class ManusOverlayEngine {
   public async killOverlay(portOverride?: number): Promise<boolean> {
     return this.clearOverlay(portOverride);
   }
+
+  /**
+   * Hides the badges and stops the render loop without destroying the singleton or its tracked
+   * elements — cheap to reverse (resumeOverlay) since nothing has to be re-scanned. Meant for "let the
+   * user drive this tab by hand for a bit" without losing sid numbers Hyperion may still reference.
+   */
+  public async pauseOverlay(portOverride?: number): Promise<boolean> {
+    const result = await chromeConnection.send('Runtime.evaluate', {
+      expression: `(function(){ if (window.__HY_MANUS_SINGLETON) { window.__HY_MANUS_SINGLETON.pause(); return true; } return false; })();`,
+      returnByValue: true,
+    }, portOverride);
+    return result?.result?.value === true;
+  }
+
+  public async resumeOverlay(portOverride?: number): Promise<boolean> {
+    const result = await chromeConnection.send('Runtime.evaluate', {
+      expression: `(function(){ if (window.__HY_MANUS_SINGLETON) { window.__HY_MANUS_SINGLETON.resume(); return true; } return false; })();`,
+      returnByValue: true,
+    }, portOverride);
+    return result?.result?.value === true;
+  }
 }
 
 export const manusOverlayEngine = ManusOverlayEngine.getInstance();
