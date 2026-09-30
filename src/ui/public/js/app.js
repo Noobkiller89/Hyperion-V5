@@ -85,7 +85,13 @@ function updateHud(s) {
 }
 
 function refreshAllViewports() {
-  fetchSurfaceFrame('chrome');
+  // The user can also toggle pause from the on-page Manus button, not just the dashboard's — read
+  // the real state back on every poll so the dashboard button never goes stale.
+  fetchSurfaceFrame('chrome').then((frame) => {
+    if (frame && typeof frame.manusPaused === 'boolean') {
+      window.dispatchEvent(new CustomEvent('pilot:manus_state', { detail: { paused: frame.manusPaused } }));
+    }
+  });
   fetchSurfaceFrame('desktop');
   fetchSurfaceFrame('mobile');
 }
@@ -367,7 +373,7 @@ function setupToolsControl() {
         showToast('Pestaña cambiada en Chrome');
         tabsSignature = '';
         refreshTabs();
-        fetchSurfaceFrame('chrome', true);
+        injectManus(true);
       } else {
         showToast(`No se pudo cambiar de pestaña: ${data.error || 'la pestaña ya no existe'}`);
       }
@@ -401,20 +407,57 @@ function setupToolsControl() {
     switchTabBtn.addEventListener('click', () => switchToTab(tabsSelect.value));
   }
 
-  if (injectManusBtn) {
-    injectManusBtn.addEventListener('click', async () => {
-      showToast('Inyectando Capa Manus V5...');
+  const pauseManusBtn = document.getElementById('btn-pause-manus');
+  let manusPaused = false;
+
+  // Keeps the dashboard button honest when the user pauses/resumes from the on-page Manus button
+  // instead of this one — both ends toggle the same in-page singleton.
+  window.addEventListener('pilot:manus_state', (ev) => {
+    const paused = !!ev.detail?.paused;
+    if (paused === manusPaused) return;
+    manusPaused = paused;
+    if (pauseManusBtn) pauseManusBtn.textContent = manusPaused ? '▶ Reanudar Manus' : '⏸ Pausar Manus';
+  });
+
+  // Shared by the manual button and by the auto re-inject after switching tabs: Manus only lives in
+  // the DOM of the tab it was injected into, so activating a different tab (json/activate just
+  // brings it to front, it does not run the injection script) used to leave that tab with no badges
+  // until someone clicked "Reinyectar Manus" by hand.
+  async function injectManus(quiet) {
+    if (!quiet) showToast('Inyectando Capa Manus V5...');
+    try {
+      const res = await fetch('/api/browser/overlay/inject', { method: 'POST' });
+      const data = await res.json();
+      if (data.success) {
+        if (manusPaused) { manusPaused = false; if (pauseManusBtn) pauseManusBtn.textContent = '⏸ Pausar Manus'; }
+        if (!quiet) showToast(`Capa Manus activa: ${data.count} badges numerados`);
+        fetchSurfaceFrame('chrome', true);
+      } else if (!quiet) {
+        showToast(`No se pudo inyectar la capa: ${data.error || 'no hay un Chrome conectado (abre un perfil Hyperion)'}`);
+      }
+    } catch (err) {
+      if (!quiet) showToast(`Error al inyectar overlay: ${err.message}`);
+    }
+  }
+
+  if (injectManusBtn) injectManusBtn.addEventListener('click', () => injectManus(false));
+
+  if (pauseManusBtn) {
+    pauseManusBtn.addEventListener('click', async () => {
+      const endpoint = manusPaused ? 'resume' : 'pause';
       try {
-        const res = await fetch('/api/browser/overlay/inject', { method: 'POST' });
+        const res = await fetch(`/api/browser/overlay/${endpoint}`, { method: 'POST' });
         const data = await res.json();
-        if (data.success) {
-          showToast(`Capa Manus activa: ${data.count} badges numerados`);
-          fetchSurfaceFrame('chrome', true);
-        } else {
-          showToast(`No se pudo inyectar la capa: ${data.error || 'no hay un Chrome conectado (abre un perfil Hyperion)'}`);
+        if (!data.success) {
+          showToast(`No se pudo ${manusPaused ? 'reanudar' : 'pausar'}: ${data.error || 'no hay una capa Manus activa (inyectala primero)'}`);
+          return;
         }
+        manusPaused = !manusPaused;
+        pauseManusBtn.textContent = manusPaused ? '▶ Reanudar Manus' : '⏸ Pausar Manus';
+        showToast(manusPaused ? 'Capa Manus en pausa: usa Chrome tu mismo, el estado sigue vivo' : 'Capa Manus reanudada');
+        fetchSurfaceFrame('chrome', true);
       } catch (err) {
-        showToast(`Error al inyectar overlay: ${err.message}`);
+        showToast(`Error: ${err.message}`);
       }
     });
   }

@@ -79,6 +79,9 @@ export class FramebufferStreamer {
   private async captureChromeFrame(): Promise<SurfaceFrame> {
     const timestamp = Date.now();
     try {
+      // Follow whichever tab is really frontmost (the user may have switched it by hand) before
+      // capturing, not whatever this socket first attached to.
+      await chromeConnection.syncToFrontTab();
       if (!chromeConnection.isSocketConnected()) {
         await Promise.race([
           chromeConnection.getOrConnectWs(),
@@ -93,25 +96,27 @@ export class FramebufferStreamer {
         });
 
         if (res && res.data) {
-          // Attempt to retrieve overlay badges if active
+          // Attempt to retrieve overlay badges (and pause state — the user can also toggle pause
+          // from the on-page Manus button, so the dashboard must read it back, not just its own click).
           let badges: any[] = [];
+          let manusPaused = false;
           try {
             const evalRes = await chromeConnection.send('Runtime.evaluate', {
               expression: `
                 (function() {
-                  if (!window.__HY_MANUS_SINGLETON || !window.__HY_MANUS_SINGLETON.elements) return [];
-                  return window.__HY_MANUS_SINGLETON.elements.map(e => ({
-                    sid: e.sid,
-                    tag: e.tag,
-                    text: (e.text || '').substring(0, 20),
-                    center: e.center
-                  }));
+                  var s = window.__HY_MANUS_SINGLETON;
+                  if (!s) return { badges: [], paused: false };
+                  var badges = (s.paused || !s.elements) ? [] : s.elements.map(function(e) {
+                    return { sid: e.sid, tag: e.tag, text: (e.text || '').substring(0, 20), center: e.center };
+                  });
+                  return { badges: badges, paused: !!s.paused };
                 })()
               `,
               returnByValue: true,
             });
-            if (evalRes?.result?.value && Array.isArray(evalRes.result.value)) {
-              badges = evalRes.result.value;
+            if (evalRes?.result?.value) {
+              if (Array.isArray(evalRes.result.value.badges)) badges = evalRes.result.value.badges;
+              manusPaused = !!evalRes.result.value.paused;
             }
           } catch {
             // Badges extraction optional
@@ -124,6 +129,7 @@ export class FramebufferStreamer {
             dataUrl: `data:image/jpeg;base64,${res.data}`,
             ...((await chromeViewport()) ?? (await imageSize(res.data)) ?? { width: 1280, height: 720 }),
             badges,
+            manusPaused,
           };
         }
       }

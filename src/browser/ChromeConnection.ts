@@ -262,6 +262,31 @@ export class ChromeConnection {
     const state = this.connections.get(port);
     return !!state && state.ws !== null && state.ws.readyState === WebSocket.OPEN;
   }
+
+  /**
+   * Re-attaches to whatever tab is frontmost right now, if it changed since the last attach.
+   * Chrome's own /json/list puts the most recently activated tab first (verified empirically: calling
+   * /json/activate/<id> reorders it to the front) — that is true whether Hyperion switched tabs
+   * itself (activateTarget) or the user clicked a different tab by hand in the real window. Without
+   * this, a long-lived socket stayed glued to whatever tab it first connected to, so the dashboard
+   * viewport never reflected a tab change the user made themselves.
+   */
+  public async syncToFrontTab(portOverride?: number): Promise<void> {
+    const port = this.resolvePort(portOverride);
+    const state = this.connections.get(port);
+    if (!state?.ws || state.ws.readyState !== WebSocket.OPEN) return; // no live attach to drift from yet
+    try {
+      const targets = await this.listTargets(port);
+      const front = targets.find((t) => t.type === 'page' && !t.url.startsWith('chrome-extension://') && !t.url.startsWith('chrome://'));
+      if (front && front.id !== state.targetId && front.webSocketDebuggerUrl) {
+        try { state.ws.close(); } catch {}
+        state.ws = null;
+        state.selectedTargetId = front.id;
+      }
+    } catch {
+      // best effort: a failed check just keeps the current attach for this cycle
+    }
+  }
 }
 
 export const chromeConnection = ChromeConnection.getInstance();

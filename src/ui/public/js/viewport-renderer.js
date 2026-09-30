@@ -70,7 +70,9 @@ export async function fetchSurfaceFrame(surface, force = false) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const frame = await res.json();
     renderViewportFrame(surface, frame);
+    return frame;
   } catch (err) {
     // Handled silently
+    return null;
   }
 }

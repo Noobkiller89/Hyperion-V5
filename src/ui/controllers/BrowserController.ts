@@ -60,6 +60,28 @@ export class BrowserController {
     }
   }
 
+  public static async pauseOverlay(_req: Request, res: Response): Promise<void> {
+    try {
+      const { ManusOverlayEngine } = await import('../../overlay/ManusOverlayEngine.js');
+      const ok = await ManusOverlayEngine.getInstance().pauseOverlay();
+      res.json({ success: ok });
+    } catch (err: any) {
+      logger.error('BROWSER_CONTROLLER', `Failed to pause overlay: ${err.message}`);
+      res.status(500).json({ error: err.message });
+    }
+  }
+
+  public static async resumeOverlay(_req: Request, res: Response): Promise<void> {
+    try {
+      const { ManusOverlayEngine } = await import('../../overlay/ManusOverlayEngine.js');
+      const ok = await ManusOverlayEngine.getInstance().resumeOverlay();
+      res.json({ success: ok });
+    } catch (err: any) {
+      logger.error('BROWSER_CONTROLLER', `Failed to resume overlay: ${err.message}`);
+      res.status(500).json({ error: err.message });
+    }
+  }
+
   /** Lists real installed browsers/profiles as possible cookie/password copy SOURCES for a new Hyperion agent profile. */
   public static async getProfiles(req: Request, res: Response): Promise<void> {
     // ?running=0 skips the process scan (a few seconds) for screens that only need the profile list.
