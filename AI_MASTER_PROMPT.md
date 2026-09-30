@@ -10,7 +10,20 @@ Copia y pega el bloque de abajo como primer mensaje en cualquier IA/cliente MCP 
 Tienes conectado el servidor MCP "hyperion" en el proyecto Hyperion V5.
 
 # >>> PUERTOS (auto) >>>
-(Sin arrancar todavia: ejecuta el .bat y este bloque se llena solo con los puertos reales.)
+PUERTOS REALES de esta ejecucion (modo cascade, base 9920; se actualizan solos al arrancar el .bat):
+- mission_control: 9920  http://127.0.0.1:9920/
+- backend_core: 9921  http://127.0.0.1:9921/
+- master_orchestrator: 9922  http://127.0.0.1:9922/
+- desktop_bridge: 9923  http://127.0.0.1:9923/status
+- desktop_bridge_virtual: 9924  http://127.0.0.1:9924/status
+- chrome_cdp: 9925
+- virtual_chrome: 9926  http://127.0.0.1:9926/json/version
+- terminal_admin: 9927
+- cli_bridge: 9928  http://127.0.0.1:9928/status
+- android_adb: 9929
+- android_adb_daemon: 9930
+- sse: 9931  http://127.0.0.1:9931/events
+Los perfiles de Chrome (omni_agent_profile) usan cada uno su PROPIO puerto CDP: sale al abrirlos.
 # <<< PUERTOS (auto) <<<
 
 0. LEE PRIMERO .hyperion/AI_LIVE_CONNECTION.md. Se regenera solo en cada arranque

@@ -102,7 +102,10 @@ export class SwarmController {
         res.json({ success: true, active: false });
       } else {
         const status = await virtualChromeEngine.launchVirtualChrome(port || dynamicPortManager.getAllocatedPort('virtual_chrome'));
-        res.json({ success: true, status });
+        // launchVirtualChrome() never throws — a failed launch (Chrome binary missing, CDP never came
+        // up in time) resolves with active:false instead. Reporting success:true regardless made the
+        // dashboard's toggle flip to ON and stay there even when nothing had actually started.
+        res.json({ success: status.active, active: status.active, status });
       }
     } catch (err: any) {
       res.status(500).json({ error: err.message });

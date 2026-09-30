@@ -11,10 +11,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import axios from 'axios';
 import { logger } from './Logger.js';
 import { dynamicPortManager } from './DynamicPortManager.js';
+import { processRegistry } from './ProcessRegistry.js';
 
 interface LaunchState {
   inFlight: Promise<boolean> | null;
@@ -104,41 +105,6 @@ export class DesktopBridgeServer {
     return state.inFlight;
   }
 
-  private spawnedPids = new Set<number>();
-  private exitHookInstalled = false;
-
-  /**
-   * The bridge is spawned detached, so when this server exits it would live on forever and every
-   * run would add another one on a new port (dozens of orphan python.exe). Remember the ones this
-   * process started and stop exactly those (by PID, with their children) when it exits.
-   */
-  private trackChild(pid: number | undefined): void {
-    if (!pid) return;
-    this.spawnedPids.add(pid);
-    if (this.exitHookInstalled) return;
-    this.exitHookInstalled = true;
-    const stopAll = () => this.stopSpawned();
-    process.on('exit', stopAll);
-    for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
-      process.on(sig, () => {
-        stopAll();
-        process.exit(0);
-      });
-    }
-  }
-
-  public stopSpawned(): void {
-    for (const pid of this.spawnedPids) {
-      try {
-        if (process.platform === 'win32') execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 5000 });
-        else process.kill(pid);
-      } catch {
-        // already gone
-      }
-    }
-    this.spawnedPids.clear();
-  }
-
   private async doLaunch(port: number, targetDesktop?: number): Promise<boolean> {
     let pythonPath = this.resolvePythonExecutable();
     if (!pythonPath) {
@@ -168,7 +134,7 @@ export class DesktopBridgeServer {
       windowsHide: true, // python.exe is a console-subsystem binary — without this, Windows pops a visible terminal per spawn attempt
     });
     child.unref();
-    this.trackChild(child.pid);
+    processRegistry.track(child.pid, `Desktop Bridge Server :${port}`);
 
     const startTime = Date.now();
     while (Date.now() - startTime < 8000) {

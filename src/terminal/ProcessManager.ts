@@ -3,6 +3,7 @@ import { spawn, ChildProcess, execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { logger } from '../core/Logger.js';
+import { processRegistry } from '../core/ProcessRegistry.js';
 
 export interface ManagedProcess {
   id: string;
@@ -78,6 +79,7 @@ export class ProcessManager {
     child.on('close', (code) => {
       managed.status = code === 0 ? 'EXITED' : 'FAILED';
       managed.exitCode = code;
+      processRegistry.untrack(child.pid);
       logger.info('CORE', `Background process ${id} (PID ${managed.pid}) closed with exit code ${code}`);
     });
 
@@ -87,6 +89,7 @@ export class ProcessManager {
       logger.warn('PROCESS_MANAGER', `Process ${id} encountered error: ${err.message}`);
     });
 
+    processRegistry.track(child.pid, `Background process ${id} (${command})`);
     this.processes.set(id, managed);
     logger.info('CORE', `Spawned background process ${id} (PID ${child.pid}): ${command}`);
     return id;

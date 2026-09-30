@@ -170,6 +170,7 @@ export class MissionControlServer {
     this.app.get('/api/server/ports/status', ServerUiController.getPortsStatus);
     this.app.post('/api/server/ports/mode', ServerUiController.updatePortsMode);
     this.app.get('/api/server/clients', ServerUiController.getClients);
+    this.app.post('/api/server/shutdown', ServerUiController.shutdown);
 
     // Port Management
     this.app.get('/api/ports', PortsController.getPorts);
