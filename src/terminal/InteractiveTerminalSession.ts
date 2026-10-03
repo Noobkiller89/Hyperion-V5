@@ -2,6 +2,7 @@ import { spawn, ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { logger } from '../core/Logger.js';
+import { processRegistry } from '../core/ProcessRegistry.js';
 
 export function stripAnsi(text: string): string {
   // Strips ANSI escape sequences and control characters
@@ -104,9 +105,11 @@ export class InteractiveTerminalSession {
 
     child.on('close', () => {
       sessionData.status = 'CLOSED';
+      processRegistry.untrack(child.pid);
       logger.info('TERMINAL', `Interactive session ${id} closed.`);
     });
 
+    processRegistry.track(child.pid, `Interactive terminal session ${id} (${command})`);
     this.sessions.set(id, sessionData);
     logger.info('TERMINAL', `Started interactive TTY session ${id} for command: "${command}" (PID: ${child.pid})`);
     return id;

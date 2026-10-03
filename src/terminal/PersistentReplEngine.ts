@@ -1,6 +1,7 @@
 import { spawn, ChildProcess } from 'node:child_process';
 import { logger } from '../core/Logger.js';
 import { stripAnsi } from './InteractiveTerminalSession.js';
+import { processRegistry } from '../core/ProcessRegistry.js';
 
 export interface ReplResult {
   output: string;
@@ -60,6 +61,8 @@ export class PersistentReplEngine {
       if (entry.buffer.length > 500000) entry.buffer = entry.buffer.slice(-250000);
     });
 
+    child.on('close', () => processRegistry.untrack(child.pid));
+    processRegistry.track(child.pid, `Persistent REPL (${lang})`);
     this.replProcesses.set(lang, entry);
     logger.info('REPL', `Started persistent REPL for ${lang} (PID: ${child.pid})`);
     return entry;

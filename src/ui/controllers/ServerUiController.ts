@@ -11,6 +11,7 @@ import { dynamicPortManager, PortSurface, PortMode } from '../../core/DynamicPor
 import { preflightToolchainInstaller } from '../../core/PreflightToolchainInstaller.js';
 import { config } from '../../core/Config.js';
 import { logger } from '../../core/Logger.js';
+import { processRegistry } from '../../core/ProcessRegistry.js';
 
 export class ServerUiController {
   private static mcpClientConnections: Array<{
@@ -183,5 +184,21 @@ export class ServerUiController {
       total: ServerUiController.mcpClientConnections.length,
       clients: ServerUiController.mcpClientConnections,
     });
+  }
+
+  /**
+   * POST /api/server/shutdown
+   * A hard kill (Task Manager, Stop-Process -Force) skips every in-process signal handler, so it can
+   * never trigger cleanup of the detached children Hyperion spawns (Desktop Bridge Python servers,
+   * the headless Virtual Chrome sandbox, terminal sessions, REPLs) — this is the proactive path: it
+   * runs the same cleanup BEFORE exiting, so it works no matter how the process is stopped afterward.
+   * Deliberately does NOT touch AgentProfiles' Chrome windows — those are meant to survive a restart.
+   */
+  public static shutdown(_req: Request, res: Response): void {
+    const stopped = processRegistry.list();
+    logger.info('SERVER_UI', `Shutdown requested — stopping ${stopped.length} tracked child process(es), then exiting.`);
+    res.json({ success: true, stopped: stopped.map((s) => s.label) });
+    processRegistry.killAll();
+    setTimeout(() => process.exit(0), 300); // let the HTTP response flush before the process dies
   }
 }

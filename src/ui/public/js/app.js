@@ -224,10 +224,20 @@ function setupVirtualChromeToggle() {
         body: JSON.stringify({ action: nextAction }),
       });
       const data = await res.json();
-      if (data.success) {
-        updateUI(nextAction === 'launch');
-        showToast(nextAction === 'launch' ? 'Chrome Virtual activo' : 'Chrome Virtual detenido');
-        state.addLog('info', 'V_CHROME', `Virtual Headless Chrome toggled: ${nextAction}`);
+      if (nextAction === 'stop') {
+        if (data.success) {
+          updateUI(false);
+          showToast('Chrome Virtual detenido');
+          state.addLog('info', 'V_CHROME', 'Virtual Headless Chrome stopped');
+        }
+      } else if (data.active) {
+        updateUI(true);
+        showToast('Chrome Virtual activo');
+        state.addLog('info', 'V_CHROME', 'Virtual Headless Chrome launched');
+      } else {
+        updateUI(false);
+        showToast('No se pudo iniciar Chrome Virtual (revisa que Chrome esté instalado y que el puerto esté libre)');
+        state.addLog('warn', 'V_CHROME', 'Virtual Headless Chrome failed to launch');
       }
     } catch (e) {
       showToast(`Error: ${e.message}`);
