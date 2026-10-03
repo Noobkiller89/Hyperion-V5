@@ -35,6 +35,8 @@ Comandos Principales:
   --setup, --install-tools  Ejecuta el Asistente Preflight Autónomo de Instalación
   --doctor                  Ejecuta una auditoría completa del host y dependencias
   --profile                 Genera y actualiza configs/ENVIRONMENT_HOST_PROFILE.md
+  --models <subcomando>     Administra proveedores/modelos/cuentas de IA (list, use, status,
+                             set-key, set-url, test). Ej: hyperion-v5 --models list
 
 Opciones de Puertos:
   --cascade                 Fuerza el Modo Cascada Dinámico (9900..9908, auto-detecta libres - Predeterminado)

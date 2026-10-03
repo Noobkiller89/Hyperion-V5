@@ -32,6 +32,7 @@ import { dynamicPortManager } from './core/DynamicPortManager.js';
 
 import { runDoctorAudit } from './doctor.js';
 import { preflightToolchainInstaller } from './core/PreflightToolchainInstaller.js';
+import { runModelsCli } from './core/ModelsCli.js';
 
 
 
@@ -208,6 +209,13 @@ async function main() {
     const report = await runDoctorAudit();
     console.error(JSON.stringify(report, null, 2));
     process.exit(0);
+  }
+
+  // 1b. Standalone Model/Account Administration Mode
+  const modelsIdx = args.indexOf('--models');
+  if (modelsIdx !== -1) {
+    await runModelsCli(args.slice(modelsIdx + 1));
+    return;
   }
 
   // 2. Standalone Setup / Preflight Install Mode

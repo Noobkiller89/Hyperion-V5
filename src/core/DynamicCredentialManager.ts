@@ -197,6 +197,9 @@ export class DynamicCredentialManager {
       { env: 'ODOO_USERNAME', service: 'odoo', key: 'username' },
       { env: 'ODOO_PASSWORD', service: 'odoo', key: 'password' },
       { env: 'GEMINI_API_KEY', service: 'gemini', key: 'apikey' },
+      { env: 'ANTHROPIC_API_KEY', service: 'anthropic', key: 'apikey' },
+      { env: 'OPENAI_API_KEY', service: 'openai', key: 'apikey' },
+      { env: 'OLLAMA_BASE_URL', service: 'ollama', key: 'baseurl' },
     ];
 
     for (const mapping of envMappings) {
