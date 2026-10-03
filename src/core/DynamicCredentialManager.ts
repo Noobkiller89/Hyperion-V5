@@ -199,6 +199,8 @@ export class DynamicCredentialManager {
       { env: 'GEMINI_API_KEY', service: 'gemini', key: 'apikey' },
       { env: 'ANTHROPIC_API_KEY', service: 'anthropic', key: 'apikey' },
       { env: 'OPENAI_API_KEY', service: 'openai', key: 'apikey' },
+      { env: 'DEEPSEEK_API_KEY', service: 'deepseek', key: 'apikey' },
+      { env: 'MOONSHOT_API_KEY', service: 'kimi', key: 'apikey' },
       { env: 'OLLAMA_BASE_URL', service: 'ollama', key: 'baseurl' },
     ];
 

@@ -11,14 +11,20 @@ describe('ModelProviderManager', () => {
     dynamicCredentialManager.deleteCredential('anthropic', 'apikey');
     dynamicCredentialManager.deleteCredential('openai', 'apikey');
     dynamicCredentialManager.deleteCredential('gemini', 'apikey');
+    dynamicCredentialManager.deleteCredential('deepseek', 'apikey');
+    dynamicCredentialManager.deleteCredential('deepseek', 'baseurl');
+    dynamicCredentialManager.deleteCredential('kimi', 'apikey');
+    dynamicCredentialManager.deleteCredential('kimi', 'baseurl');
     dynamicCredentialManager.deleteCredential('ollama', 'baseurl');
   });
 
   it('lists every known provider with configured=false until a key is set', () => {
     const providers = modelProviderManager.listProviders();
     const ids = providers.map((p) => p.provider);
-    expect(ids).toEqual(['anthropic', 'openai', 'gemini', 'ollama']);
+    expect(ids).toEqual(['anthropic', 'openai', 'gemini', 'deepseek', 'kimi', 'ollama']);
     expect(providers.find((p) => p.provider === 'anthropic')?.configured).toBe(false);
+    expect(providers.find((p) => p.provider === 'deepseek')?.configured).toBe(false);
+    expect(providers.find((p) => p.provider === 'kimi')?.configured).toBe(false);
     expect(providers.find((p) => p.provider === 'ollama')?.configured).toBe(true); // no key required
   });
 
@@ -85,6 +91,54 @@ describe('ModelProviderManager', () => {
     expect(result.text).toBe('pong');
     const [url] = vi.mocked(axios.post).mock.calls[0];
     expect(url).toContain('key=gemini-secret');
+  });
+
+  it('calls the DeepSeek OpenAI-compatible endpoint with a Bearer token', async () => {
+    dynamicCredentialManager.setCredential('deepseek', 'apikey', 'sk-deepseek-secret', false);
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { choices: [{ message: { content: 'pong' } }] } });
+
+    const result = await modelProviderManager.chat('deepseek', 'deepseek-chat', [{ role: 'user', content: 'ping' }]);
+
+    expect(result.success).toBe(true);
+    expect(result.text).toBe('pong');
+    const [url, , config] = vi.mocked(axios.post).mock.calls[0];
+    expect(url).toBe('https://api.deepseek.com/chat/completions');
+    expect((config as any).headers.Authorization).toBe('Bearer sk-deepseek-secret');
+  });
+
+  it('respects a custom DeepSeek base URL credential', async () => {
+    dynamicCredentialManager.setCredential('deepseek', 'apikey', 'sk-deepseek-secret', false);
+    dynamicCredentialManager.setCredential('deepseek', 'baseurl', 'https://proxy.local/deepseek', false);
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { choices: [{ message: { content: 'pong' } }] } });
+
+    await modelProviderManager.chat('deepseek', 'deepseek-chat', [{ role: 'user', content: 'ping' }]);
+
+    const [url] = vi.mocked(axios.post).mock.calls[0];
+    expect(url).toBe('https://proxy.local/deepseek/chat/completions');
+  });
+
+  it('calls the Kimi/Moonshot OpenAI-compatible endpoint with a Bearer token', async () => {
+    dynamicCredentialManager.setCredential('kimi', 'apikey', 'sk-kimi-secret', false);
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { choices: [{ message: { content: 'pong' } }] } });
+
+    const result = await modelProviderManager.chat('kimi', 'kimi-k2-0711-preview', [{ role: 'user', content: 'ping' }]);
+
+    expect(result.success).toBe(true);
+    expect(result.text).toBe('pong');
+    const [url, , config] = vi.mocked(axios.post).mock.calls[0];
+    expect(url).toBe('https://api.moonshot.ai/v1/chat/completions');
+    expect((config as any).headers.Authorization).toBe('Bearer sk-kimi-secret');
+  });
+
+  it('respects a custom Kimi base URL credential (e.g. the China endpoint)', async () => {
+    dynamicCredentialManager.setCredential('kimi', 'apikey', 'sk-kimi-secret', false);
+    dynamicCredentialManager.setCredential('kimi', 'baseurl', 'https://api.moonshot.cn', false);
+    vi.mocked(axios.post).mockResolvedValueOnce({ data: { choices: [{ message: { content: 'pong' } }] } });
+
+    await modelProviderManager.chat('kimi', 'moonshot-v1-8k', [{ role: 'user', content: 'ping' }]);
+
+    const [url] = vi.mocked(axios.post).mock.calls[0];
+    expect(url).toBe('https://api.moonshot.cn/v1/chat/completions');
   });
 
   it('calls Ollama locally without requiring any credential', async () => {

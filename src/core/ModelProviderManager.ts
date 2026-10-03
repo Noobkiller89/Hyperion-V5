@@ -5,7 +5,7 @@ import { statePath } from './StatePaths.js';
 import { logger } from './Logger.js';
 import { dynamicCredentialManager } from './DynamicCredentialManager.js';
 
-export type ProviderId = 'anthropic' | 'openai' | 'gemini' | 'ollama';
+export type ProviderId = 'anthropic' | 'openai' | 'gemini' | 'deepseek' | 'kimi' | 'ollama';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -57,6 +57,16 @@ const PROVIDER_CATALOG: Record<ProviderId, ProviderSpec> = {
     requiresApiKey: true,
     suggestedModels: ['gemini-2.5-pro', 'gemini-2.5-flash'],
   },
+  deepseek: {
+    label: 'DeepSeek',
+    requiresApiKey: true,
+    suggestedModels: ['deepseek-chat', 'deepseek-reasoner'],
+  },
+  kimi: {
+    label: 'Kimi (Moonshot AI)',
+    requiresApiKey: true,
+    suggestedModels: ['kimi-k2-0711-preview', 'moonshot-v1-8k'],
+  },
   ollama: {
     label: 'Local / Ollama',
     requiresApiKey: false,
@@ -65,12 +75,16 @@ const PROVIDER_CATALOG: Record<ProviderId, ProviderSpec> = {
 };
 
 const DEFAULT_OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+// Both are OpenAI-compatible APIs reached through chatOpenAICompatible(); the base URL
+// stays overridable per-provider (set-url) for regional variants (e.g. api.moonshot.cn).
+const DEFAULT_DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
+const DEFAULT_KIMI_BASE_URL = 'https://api.moonshot.ai';
 
 /**
  * Single place that knows how to reach every supported LLM provider and which
  * provider/model is "active" right now. Keys live in the existing encrypted
- * DynamicCredentialManager vault (service 'anthropic'|'openai'|'gemini'|'ollama',
- * key 'apikey'/'baseurl') — never hardcoded, never written to stdout.
+ * DynamicCredentialManager vault (service name = provider id, key 'apikey'/'baseurl')
+ * — never hardcoded, never written to stdout.
  *
  * This is the one chat() path the CLI, the web chat UI and (eventually) the
  * VSCode extension all call, so they can never drift into three different
@@ -156,6 +170,10 @@ export class ModelProviderManager {
           return await this.chatOpenAI(model, messages, opts);
         case 'gemini':
           return await this.chatGemini(model, messages, opts);
+        case 'deepseek':
+          return await this.chatDeepSeek(model, messages, opts);
+        case 'kimi':
+          return await this.chatKimi(model, messages, opts);
         case 'ollama':
           return await this.chatOllama(model, messages, opts);
       }
@@ -189,13 +207,38 @@ export class ModelProviderManager {
 
   private async chatOpenAI(model: string, messages: ChatMessage[], opts: { maxTokens?: number }): Promise<ChatResult> {
     const apiKey = this.requireApiKey('openai');
+    const text = await this.chatOpenAICompatible('https://api.openai.com/v1/chat/completions', apiKey, model, messages, opts);
+    return { success: true, text, provider: 'openai', model };
+  }
+
+  private async chatDeepSeek(model: string, messages: ChatMessage[], opts: { maxTokens?: number }): Promise<ChatResult> {
+    const apiKey = this.requireApiKey('deepseek');
+    const baseUrl = dynamicCredentialManager.getCredential('deepseek', 'baseurl', DEFAULT_DEEPSEEK_BASE_URL)!;
+    const text = await this.chatOpenAICompatible(`${baseUrl.replace(/\/$/, '')}/chat/completions`, apiKey, model, messages, opts);
+    return { success: true, text, provider: 'deepseek', model };
+  }
+
+  private async chatKimi(model: string, messages: ChatMessage[], opts: { maxTokens?: number }): Promise<ChatResult> {
+    const apiKey = this.requireApiKey('kimi');
+    const baseUrl = dynamicCredentialManager.getCredential('kimi', 'baseurl', DEFAULT_KIMI_BASE_URL)!;
+    const text = await this.chatOpenAICompatible(`${baseUrl.replace(/\/$/, '')}/v1/chat/completions`, apiKey, model, messages, opts);
+    return { success: true, text, provider: 'kimi', model };
+  }
+
+  /** Shared request/response shape for every OpenAI-compatible Chat Completions endpoint (OpenAI itself, DeepSeek, Kimi/Moonshot). */
+  private async chatOpenAICompatible(
+    url: string,
+    apiKey: string,
+    model: string,
+    messages: ChatMessage[],
+    opts: { maxTokens?: number }
+  ): Promise<string> {
     const res = await axios.post(
-      'https://api.openai.com/v1/chat/completions',
+      url,
       { model, max_tokens: opts.maxTokens ?? 1024, messages },
       { headers: { Authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' } }
     );
-    const text = res.data?.choices?.[0]?.message?.content ?? '';
-    return { success: true, text, provider: 'openai', model };
+    return res.data?.choices?.[0]?.message?.content ?? '';
   }
 
   private async chatGemini(model: string, messages: ChatMessage[], opts: { maxTokens?: number }): Promise<ChatResult> {
