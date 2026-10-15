@@ -14,6 +14,7 @@ import { ChromeConnection } from '../browser/ChromeConnection.js';
 import { profileCloner } from '../browser/ProfileCloner.js';
 import { logger } from '../core/Logger.js';
 import { dynamicPortManager } from '../core/DynamicPortManager.js';
+import { processRegistry } from '../core/ProcessRegistry.js';
 
 export interface VirtualChromeStatus {
   active: boolean;
@@ -27,6 +28,7 @@ export class VirtualChromeEngine {
   private virtualPort = dynamicPortManager.getAllocatedPort('virtual_chrome');
   private virtualProfileDir = '';
   private isRunning = false;
+  private virtualPid: number | undefined;
 
   private constructor() {
     this.virtualProfileDir = profileCloner.getTargetProfilePath(this.virtualPort);
@@ -51,11 +53,16 @@ export class VirtualChromeEngine {
         port: this.virtualPort,
         headless: true,
         urls,
-        timeoutMs: 8000,
+        // Profile seeding (copying cookies/login data) runs synchronously before Chrome even spawns,
+        // and AgentProfiles' equivalent wait for a real window is up to 30s — 8s here was consistently
+        // too tight on a loaded machine and made every launch fail with a CDP timeout.
+        timeoutMs: 30000,
       });
 
       this.isRunning = true;
       this.virtualProfileDir = res.profileDir;
+      this.virtualPid = res.pid;
+      processRegistry.track(res.pid, `Virtual Chrome (headless) :${port}`);
 
       logger.info('VIRTUAL_CHROME', `Virtual Chrome is ready on port ${port} (Headless: true)`);
       return {
@@ -182,10 +189,12 @@ export class VirtualChromeEngine {
         await conn.send('Browser.close', {}, this.virtualPort);
       }
       this.isRunning = false;
+      processRegistry.untrack(this.virtualPid);
       logger.info('VIRTUAL_CHROME', 'Virtual Headless Chrome cleanly terminated');
       return true;
     } catch {
       this.isRunning = false;
+      processRegistry.untrack(this.virtualPid);
       return true;
     }
   }

@@ -6,7 +6,7 @@
 [![MCP Protocol](https://img.shields.io/badge/MCP-2024%20Compliant-blue.svg)](https://modelcontextprotocol.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-green.svg)](https://nodejs.org/)
 [![Python](https://img.shields.io/badge/Python-3.10%20--%203.14-blue.svg)](https://www.python.org/)
-[![AI Ready](https://img.shields.io/badge/Compatible%20With-Antigravity%20|%20Claude%20Code%20|%20Codex-purple.svg)](INSTRUCTIONS_FOR_AI.md)
+[![AI Ready](https://img.shields.io/badge/Compatible%20With-Antigravity%20|%20Claude%20Code%20|%20Codex-purple.svg)](AI_MASTER_PROMPT.md)
 
 ---
 
@@ -47,7 +47,7 @@ Haz doble clic en el acceso directo del escritorio o ejecuta:
 ```cmd
 START_HYPERION_ADMIN.bat
 ```
-*Auto-eleva privilegios vía UAC, genera el acceso directo en el escritorio `HYPERION V5 ADMIN.lnk`, verifica la Power-Grid de 9 puertos (9900..9908) y levanta la UI del Servidor en `http://127.0.0.1:9900`.*
+*Auto-eleva privilegios vía UAC, genera el acceso directo en el escritorio `HYPERION V5 ADMIN.lnk`, arranca la cascada dinámica de puertos (12 superficies, base 9900 por defecto — se reubica sola si ese bloque está ocupado) y levanta la UI del Servidor en `http://127.0.0.1:9900` (o el puerto real que haya elegido la cascada: revisa `.hyperion/AI_LIVE_CONNECTION.md`, que se regenera en cada arranque).*
 
 ### Opción 2: Ejecutable Global NPM (npx)
 ```bash
@@ -96,6 +96,10 @@ O desde cualquier cliente de IA conectado al servidor MCP:
 
 ## 🤖 Conexión desde Clientes de IA
 
+**Primero lee [`AI_MASTER_PROMPT.md`](AI_MASTER_PROMPT.md)** — es la guía operativa que se auto-edita con los puertos REALES en cada arranque del `.bat` (nunca asumas un puerto fijo; ese archivo y `.hyperion/AI_LIVE_CONNECTION.md` son la fuente de verdad del momento). `INSTRUCTIONS_FOR_AI.md` sigue vigente como trasfondo conceptual (filosofía push-button, las leyes dogmáticas), pero para arrancar, el punto de entrada es `AI_MASTER_PROMPT.md`.
+
+Todos los ejemplos de abajo usan `<ruta-a-hyperion-v5>` — reemplázalo por la ruta absoluta donde clonaste este repo (ej. `C:/Hyperion V5` o `/home/tu-usuario/hyperion-v5`). El servidor MCP en sí no está atado a ningún proyecto: puedes registrarlo desde la configuración de **otro** proyecto distinto y usarlo desde ahí (ver "Usar Hyperion desde otro proyecto" más abajo).
+
 ### Google Antigravity IDE:
 Configura en `mcp_config.json`:
 ```json
@@ -103,7 +107,7 @@ Configura en `mcp_config.json`:
   "mcpServers": {
     "hyperion-v5": {
       "command": "node",
-      "args": ["c:/Hyperion V5/dist/index.js", "--mcp"]
+      "args": ["<ruta-a-hyperion-v5>/dist/index.js", "--mcp"]
     }
   }
 }
@@ -111,7 +115,7 @@ Configura en `mcp_config.json`:
 
 ### Anthropic Claude Code:
 ```bash
-claude mcp add hyperion-v5 node "c:/Hyperion V5/dist/index.js" --mcp
+claude mcp add hyperion-v5 node "<ruta-a-hyperion-v5>/dist/index.js" --mcp
 ```
 
 ### OpenAI Codex / Cursor / Windsurf:
@@ -119,19 +123,27 @@ claude mcp add hyperion-v5 node "c:/Hyperion V5/dist/index.js" --mcp
 {
   "hyperion-v5": {
     "command": "node",
-    "args": ["c:/Hyperion V5/dist/index.js", "--mcp"]
+    "args": ["<ruta-a-hyperion-v5>/dist/index.js", "--mcp"]
   }
 }
 ```
+
+### Usar Hyperion desde otro proyecto
+El servidor MCP de Hyperion no necesita que el proyecto activo SEA `Hyperion V5` — cualquier IDE/CLI puede registrarlo apuntando a la ruta absoluta de este repo, exactamente como arriba, sin importar en qué carpeta esté trabajando el agente. Esto significa:
+- Un agente trabajando en `C:\OtroProyecto` puede tener a Hyperion como UN servidor MCP más en su configuración (junto a los que ya use ese proyecto), y llamar sus herramientas (`omni_web`, `omni_shot`, `omni_agent_profile`, etc.) igual que si estuviera dentro de este repo.
+- Los **puertos y el estado viven en el proceso de Hyperion** (donde sea que esté corriendo), no en el proyecto que lo invoca — así que primero hay que tener Hyperion arrancado (`START_HYPERION_ADMIN.bat` o `npx hyperion-v5 --mcp`) y luego cualquier cantidad de proyectos/agentes distintos pueden conectarse a esa misma instancia.
+- Lo que SÍ es local a cada proyecto son los **skills/playbooks específicos de ese trabajo** (credenciales, flujos, selectores de un sitio en particular): esos deben vivir en el propio proyecto (ej. un `SKILL.md` en `.claude/skills/` de ese repo) y solo referenciar las herramientas genéricas de Hyperion (`omni_web print_pdf`, etc.), nunca copiar la lógica de Hyperion ni datos personales dentro del repo público de Hyperion.
 
 ---
 
 ## 📚 Documentación Maestra
 
+* [🚀 **`AI_MASTER_PROMPT.md`**](AI_MASTER_PROMPT.md): **Punto de entrada para cualquier IA** — se auto-edita con los puertos reales en cada arranque; léelo primero.
 * [📖 **`SETUP_AND_DEPENDENCIES.md`**](SETUP_AND_DEPENDENCIES.md): Catálogo completo de dependencias Node y Python.
-* [🤖 **`INSTRUCTIONS_FOR_AI.md`**](INSTRUCTIONS_FOR_AI.md): Directivas del sistema y guía para modelos de IA.
+* [🤖 **`INSTRUCTIONS_FOR_AI.md`**](INSTRUCTIONS_FOR_AI.md): Trasfondo conceptual — filosofía push-button y las leyes dogmáticas (los puertos de ejemplo ahí son ilustrativos, no reales: para puertos reales usa `AI_MASTER_PROMPT.md`).
 * [🔧 **`_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md`**](_docs/ENCICLOPEDIA_TECNICA_HYPERION_V5.md): Referencia técnica.
 * [✅ **`_docs/PLAN_AUDITORIA_FUNCIONAL.md`**](_docs/PLAN_AUDITORIA_FUNCIONAL.md): Plan de auditoría funcional y de buenas prácticas.
+* [🖼️ **`_docs/tutorial/TUTORIAL.md`**](_docs/tutorial/TUTORIAL.md): Tutorial paso a paso con capturas reales del panel, y [`_docs/tutorial/QA.md`](_docs/tutorial/QA.md) con preguntas frecuentes.
 
 ---
 

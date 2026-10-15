@@ -101,6 +101,7 @@ export class BrowserController {
       }
       else if (action === 'open') out = await agentProfileManager.openProfile(String(name), urls || []);
       else if (action === 'close') out = await agentProfileManager.closeProfile(String(name));
+      else if (action === 'update') out = agentProfileManager.updateSettings(String(name), settings || {});
       else if (action === 'delete') {
         await agentProfileManager.deleteProfile(String(name));
         out = { deleted: true };

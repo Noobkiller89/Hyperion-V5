@@ -12,9 +12,14 @@ export function setupServerControl() {
   const btnInstallToolchain = document.getElementById('btn-install-toolchain');
   const btnApplyPorts = document.getElementById('btn-apply-ports');
   const btnScanPorts = document.getElementById('btn-scan-ports');
+  const btnShutdown = document.getElementById('btn-shutdown-hyperion');
   const radioModeCascade = document.getElementById('radio-port-cascade');
   const radioModeManual = document.getElementById('radio-port-manual');
   const inputBasePort = document.getElementById('input-cascade-base');
+
+  if (btnShutdown) {
+    btnShutdown.addEventListener('click', shutdownHyperion);
+  }
 
   if (radioModeCascade && radioModeManual) {
     radioModeCascade.addEventListener('change', () => togglePortModeUi('cascade'));
@@ -240,5 +245,27 @@ async function applyPortsConfig() {
     }
   } catch (err) {
     showToast(`Fallo al aplicar puertos: ${err.message}`, 'error');
+  }
+}
+
+async function shutdownHyperion() {
+  const ok = confirm(
+    'Esto cierra Hyperion por completo: servidores auxiliares, los puentes de escritorio Python y el Chrome Virtual headless.\n\n' +
+    'Los perfiles de Chrome (AERA, FairDraw, Finanzas, etc.) NO se cierran, se quedan abiertos.\n\n' +
+    '¿Continuar?'
+  );
+  if (!ok) return;
+  const btn = document.getElementById('btn-shutdown-hyperion');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '🔴 Cerrando...';
+  }
+  try {
+    const res = await fetch('/api/server/shutdown', { method: 'POST' });
+    const data = await res.json();
+    showToast(`Hyperion cerrado (${data.stopped?.length || 0} procesos detenidos). Esta pestaña quedará sin conexión.`, 'success');
+  } catch (err) {
+    // The server may already be gone by the time the response would arrive — that is success, not an error.
+    showToast('Hyperion se está cerrando.', 'success');
   }
 }

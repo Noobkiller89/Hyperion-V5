@@ -28,14 +28,15 @@ export interface WebActionArgs {
     | 'wait'
     | 'guard'
     | 'unguard'
-    | 'downloads';
+    | 'downloads'
+    | 'download';
   /** Visible text of the element (case-insensitive) or its numeric badge id. */
   target?: string | number;
   /** Which match to use when several elements share the text (1-based). */
   index?: number;
   /**
    * Text to type (type), URL (goto), key name (press), option text (select), output file (print_pdf),
-   * URL/text pattern (wait), button text (guard) or folder (downloads).
+   * URL/text pattern (wait), button text (guard), folder (downloads) or folder/file (download).
    */
   value?: string;
   /** type: press Enter after typing. */
@@ -51,6 +52,12 @@ export interface WebActionArgs {
   pages?: string;
   /** print_pdf: date/title/URL header and footer like Chrome's own "Save as PDF" (default true). */
   header_footer?: boolean;
+  /**
+   * print_pdf: also auto-hide every fixed/sticky-positioned element (default true) — a floating
+   * sidebar, header or chat widget almost never belongs in the printout, and left visible it can push
+   * the real content off the PDF page. Set false for a site where fixed/sticky IS the content.
+   */
+  auto_hide_fixed?: boolean;
   /** snapshot: only elements containing this text. */
   query?: string;
   max?: number;
@@ -118,6 +125,12 @@ async function textLines(port: number): Promise<string[]> {
   return Array.isArray(v) ? v : [];
 }
 
+async function evalAsync(port: number, expression: string, timeoutMs = 60000): Promise<any> {
+  const r = await chromeConnection.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, port, timeoutMs);
+  if (r?.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'evaluation failed');
+  return r?.result?.value;
+}
+
 async function page(port: number) {
   return { url: await evalIn(port, 'location.href'), title: await evalIn(port, 'document.title') };
 }
@@ -130,6 +143,68 @@ const FRAMES_JS = `var __docs=[];(function w(d){__docs.push(d);var fs=d.querySel
 function __toTop(el){var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,win=el.ownerDocument.defaultView;
 while(win&&win!==window.top&&win.frameElement){var fe=win.frameElement,fr=fe.getBoundingClientRect();x+=fr.left+fe.clientLeft;y+=fr.top+fe.clientTop;win=win.parent}return {x:x,y:y}}
 function __visible(el){var r=el.getBoundingClientRect();if(!r.width||!r.height)return false;var c=el.ownerDocument.defaultView.getComputedStyle(el);return c.visibility!=='hidden'&&c.display!=='none'}`;
+
+/**
+ * Catches a file the page hands to the user instead of letting Chrome show a Save dialog. Web apps
+ * that build files in the page (WhatsApp Web decrypts every image/document into a blob:) save them
+ * with a hidden <a download>.click() or with showSaveFilePicker (File System Access API), and the
+ * latter ALWAYS opens the native Windows dialog: Browser.setDownloadBehavior cannot reach it. So in
+ * every same-origin frame: remember each Blob given to URL.createObjectURL (WhatsApp revokes the URL
+ * right after the click), swallow download-anchor clicks, and answer showSaveFilePicker with an
+ * in-memory handle. Whatever the page "saved" ends up in window.top.__hyDl.
+ */
+const DL_HOOK = `(function(){${FRAMES_JS}var T=window.top;T.__hyDl=[];if(!T.__hyBlobs)T.__hyBlobs=new Map();
+__docs.forEach(function(d){var w=d.defaultView;if(w.__hyDlOrig)return;var A=w.HTMLAnchorElement.prototype;
+var o={cou:w.URL.createObjectURL,ac:A.click,ad:A.dispatchEvent,sp:w.showSaveFilePicker,op:w.open};w.__hyDlOrig=o;
+w.URL.createObjectURL=function(b){var u=o.cou.apply(w.URL,arguments);if(b&&typeof b.size==='number'&&typeof b.slice==='function')T.__hyBlobs.set(u,b);return u};
+function grab(a){var h=a.href||'';if(!a.hasAttribute('download')&&!/^(blob|data):/i.test(h))return false;T.__hyDl.push({href:h,name:a.getAttribute('download')||''});return true}
+A.click=function(){if(grab(this))return;return o.ac.apply(this,arguments)};
+A.dispatchEvent=function(ev){if(ev&&ev.type==='click'&&grab(this))return true;return o.ad.apply(this,arguments)};
+w.__hyDlL=function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest('a');if(a&&grab(a))ev.preventDefault()};d.addEventListener('click',w.__hyDlL,true);
+w.open=function(u){if(typeof u==='string'&&/^blob:/i.test(u)){T.__hyDl.push({href:u,name:''});return null}return o.op.apply(w,arguments)};
+w.showSaveFilePicker=function(opt){var name=(opt&&opt.suggestedName)||'',parts=[],done=false;
+function push(x){if(x&&typeof x==='object'&&!(x instanceof w.Blob)&&!(x instanceof w.ArrayBuffer)&&!w.ArrayBuffer.isView(x)){if(x.type!=='write')return;x=x.data}parts.push(x)}
+function fin(){if(!done){done=true;T.__hyDl.push({blob:new w.Blob(parts),name:name})}}
+var s=new w.WritableStream({write:function(c){push(c)},close:fin});
+s.write=function(x){push(x);return Promise.resolve()};s.seek=s.truncate=function(){return Promise.resolve()};s.close=function(){fin();return Promise.resolve()};
+var h={kind:'file',name:name,createWritable:function(){return Promise.resolve(s)},getFile:function(){return Promise.resolve(new w.File(parts,name))},
+queryPermission:function(){return Promise.resolve('granted')},requestPermission:function(){return Promise.resolve('granted')},isSameEntry:function(){return Promise.resolve(false)}};
+return Promise.resolve(h)}});return __docs.length})()`;
+
+const DL_UNHOOK = `(function(){${FRAMES_JS}__docs.forEach(function(d){var w=d.defaultView,o=w.__hyDlOrig;if(!o)return;var A=w.HTMLAnchorElement.prototype;
+w.URL.createObjectURL=o.cou;A.click=o.ac;A.dispatchEvent=o.ad;w.open=o.op;if(o.sp)w.showSaveFilePicker=o.sp;else delete w.showSaveFilePicker;
+d.removeEventListener('click',w.__hyDlL,true);delete w.__hyDlL;delete w.__hyDlOrig});var T=window.top;if(T.__hyBlobs)T.__hyBlobs.clear();delete T.__hyCur})()`;
+
+const MIME_EXT: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+  'image/gif': '.gif',
+  'video/mp4': '.mp4',
+  'audio/ogg': '.ogg',
+  'audio/mpeg': '.mp3',
+  'application/zip': '.zip',
+  'text/plain': '.txt',
+  'text/csv': '.csv',
+  'application/xml': '.xml',
+  'text/xml': '.xml',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+};
+
+/** Where a captured file goes: value = a file path (has an extension) or a folder (default .hyperion/downloads). */
+export function downloadDestination(value: string | undefined, name: string, mime: string, now = Date.now()): string {
+  if (value && path.extname(value)) return value;
+  const dir = value || statePath('downloads');
+  let base = (name || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/, '').trim();
+  if (!base) base = `download-${now}`;
+  if (!path.extname(base)) base += MIME_EXT[(mime || '').split(';')[0].trim().toLowerCase()] || '';
+  let file = path.join(dir, base);
+  const ext = path.extname(base);
+  for (let i = 1; fs.existsSync(file); i++) file = path.join(dir, `${base.slice(0, base.length - ext.length)} (${i})${ext}`);
+  return file;
+}
 
 /** Buttons that keep a session alive ("Ampliar sesión", "Stay signed in"), pressed for real every few seconds. */
 const guards = new Map<number, { text: string; timer: NodeJS.Timeout; presses: number }>();
@@ -183,6 +258,77 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
       await chromeConnection.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: args.value }, port);
     }
     return { ...base, downloads: args.value };
+  }
+
+  if (args.action === 'download') {
+    // Click the site's own download button (target) and save the file it produces, with no dialog.
+    if (args.target === undefined) throw new Error('download needs target = the download button/attachment to click (text or badge id).');
+    const ov = await manusOverlayEngine.injectOverlay(port);
+    const el = pickTarget(ov.elements, args.target, args.index);
+    await manusOverlayEngine.clearOverlay(port);
+    await evalIn(port, DL_HOOK);
+    try {
+      await realClick(port, el.center.x, el.center.y);
+      // WhatsApp first fetches and decrypts the media, which takes a while for big files.
+      const t0 = Date.now();
+      const deadline = t0 + (args.timeout_ms || 30000);
+      let retried = false;
+      while (Date.now() < deadline && !(await evalIn(port, 'window.top.__hyDl ? window.top.__hyDl.length : 0').catch(() => 0))) {
+        // Seen live on WhatsApp: the real mouse click on a document sometimes produced nothing
+        // (window in the background / first click only warms the media), while a DOM click on
+        // the same element saved it at once. Retry once that way.
+        if (!retried && Date.now() - t0 > 5000) {
+          retried = true;
+          await evalIn(
+            port,
+            `(function(){var e=document.elementFromPoint(${el.center.x},${el.center.y});if(!e)return;e=e.closest('a,button,[role=button]')||e;e.click()})()`
+          ).catch(() => {});
+        }
+        await sleep(300);
+      }
+      const info = await evalAsync(
+        port,
+        `(async function(){var T=window.top,c=T.__hyDl&&T.__hyDl[0];if(!c)return null;var b=c.blob;
+if(!b&&T.__hyBlobs&&T.__hyBlobs.has(c.href))b=T.__hyBlobs.get(c.href);
+if(!b){var r=await fetch(c.href,{credentials:'include'});if(!r.ok)throw new Error('HTTP '+r.status+' fetching '+c.href.slice(0,120));b=await r.blob()}
+T.__hyCur=b;return {size:b.size,type:b.type||'',name:c.name||b.name||'',href:(c.href||'').slice(0,120)}})()`
+      );
+      if (!info) {
+        return {
+          ...base,
+          saved: false,
+          clicked: label(el),
+          warning:
+            'Clicking it produced no file. If the site downloads through a normal link, run downloads { value: folder } first and click it; if it opens a viewer (WhatsApp images), download its "Descargar"/"Download" button instead.',
+        };
+      }
+      const CHUNK = 4 * 1024 * 1024;
+      const parts: Buffer[] = [];
+      for (let off = 0; off < info.size; off += CHUNK) {
+        const b64 = await evalAsync(
+          port,
+          `(async function(){var u=new Uint8Array(await window.top.__hyCur.slice(${off},${off + CHUNK}).arrayBuffer()),s='';for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)})()`
+        );
+        parts.push(Buffer.from(String(b64), 'base64'));
+      }
+      const bytes = Buffer.concat(parts);
+      const file = downloadDestination(args.value, info.name, info.type);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, bytes);
+      const written = fs.statSync(file).size;
+      return {
+        ...base,
+        saved: written === info.size && written > 0,
+        file,
+        bytes: written,
+        mime: info.type,
+        name: info.name,
+        clicked: label(el),
+        ...(written !== info.size ? { warning: `Wrote ${written} bytes but the page had ${info.size}.` } : {}),
+      };
+    } finally {
+      await evalIn(port, DL_UNHOOK).catch(() => {});
+    }
   }
 
   if (args.action === 'wait') {
@@ -255,6 +401,17 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
     if (hide) {
       await evalIn(port, `(function(){var s=document.createElement('style');s.id='hy-print-hide';s.textContent=${JSON.stringify(hide + '{display:none!important}')};document.head.appendChild(s)})()`);
     }
+    // Generic safety net for sites the caller has no selectors for yet: a fixed/sticky sidebar, header
+    // or chat widget is almost never the thing being printed, and printing it alongside pushes the
+    // real content off the PDF page (seen for real on a banking portal's two different menu states —
+    // collapsed vs expanded — neither of which any caller-supplied selector list happened to cover).
+    // Undoing this only needs restoring inline style, same as the caller-hide cleanup below.
+    if (args.auto_hide_fixed !== false) {
+      await evalIn(
+        port,
+        `(function(){document.querySelectorAll('body *').forEach(function(e){var cs=getComputedStyle(e);if((cs.position==='fixed'||cs.position==='sticky')&&e.offsetWidth>0&&e.offsetHeight>0){e.dataset.hyPrevDisp=e.style.display;e.style.display='none'}})})()`
+      );
+    }
     let pdf: any;
     try {
       pdf = await chromeConnection.send(
@@ -274,7 +431,10 @@ export async function webAction(args: WebActionArgs): Promise<Record<string, unk
         60000
       );
     } finally {
-      await evalIn(port, `(function(){var s=document.getElementById('hy-print-hide');if(s)s.remove();${FRAMES_JS}__docs.forEach(function(d){var w=d.defaultView;if(w.__hyOrigPrint){w.print=w.__hyOrigPrint;delete w.__hyOrigPrint}})})()`).catch(() => {});
+      await evalIn(
+        port,
+        `(function(){var s=document.getElementById('hy-print-hide');if(s)s.remove();document.querySelectorAll('[data-hy-prev-disp]').forEach(function(e){e.style.display=e.dataset.hyPrevDisp;delete e.dataset.hyPrevDisp});${FRAMES_JS}__docs.forEach(function(d){var w=d.defaultView;if(w.__hyOrigPrint){w.print=w.__hyOrigPrint;delete w.__hyOrigPrint}})})()`
+      ).catch(() => {});
     }
     const bytes = Buffer.from(pdf.data, 'base64');
     fs.mkdirSync(path.dirname(args.value), { recursive: true });

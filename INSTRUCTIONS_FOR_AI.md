@@ -1,6 +1,13 @@
 # 🤖 HYPERION V5: DIRECTIVAS DEL SISTEMA E INSTRUCCIONES PARA AGENTES DE IA
 ## Guía Operativa para Google Antigravity, Anthropic Claude Code, OpenAI Codex y Asistentes Autónomos
 
+> [!NOTE]
+> Este documento es trasfondo conceptual (filosofía, leyes dogmáticas). Los puertos mencionados abajo
+> (9222, 9000, 8080, 5037...) son solo ejemplos ilustrativos, no valores reales ni por defecto. Para el
+> punto de entrada operativo con los puertos REALES de la ejecución actual, usa
+> [`AI_MASTER_PROMPT.md`](AI_MASTER_PROMPT.md) (se auto-edita en cada arranque) y
+> `.hyperion/AI_LIVE_CONNECTION.md`.
+
 ---
 
 ## ⚡ 1. LEY DOGMÁTICA DE PUERTOS 100% DINÁMICOS: EL USUARIO ELIGE EN LA UI CON QUÉ PUERTO SE CONECTA CADA HERRAMIENTA

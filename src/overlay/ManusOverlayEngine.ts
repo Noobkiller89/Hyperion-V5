@@ -22,6 +22,16 @@ export interface NormalizedOverlayElement extends OverlayElementDescriptor {
 export class ManusOverlayEngine {
   private static instance: ManusOverlayEngine;
   private adapter: ScreenResolutionAdapter;
+  /**
+   * Iframe content (a bank's embedded app, a chat widget, ...) can only be scanned from here — the
+   * page script has no visibility into it — so unlike the main DOM (which re-scans itself every
+   * second inside the page), frame elements were a one-shot snapshot taken at injection time and
+   * never refreshed again unless some tool call happened to re-query elements. A slow-loading iframe
+   * (common: bank dashboards, embedded widgets) then stayed permanently un-badged. This timer mirrors
+   * the page's own render loop for frames specifically, per CDP port.
+   */
+  private frameRefreshTimers: Map<number, NodeJS.Timeout> = new Map();
+  private static readonly FRAME_REFRESH_MS = 2500;
 
   private constructor() {
     this.adapter = new ScreenResolutionAdapter();
@@ -236,6 +246,7 @@ export class ManusOverlayEngine {
     });
 
     logger.info('WEB', `Manus Overlay V5 injected successfully: ${normalizedElements.length} elements badged.`);
+    this.startFrameRefresh(portOverride);
     return {
       count: normalizedElements.length,
       elements: normalizedElements,
@@ -277,6 +288,33 @@ export class ManusOverlayEngine {
    * Cheap presence check (no injection) — used by the CDP health check to
    * decide whether a live connection also has an active Manus overlay.
    */
+  private stopFrameRefresh(port: number): void {
+    const t = this.frameRefreshTimers.get(port);
+    if (t) {
+      clearInterval(t);
+      this.frameRefreshTimers.delete(port);
+    }
+  }
+
+  private startFrameRefresh(portOverride?: number): void {
+    const port = portOverride ?? chromeConnection.getCurrentPort();
+    this.stopFrameRefresh(port);
+    const timer = setInterval(async () => {
+      try {
+        const active = await chromeConnection.send('Runtime.evaluate', {
+          expression: '!!(window.__HY_MANUS_SINGLETON && !window.__HY_MANUS_SINGLETON.paused)',
+          returnByValue: true,
+        }, port);
+        if (active?.result?.value !== true) return; // paused or not injected yet — skip this tick, keep the timer
+        await this.mergeFrames(port, []);
+      } catch {
+        // Tab likely closed or navigated away from under us — stop rather than error-loop forever.
+        this.stopFrameRefresh(port);
+      }
+    }, ManusOverlayEngine.FRAME_REFRESH_MS);
+    this.frameRefreshTimers.set(port, timer);
+  }
+
   public async isOverlayActive(portOverride?: number): Promise<boolean> {
     try {
       const result = await chromeConnection.send('Runtime.evaluate', {
@@ -301,6 +339,7 @@ export class ManusOverlayEngine {
     `;
 
     await chromeConnection.send('Runtime.evaluate', { expression: script }, portOverride);
+    this.stopFrameRefresh(portOverride ?? chromeConnection.getCurrentPort());
     logger.info('WEB', 'Manus Overlay destroyed and cleaned from active tab.');
     return true;
   }

@@ -50,6 +50,16 @@ const TOP = `<!doctype html><html><body style="margin:0;font:14px sans-serif">
 <script>setTimeout(function(){document.getElementById('modal').style.display='block'},800)</script>
 </body></html>`;
 
+// Like WhatsApp Web: every file is decrypted in the page into a blob, then saved with a detached
+// <a download>.click() (URL revoked right away) or with the File System Access save picker, which
+// always opens the native Windows dialog in a real Chrome.
+const WA = `<!doctype html><html><body style="font:14px sans-serif">
+<button onclick="var b=new Blob(['%PDF-1.4 factura'],{type:'application/pdf'}),u=window.URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='factura 001.pdf';a.click();window.URL.revokeObjectURL(u)">Descargar documento</button>
+<button aria-label="Descargar" onclick="setTimeout(async function(){var h=await showSaveFilePicker({suggestedName:'foto.jpg'}),w=await h.createWritable();await w.write(new Blob([new Uint8Array([255,216,255,224,1,2,3])],{type:'image/jpeg'}));await w.close()},400)">⤓</button>
+<button onclick="(async function(){var h=await showSaveFilePicker({suggestedName:'clip.mp4'});await new Blob(['x'.repeat(300000)]).stream().pipeTo(await h.createWritable())})()">Guardar video</button>
+<button>Nada</button>
+</body></html>`;
+
 describe.skipIf(!chromium)('web actions for portals with iframes, print views and session popups', () => {
   let proc: ChildProcess;
   let port: number;
@@ -61,6 +71,7 @@ describe.skipIf(!chromium)('web actions for portals with iframes, print views an
     server = http.createServer((q, r) => {
       r.setHeader('content-type', 'text/html; charset=utf-8');
       if (q.url === '/frame') return r.end(FRAME);
+      if (q.url === '/wa') return r.end(WA);
       if (q.url === '/login') return r.end('<body>login<script>setTimeout(function(){location.href="/app"},1200)</script></body>');
       r.end(TOP);
     });
@@ -166,4 +177,35 @@ describe.skipIf(!chromium)('web actions for portals with iframes, print views an
     expect(r.downloads).toBe(d);
     expect(fs.existsSync(d)).toBe(true);
   }, 10000);
+
+  it('download: saves a WhatsApp-style blob document (revoked URL, detached anchor) with no dialog', async () => {
+    await webAction({ action: 'goto', value: `http://127.0.0.1:${site}/wa` });
+    const d = path.join(dir, 'wa');
+    const r: any = await webAction({ action: 'download', target: 'Descargar documento', value: d });
+    expect(r.saved).toBe(true);
+    expect(r.file).toBe(path.join(d, 'factura 001.pdf'));
+    expect(fs.readFileSync(r.file, 'utf8')).toBe('%PDF-1.4 factura');
+    // Same name again: never overwrites.
+    const again: any = await webAction({ action: 'download', target: 'Descargar documento', value: d });
+    expect(again.file).toBe(path.join(d, 'factura 001 (1).pdf'));
+  }, 60000);
+
+  it('download: answers the File System Access save picker (write + close, and pipeTo) in memory', async () => {
+    const d = path.join(dir, 'wa');
+    const img: any = await webAction({ action: 'download', target: 'Descargar', value: d });
+    expect(img.file).toBe(path.join(d, 'foto.jpg'));
+    expect([...fs.readFileSync(img.file)]).toEqual([255, 216, 255, 224, 1, 2, 3]);
+    const vid: any = await webAction({ action: 'download', target: 'Guardar video', value: path.join(d, 'video.mp4') });
+    expect(vid.file).toBe(path.join(d, 'video.mp4'));
+    expect(vid.bytes).toBe(300000);
+    // Hooks are removed afterwards: the page gets the browser's own functions back.
+    const native = (await chromeConnection.send('Runtime.evaluate', { expression: `URL.createObjectURL.toString().includes('native code') && HTMLAnchorElement.prototype.click.toString().includes('native code')`, returnByValue: true }, port)).result.value;
+    expect(native).toBe(true);
+  }, 60000);
+
+  it('download: says so when the click produced no file', async () => {
+    const r: any = await webAction({ action: 'download', target: 'Nada', timeout_ms: 1000 });
+    expect(r.saved).toBe(false);
+    expect(r.warning).toMatch(/no file/);
+  }, 20000);
 });

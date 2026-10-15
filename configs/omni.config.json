@@ -1,23 +1,24 @@
 {
   "port_mode": "cascade",
-  "cascade_base_port": 9940,
+  "cascade_base_port": 9930,
   "manual_ports": {
     "chrome_cdp": 10015,
     "desktop_bridge": 10013,
-    "mission_control": 10010
+    "mission_control": 9900
   },
   "active_allocations": {
-    "mission_control": 9940,
-    "backend_core": 9941,
-    "master_orchestrator": 9942,
-    "desktop_bridge": 9943,
-    "desktop_bridge_virtual": 9944,
-    "chrome_cdp": 9945,
-    "virtual_chrome": 9946,
-    "terminal_admin": 9947,
-    "cli_bridge": 9948,
-    "android_adb": 9949,
-    "sse": 9950
+    "mission_control": 9930,
+    "backend_core": 9931,
+    "master_orchestrator": 9932,
+    "desktop_bridge": 9933,
+    "desktop_bridge_virtual": 9934,
+    "chrome_cdp": 9935,
+    "virtual_chrome": 9936,
+    "terminal_admin": 9937,
+    "cli_bridge": 9938,
+    "android_adb": 9939,
+    "android_adb_daemon": 9940,
+    "sse": 9941
   },
-  "updated_at": "2026-09-24T16:10:11.265Z"
+  "updated_at": "2026-10-15T19:51:58.069Z"
 }
