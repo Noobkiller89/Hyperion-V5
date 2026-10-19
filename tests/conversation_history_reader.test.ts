@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { conversationHistoryReader } from '../src/core/ConversationHistoryReader.js';
 
+// These tests read real local Claude Code history, which exists on a dev machine
+// but not on a clean CI runner; there they are skipped instead of failing.
+const hasClaudeHistory = conversationHistoryReader.listSessions('claude_code', 1).length > 0;
+
 describe('🗂️ ConversationHistoryReader — real cross-tool history discovery', () => {
-  it('discovers which tools have real history on this machine (Claude Code must be present — we are running inside it)', () => {
+  it.skipIf(!hasClaudeHistory)('discovers which tools have real history on this machine (Claude Code must be present — we are running inside it)', () => {
     const sources = conversationHistoryReader.discoverSources();
     expect(sources.claude_code).toBeDefined();
     expect(sources.claude_code.available).toBe(true);
@@ -14,7 +18,7 @@ describe('🗂️ ConversationHistoryReader — real cross-tool history discover
     }
   });
 
-  it('lists real Claude Code session files for this project, newest first', () => {
+  it.skipIf(!hasClaudeHistory)('lists real Claude Code session files for this project, newest first', () => {
     const sessions = conversationHistoryReader.listSessions('claude_code', 5);
     expect(sessions.length).toBeGreaterThan(0);
     expect(sessions[0].source).toBe('claude_code');
@@ -27,7 +31,7 @@ describe('🗂️ ConversationHistoryReader — real cross-tool history discover
     }
   });
 
-  it('reads real messages out of a genuine Claude Code JSONL transcript', async () => {
+  it.skipIf(!hasClaudeHistory)('reads real messages out of a genuine Claude Code JSONL transcript', async () => {
     const sessions = conversationHistoryReader.listSessions('claude_code', 5);
     expect(sessions.length).toBeGreaterThan(0);
 
